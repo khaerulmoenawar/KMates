@@ -5,7 +5,6 @@ import { motion } from "motion/react";
 import {
   Ban,
   Check,
-  Clock,
   Eye,
   EyeOff,
   Send,
@@ -17,10 +16,10 @@ import {
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { cn, formatClock } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
 import type { JustOnePrivateState, JustOnePublicState } from "./engine";
 
@@ -35,10 +34,6 @@ export default function JustOneGame({ session }: GameComponentProps) {
     null
   );
   const [localPeekWord, setLocalPeekWord] = useState(false);
-
-  const { remainingSeconds, isUrgent } = useTurnTimer({
-    endsAt: state?.turnEndsAt,
-  });
 
   if (!state) return null;
 
@@ -441,17 +436,7 @@ export default function JustOneGame({ session }: GameComponentProps) {
             </div>
           </div>
 
-          {remainingSeconds !== null && (
-            <div
-              className={cn(
-                "px-3 py-1.5 rounded-xl font-mono text-sm font-bold flex items-center gap-1.5 shrink-0",
-                isUrgent ? "bg-crimson/20 text-crimson" : "bg-table-elevated text-ink-primary"
-              )}
-            >
-              <Clock className="w-4 h-4" />
-              {formatClock(remainingSeconds)}
-            </div>
-          )}
+          <CountdownPill endsAt={state.turnEndsAt} />
         </div>
 
         {/* Surviving Clue Tiles */}

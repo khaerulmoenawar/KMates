@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { AnimatePresence, motion, useAnimate } from "motion/react";
 import { useSettings } from "@/context/settings-context";
+import { phaseTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface PhaseStageProps {
@@ -25,11 +26,7 @@ export function PhaseStage({ phaseKey, className, children }: PhaseStageProps) {
         initial={liteMode ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.99 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={liteMode ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.99 }}
-        transition={
-          liteMode
-            ? { duration: 0.08 }
-            : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
-        }
+        transition={phaseTransition(liteMode)}
         className={cn("h-full w-full", className)}
       >
         {children}

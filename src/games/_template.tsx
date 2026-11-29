@@ -22,9 +22,8 @@ import { useState } from "react";
 import { PrivacyShield } from "@/components/session/privacy-shield";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
 import { soundFx } from "@/lib/engines/audio";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { formatClock } from "@/lib/utils";
 import type {
   EngineStateBundle,
   GameAction,
@@ -137,10 +136,6 @@ export default function TemplateGameComponent({ session }: GameComponentProps) {
   const mySecret = session.myPrivateState as TemplatePrivateState | null;
   const [statusNote, setStatusNote] = useState("Ready to play!");
 
-  const { remainingSeconds } = useTurnTimer({
-    endsAt: state?.turnEndsAt,
-  });
-
   if (!state) return null;
 
   // Automatic Scoreboard & Play Again Screen
@@ -189,10 +184,12 @@ export default function TemplateGameComponent({ session }: GameComponentProps) {
   return (
     <div className="h-full flex flex-col items-center justify-center p-6 gap-4 max-w-md mx-auto text-center">
       <div className="surface-card rounded-2xl p-5 w-full space-y-3">
-        <p className="font-mono text-xs text-brass uppercase">
-          Round {state.round}
-          {remainingSeconds !== null ? ` • ${formatClock(remainingSeconds)}` : ""}
-        </p>
+        <div className="flex items-center justify-center gap-2">
+          <p className="font-mono text-xs text-brass uppercase">
+            Round {state.round}
+          </p>
+          <CountdownPill endsAt={state.turnEndsAt} />
+        </div>
         <h2 className="font-display text-xl font-bold text-ink-primary">
           {statusNote}
         </h2>

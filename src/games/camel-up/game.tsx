@@ -316,9 +316,10 @@ export default function CamelUpGame({ session }: GameComponentProps) {
                 <TactileDie
                   value={lastMove?.roll ?? null}
                   rollKey={lastMove?.seq ?? 0}
+                  optimisticRolling={session.pendingActionType === "ROLL_PYRAMID"}
                   size="md"
                   accentColor={
-                    lastMove ? CAMEL_META[lastMove.camel].hex : "#E5A93C"
+                    lastMove ? CAMEL_META[lastMove.camel].hex : "#F59E0B"
                   }
                 />
                 <div className="flex items-center gap-1">

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
 import { motion } from "motion/react";
 import { Crown, LayoutGrid, RotateCcw, SlidersHorizontal, Trophy } from "lucide-react";
+import { ReactionBar } from "@/components/session/floating-reactions";
 import { MatchSettingsPanel } from "@/components/session/match-settings-panel";
 import { RoundRecapOverlay } from "@/components/session/round-recap-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
@@ -13,6 +14,7 @@ import { useOptionalGameSession } from "@/context/game-session-context";
 import { useSettings } from "@/context/settings-context";
 import { getCatalogGame } from "@/games/catalog";
 import { soundFx } from "@/lib/engines/audio";
+import { layoutPositionTransition, phaseTransition } from "@/lib/motion";
 import type { GameOutcome, Player, RoomSettings } from "@/types/game";
 
 interface ScoreboardOverlayProps {
@@ -55,7 +57,7 @@ export function ScoreboardOverlay({
         particleCount: 75,
         spread: 72,
         origin: { y: 0.6 },
-        colors: ["#E5A93C", "#38B27A", "#E05252", "#4A90E2", "#F5F2EB"],
+        colors: ["#F59E0B", "#38B27A", "#E05252", "#4A90E2", "#F5F2EB"],
       });
     }, 180);
 
@@ -116,9 +118,7 @@ export function ScoreboardOverlay({
     <motion.div
       initial={liteMode ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={
-        liteMode ? { duration: 0.1 } : { type: "spring", stiffness: 280, damping: 26 }
-      }
+      transition={phaseTransition(liteMode)}
       className="w-full max-w-2xl mx-auto px-4 py-6 space-y-5"
     >
       {/* Winner Hero Card */}
@@ -200,9 +200,11 @@ export function ScoreboardOverlay({
             const delta = outcome.scoreDeltas[player.id] ?? 0;
             const seriesPts = matchSeries?.seriesScores[player.id] ?? 0;
             return (
-              <div
+              <motion.div
                 key={player.id}
-                className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-table-elevated/60 border border-white/6"
+                layout="position"
+                transition={layoutPositionTransition(liteMode)}
+                className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-table-elevated/60 border border-white/10"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="w-6 text-center font-mono text-xs font-bold text-ink-muted">
@@ -232,11 +234,13 @@ export function ScoreboardOverlay({
                     {useSeriesStandings ? `${seriesPts} (${player.score})` : player.score}
                   </span>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
       </div>
+
+      {session && <ReactionBar onSend={session.broadcastReaction} />}
 
       {/* Frictionless 3-Action Replay Bar */}
       <div className="space-y-2.5 pb-4">

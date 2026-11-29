@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowDown, Bot, Clock } from "lucide-react";
+import { ArrowDown, Bot } from "lucide-react";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
+import { CountdownPill } from "@/components/ui/countdown-pill";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { cn, formatClock } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
 import {
   CONNECT4_COLS,
@@ -17,7 +17,7 @@ import {
 } from "./engine";
 
 const SLOT_COLORS = {
-  1: { hex: "#E5A93C", rim: "#F5D084", label: "Brass" },
+  1: { hex: "#F59E0B", rim: "#FCD34D", label: "Amber" },
   2: { hex: "#E05252", rim: "#F48A8A", label: "Crimson" },
 } as const;
 
@@ -26,10 +26,6 @@ export default function Connect4Game({ session }: GameComponentProps) {
   const state = session.publicState as Connect4PublicState | null;
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
   const lastSoundSeqRef = useRef(0);
-
-  const { remainingSeconds, isUrgent } = useTurnTimer({
-    endsAt: state?.turnEndsAt,
-  });
 
   useEffect(() => {
     const seq = state?.lastMove?.seq ?? 0;
@@ -163,17 +159,7 @@ export default function Connect4Game({ session }: GameComponentProps) {
           )}
         </div>
 
-        {remainingSeconds !== null && (
-          <div
-            className={cn(
-              "px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold flex items-center gap-1 shrink-0",
-              isUrgent ? "bg-crimson/20 text-crimson" : "bg-table-elevated text-ink-primary"
-            )}
-          >
-            <Clock className="w-3.5 h-3.5" />
-            {formatClock(remainingSeconds)}
-          </div>
-        )}
+        <CountdownPill endsAt={state.turnEndsAt} />
       </div>
 
       {/* Center 7x6 Gravity Cabinet */}

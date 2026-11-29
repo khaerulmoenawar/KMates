@@ -11,6 +11,7 @@ import type {
   LiveStrokePacket,
   MatchSeriesState,
   Player,
+  ReactionPacket,
   RoomSettings,
 } from "@/types/game";
 import {
@@ -24,6 +25,7 @@ import type {
   AnimationCueListener,
   GameSessionAdapter,
   LiveStrokeListener,
+  ReactionListener,
   SessionSnapshot,
   SnapshotListener,
 } from "./types";
@@ -80,6 +82,7 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
   private listeners = new Set<SnapshotListener>();
   private strokeListeners = new Set<LiveStrokeListener>();
   private cueListeners = new Set<AnimationCueListener>();
+  private reactionListeners = new Set<ReactionListener>();
   private botTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(initialGameId = "mr-white") {
@@ -109,6 +112,7 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
       matchSeries: null,
       error: null,
       isBusy: false,
+      pendingActionType: null,
     };
   }
 
@@ -470,6 +474,28 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
     this.cueListeners.add(handler);
     return () => {
       this.cueListeners.delete(handler);
+    };
+  }
+
+  public broadcastReaction(emoji: string): void {
+    const sender = this.snapshot.me ?? this.snapshot.players[0];
+    const packet: ReactionPacket = {
+      id: createId("react"),
+      emoji,
+      playerId: sender?.id ?? "local",
+      nickname: sender?.nickname ?? "Table",
+      color: sender?.color ?? "#F59E0B",
+      at: Date.now(),
+    };
+    for (const handler of this.reactionListeners) {
+      handler(packet);
+    }
+  }
+
+  public onReaction(handler: ReactionListener): () => void {
+    this.reactionListeners.add(handler);
+    return () => {
+      this.reactionListeners.delete(handler);
     };
   }
 

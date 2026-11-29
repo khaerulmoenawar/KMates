@@ -437,7 +437,8 @@ export default function UlarTanggaGame({ session }: GameComponentProps) {
           <TactileDie
             value={state.lastRoll?.dice ?? null}
             rollKey={state.lastRoll?.seq ?? 0}
-            accentColor={activePlayer?.color ?? "#E5A93C"}
+            optimisticRolling={session.pendingActionType === "ROLL_DICE"}
+            accentColor={activePlayer?.color ?? "#F59E0B"}
           />
           <div className="flex-1 min-w-0">
             <p className="text-xs text-ink-secondary truncate">

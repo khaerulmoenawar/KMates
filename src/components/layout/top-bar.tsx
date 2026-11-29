@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   BookOpen,
   ChevronLeft,
-  Dices,
   Gauge,
   Settings,
   Share2,
@@ -13,6 +12,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
+import { KMatesLogo } from "@/components/ui/kmates-logo";
 import { useSettings } from "@/context/settings-context";
 import { cn } from "@/lib/utils";
 import type { SessionMode } from "@/types/game";
@@ -46,7 +46,7 @@ export function TopBar({
   const { soundMuted, toggleMute, liteMode, locale, toggleLocale, t } = useSettings();
 
   return (
-    <header className="shrink-0 w-full border-b border-white/8 bg-[#10151d] px-3 sm:px-5 py-2 flex items-center justify-between gap-2 z-30">
+    <header className="shrink-0 w-full border-b border-white/10 bg-[#0D0F14]/95 px-3 sm:px-5 py-2 flex items-center justify-between gap-2 z-30">
       {/* Left: Brand or Return to Lobby */}
       <div className="flex items-center gap-2 min-w-0">
         {canReturnToLobby && onReturnToLobby ? (
@@ -61,14 +61,9 @@ export function TopBar({
         ) : (
           <Link
             href="/"
-            className="min-h-[44px] px-2 -ml-1 inline-flex items-center gap-2 rounded-xl hover:bg-white/5 transition-colors"
+            className="min-h-[44px] px-1.5 -ml-1 inline-flex items-center rounded-xl hover:bg-white/5 transition-colors"
           >
-            <div className="w-8 h-8 rounded-lg bg-brass text-[#12161D] flex items-center justify-center font-bold shrink-0">
-              <Dices className="w-4 h-4" />
-            </div>
-            <span className="font-display font-bold tracking-tight text-ink-primary text-base">
-              KMates
-            </span>
+            <KMatesLogo size={32} />
           </Link>
         )}
 

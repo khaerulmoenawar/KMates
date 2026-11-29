@@ -20,7 +20,11 @@ import { Button } from "@/components/ui/button";
 import { CountdownPill } from "@/components/ui/countdown-pill";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
-import { renderCanvasScene, type CanvasStroke } from "@/lib/engines/canvas";
+import {
+  extractCoalescedNormalizedPoints,
+  renderCanvasScene,
+  type CanvasStroke,
+} from "@/lib/engines/canvas";
 import { cn } from "@/lib/utils";
 import type { GameComponentProps, LiveStrokePoint } from "@/types/game";
 import type {
@@ -76,23 +80,44 @@ function SketchPad({
   const [brushWidth, setBrushWidth] = useState(5);
   const activeStrokeRef = useRef<CanvasStroke | null>(null);
   const strokesRef = useRef<CanvasStroke[]>([]);
+  const rafIdRef = useRef<number | null>(null);
+
+  const scheduleRedraw = () => {
+    if (rafIdRef.current !== null) return;
+    rafIdRef.current = window.requestAnimationFrame(() => {
+      rafIdRef.current = null;
+      if (canvasRef.current) {
+        renderCanvasScene(
+          canvasRef.current,
+          strokesRef.current,
+          activeStrokeRef.current,
+          liteMode
+        );
+      }
+    });
+  };
 
   useEffect(() => {
     strokesRef.current = strokes;
-    if (canvasRef.current) {
-      renderCanvasScene(canvasRef.current, strokes, activeStrokeRef.current, liteMode);
-    }
+    scheduleRedraw();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [strokes, liteMode]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const redraw = () =>
-      renderCanvasScene(canvas, strokesRef.current, activeStrokeRef.current, liteMode);
+    const redraw = () => scheduleRedraw();
     redraw();
     const ro = new ResizeObserver(redraw);
     ro.observe(canvas);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liteMode]);
 
   const toNormPoint = (e: PointerEvent<HTMLCanvasElement>): LiveStrokePoint => {
@@ -105,6 +130,7 @@ function SketchPad({
 
   const handlePointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
     if (disabled) return;
+    e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const pt = toNormPoint(e);
     activeStrokeRef.current = {
@@ -114,27 +140,29 @@ function SketchPad({
       width: brushWidth,
       points: [pt],
     };
-    if (canvasRef.current) {
-      renderCanvasScene(
-        canvasRef.current,
-        strokesRef.current,
-        activeStrokeRef.current,
-        liteMode
-      );
-    }
+    scheduleRedraw();
   };
 
   const handlePointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
     const active = activeStrokeRef.current;
     if (!active) return;
-    const pt = toNormPoint(e);
-    const prev = active.points[active.points.length - 1];
-    if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 0.008) return;
-    if (active.points.length < 115) {
-      active.points.push(pt);
+    e.preventDefault();
+    const rect = e.currentTarget.getBoundingClientRect();
+    const coalesced = extractCoalescedNormalizedPoints(e.nativeEvent, rect);
+    let added = false;
+
+    for (let i = 0; i < coalesced.length; i++) {
+      const pt = coalesced[i];
+      const prev = active.points[active.points.length - 1];
+      if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 0.005) continue;
+      if (active.points.length < 180) {
+        active.points.push(pt);
+        added = true;
+      }
     }
-    if (canvasRef.current) {
-      renderCanvasScene(canvasRef.current, strokesRef.current, active, liteMode);
+
+    if (added) {
+      scheduleRedraw();
     }
   };
 

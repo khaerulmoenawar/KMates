@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { motion } from "motion/react";
 import {
   Check,
-  Clock,
   Download,
   Eye,
   EyeOff,
@@ -19,15 +18,17 @@ import { PrivacyShield } from "@/components/session/privacy-shield";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
 import {
   createStrokeBatcher,
+  extractCoalescedNormalizedPoints,
   renderCanvasScene,
   type CanvasStroke,
 } from "@/lib/engines/canvas";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { cn, createId, formatClock } from "@/lib/utils";
+import { cardFlipTransition } from "@/lib/motion";
+import { cn, createId } from "@/lib/utils";
 import type { GameComponentProps, LiveStrokePoint } from "@/types/game";
 import type { FakeArtistPrivateState, FakeArtistPublicState } from "./engine";
 
@@ -38,7 +39,8 @@ const BRUSH_WIDTHS = [
 ];
 
 export default function FakeArtistGame({ session }: GameComponentProps) {
-  const { liteMode } = useSettings();
+  const { liteMode, locale } = useSettings();
+  const isId = locale === "id";
   const state = session.publicState as FakeArtistPublicState | null;
   const mySecret = session.myPrivateState as FakeArtistPrivateState | null;
 
@@ -47,6 +49,8 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
   const draftStrokeRef = useRef<CanvasStroke | null>(null);
   const remoteLiveStrokeRef = useRef<CanvasStroke | null>(null);
   const batcherRef = useRef<ReturnType<typeof createStrokeBatcher> | null>(null);
+  const rafIdRef = useRef<number | null>(null);
+  const strokesRef = useRef<readonly CanvasStroke[]>([]);
 
   const [onlineHolding, setOnlineHolding] = useState(false);
   const [brushWidth, setBrushWidth] = useState(7);
@@ -55,10 +59,6 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
   const [localVoteMode, setLocalVoteMode] = useState<"group" | "secret">("group");
   const [localSecretVoterReady, setLocalSecretVoterReady] = useState(false);
   const [guessInput, setGuessInput] = useState("");
-
-  const { remainingSeconds, isUrgent } = useTurnTimer({
-    endsAt: state?.turnEndsAt,
-  });
 
   const strokes = state?.strokes ?? [];
   const currentTurnKey = state
@@ -71,12 +71,27 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
       ? state.drawOrder[state.currentTurnIndex]
       : null;
 
-  const redraw = () => {
+  const redrawNow = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const active = draftStrokeRef.current ?? remoteLiveStrokeRef.current;
-    renderCanvasScene(canvas, strokes, active, liteMode);
+    renderCanvasScene(canvas, strokesRef.current, active, liteMode);
   };
+
+  const scheduleRedraw = () => {
+    if (rafIdRef.current !== null) return;
+    rafIdRef.current = window.requestAnimationFrame(() => {
+      rafIdRef.current = null;
+      redrawNow();
+    });
+  };
+
+  // Keep latest committed strokes in ref for zero-stale rAF redraws
+  useEffect(() => {
+    strokesRef.current = strokes;
+    scheduleRedraw();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [strokes, liteMode, session.phase]);
 
   // Clear local draft refs whenever turn changes
   useEffect(() => {
@@ -85,21 +100,26 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
     isDrawingRef.current = false;
   }, [currentTurnKey]);
 
-  // Redraw canvas on committed strokes, resize, or Lite Mode DPR toggle
+  // Resize listener & rAF cleanup
   useEffect(() => {
-    redraw();
-    const onResize = () => redraw();
+    const onResize = () => scheduleRedraw();
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [strokes, liteMode, session.phase]);
+  }, [liteMode]);
 
   // Subscribe to ~40ms throttled live remote strokes
   useEffect(() => {
     return session.onLiveStroke((packet) => {
       if (packet.isComplete && packet.points.length === 0) {
         remoteLiveStrokeRef.current = null;
-        redraw();
+        scheduleRedraw();
         return;
       }
 
@@ -115,10 +135,10 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
       } else {
         current.points = [...current.points, ...packet.points];
       }
-      redraw();
+      scheduleRedraw();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [session, strokes, liteMode]);
+  }, [session, liteMode]);
 
   if (!state) return null;
 
@@ -153,7 +173,7 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
 
     isDrawingRef.current = true;
     draftStrokeRef.current = nextStroke;
-    redraw();
+    scheduleRedraw();
 
     // ~40ms real-time stroke batcher for smooth online streaming on slow mobile networks
     batcherRef.current = createStrokeBatcher((batchedPoints) => {
@@ -172,15 +192,24 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
   const handlePointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
     if (!isDrawingRef.current || !draftStrokeRef.current) return;
     e.preventDefault();
-    const pt = getNormalizedPoint(e);
+    const rect = e.currentTarget.getBoundingClientRect();
+    const coalesced = extractCoalescedNormalizedPoints(e.nativeEvent, rect);
     const pts = draftStrokeRef.current.points;
-    const prev = pts[pts.length - 1];
-    // Filter micro-jitter points to save bandwidth & keep smooth Bezier curves
-    if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 0.004) return;
+    let added = false;
 
-    pts.push(pt);
-    batcherRef.current?.push(pt);
-    redraw();
+    for (let i = 0; i < coalesced.length; i++) {
+      const pt = coalesced[i];
+      const prev = pts[pts.length - 1];
+      // Filter micro-jitter points while preserving smooth high-speed Bezier curves
+      if (prev && Math.hypot(pt.x - prev.x, pt.y - prev.y) < 0.0035) continue;
+      pts.push(pt);
+      batcherRef.current?.push(pt);
+      added = true;
+    }
+
+    if (added) {
+      scheduleRedraw();
+    }
   };
 
   const finishPointerStroke = () => {
@@ -204,7 +233,7 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
       points: [],
       isComplete: true,
     });
-    redraw();
+    scheduleRedraw();
   };
 
   const commitDraftStroke = () => {
@@ -318,11 +347,7 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
           >
             <motion.div
               animate={{ rotateY: onlineHolding ? 180 : 0 }}
-              transition={
-                liteMode
-                  ? { duration: 0.08 }
-                  : { type: "spring", stiffness: 280, damping: 24 }
-              }
+              transition={cardFlipTransition(liteMode)}
               className="preserve-3d relative w-full min-h-[230px]"
             >
               <div className="backface-hidden surface-card absolute inset-0 rounded-3xl p-6 flex flex-col items-center justify-center text-center gap-3">
@@ -482,6 +507,9 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
               avatar={activeDrawer.avatar}
               color={activeDrawer.color}
               size="sm"
+              isActiveTurn
+              statusPill={isId ? "Gambar..." : "Drawing..."}
+              statusTone="brass"
             />
           ) : (
             <div className="w-9 h-9 rounded-full bg-teal/20 text-teal flex items-center justify-center shrink-0">
@@ -510,26 +538,17 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
               {mySecret.secretWord}
             </span>
           )}
-          {remainingSeconds !== null && (
-            <div
-              className={cn(
-                "px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold flex items-center gap-1",
-                isUrgent ? "bg-crimson/20 text-crimson" : "bg-table-elevated text-ink-primary"
-              )}
-            >
-              <Clock className="w-3.5 h-3.5" />
-              {formatClock(remainingSeconds)}
-            </div>
-          )}
+          <CountdownPill endsAt={state.turnEndsAt} />
         </div>
       </div>
 
-      {/* Artist Ink Color Legend */}
+      {/* Artist Ink Color Legend with Live Micro-Statuses */}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 shrink-0">
         {state.drawOrder.map((id, idx) => {
           const p = playerMap.get(id);
           if (!p) return null;
           const isTurn = session.phase === "drawing" && idx === state.currentTurnIndex;
+          const hasVoted = isVoting && state.votedPlayerIds.includes(id);
           return (
             <div
               key={id}
@@ -537,7 +556,9 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
                 "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border shrink-0",
                 isTurn
                   ? "bg-white/10 border-brass text-ink-primary font-semibold"
-                  : "bg-table-elevated/50 border-white/6 text-ink-secondary"
+                  : hasVoted
+                    ? "bg-emerald/10 border-emerald/30 text-emerald"
+                    : "bg-table-elevated/50 border-white/8 text-ink-secondary"
               )}
             >
               <span
@@ -545,6 +566,16 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
                 style={{ backgroundColor: p.color }}
               />
               <span>{p.nickname}</span>
+              {isTurn && (
+                <span className="font-mono text-[10px] text-brass">
+                  {isId ? "Menggambar..." : "Drawing..."}
+                </span>
+              )}
+              {hasVoted && (
+                <span className="font-mono text-[10px] font-bold text-emerald">
+                  {isId ? "Pilih ✓" : "Voted ✓"}
+                </span>
+              )}
             </div>
           );
         })}

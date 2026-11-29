@@ -2,29 +2,27 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Transition } from "motion/react";
+import {
+  boardStepSpring,
+  fluidEase,
+  getMotionTransition,
+  tactileSpring,
+} from "@/lib/motion";
 
-export const SPRING_TACTILE: Transition = {
-  type: "spring",
-  stiffness: 340,
-  damping: 26,
-  mass: 0.9,
-};
+export { boardStepSpring, fluidEase, tactileSpring };
 
-export const SPRING_HOP: Transition = {
-  type: "spring",
-  stiffness: 420,
-  damping: 22,
-  mass: 0.75,
-};
-
+export const SPRING_TACTILE: Transition = tactileSpring;
+export const SPRING_HOP: Transition = boardStepSpring;
 export const SPRING_FLIP: Transition = {
-  type: "spring",
-  stiffness: 280,
-  damping: 24,
+  duration: 0.42,
+  ease: fluidEase,
 };
 
-export function getSpring(liteMode: boolean, fallback: Transition = SPRING_TACTILE): Transition {
-  return liteMode ? { duration: 0.08, ease: "easeOut" } : fallback;
+export function getSpring(
+  liteMode: boolean,
+  fallback: Transition = tactileSpring
+): Transition {
+  return getMotionTransition(liteMode, fallback);
 }
 
 export interface HopStep {

@@ -445,6 +445,7 @@ export default function LudoGame({ session }: GameComponentProps) {
             <TactileDie
               value={state.diceValue}
               rollKey={state.lastEvent.seq}
+              optimisticRolling={session.pendingActionType === "ROLL_DICE"}
               accentColor={activeSeatTheme.hex}
             />
             <div className="flex-1 min-w-0">

@@ -4,7 +4,6 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import {
   Check,
-  Clock,
   Compass,
   Eye,
   EyeOff,
@@ -17,10 +16,10 @@ import { PrivacyShield } from "@/components/session/privacy-shield";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { cn, formatClock } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
 import type { SpyfallPrivateState, SpyfallPublicState } from "./engine";
 
@@ -35,10 +34,6 @@ export default function SpyfallGame({ session }: GameComponentProps) {
   const [selectedGuessLocation, setSelectedGuessLocation] = useState<string | null>(null);
   const [localVoteMode, setLocalVoteMode] = useState<"group" | "secret">("group");
   const [localSecretVoterReady, setLocalSecretVoterReady] = useState(false);
-
-  const { remainingSeconds, isUrgent } = useTurnTimer({
-    endsAt: state?.roundEndsAt,
-  });
 
   if (!state) return null;
 
@@ -295,17 +290,7 @@ export default function SpyfallGame({ session }: GameComponentProps) {
                 {mySecret.location} • {mySecret.role}
               </span>
             )}
-            {remainingSeconds !== null && (
-              <div
-                className={cn(
-                  "px-3 py-1.5 rounded-xl font-mono text-sm font-bold flex items-center gap-1.5",
-                  isUrgent ? "bg-crimson/20 text-crimson" : "bg-table-elevated text-ink-primary"
-                )}
-              >
-                <Clock className="w-4 h-4" />
-                {formatClock(remainingSeconds)}
-              </div>
-            )}
+            <CountdownPill endsAt={state.roundEndsAt} />
           </div>
         </div>
 

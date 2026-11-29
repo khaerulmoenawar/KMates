@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Clock,
   Eye,
   Minus,
   Plus,
@@ -17,10 +16,10 @@ import { PrivacyShield } from "@/components/session/privacy-shield";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { clamp, cn, formatClock } from "@/lib/utils";
+import { clamp, cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
 import type { WavelengthPrivateState, WavelengthPublicState } from "./engine";
 
@@ -211,10 +210,6 @@ export default function WavelengthGame({ session }: GameComponentProps) {
   const [localPsychicPeekOpen, setLocalPsychicPeekOpen] = useState(false);
   const [localDrag, setLocalDrag] = useState<{ round: number; angle: number } | null>(null);
 
-  const { remainingSeconds, isUrgent } = useTurnTimer({
-    endsAt: state?.turnEndsAt,
-  });
-
   if (!state) return null;
 
   const playerMap = new Map(session.players.map((p) => [p.id, p]));
@@ -382,17 +377,7 @@ export default function WavelengthGame({ session }: GameComponentProps) {
               </span>
             </div>
           )}
-          {remainingSeconds !== null && (
-            <div
-              className={cn(
-                "px-2.5 py-1 rounded-xl font-mono text-xs font-bold flex items-center gap-1",
-                isUrgent ? "bg-crimson/20 text-crimson" : "bg-table-elevated text-ink-primary"
-              )}
-            >
-              <Clock className="w-3.5 h-3.5" />
-              {formatClock(remainingSeconds)}
-            </div>
-          )}
+          <CountdownPill endsAt={state.turnEndsAt} />
         </div>
       </div>
 

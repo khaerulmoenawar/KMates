@@ -5,6 +5,8 @@ import Link from "next/link";
 import { AlertCircle, Check, Copy, Crown, Loader2, LogIn, X } from "lucide-react";
 import { SettingsModal } from "@/components/layout/settings-modal";
 import { TopBar } from "@/components/layout/top-bar";
+import { ActionHintBar } from "@/components/session/action-hint-bar";
+import { FloatingReactions } from "@/components/session/floating-reactions";
 import { LobbyView } from "@/components/session/lobby-view";
 import { RulesModal } from "@/components/session/rules-modal";
 import { Button } from "@/components/ui/button";
@@ -60,6 +62,15 @@ function SessionShellContent({
   const seriesHudLabel = isPlaying
     ? formatSeriesHudLabel(session.matchSeries, session.publicState, locale)
     : null;
+
+  const currentInternalRound =
+    typeof (session.publicState as { round?: unknown } | null)?.round === "number"
+      ? ((session.publicState as { round: number }).round)
+      : 1;
+  const isFirstRound =
+    isPlaying &&
+    (session.matchSeries?.currentRound ?? 1) === 1 &&
+    currentInternalRound <= 1;
 
   const shareUrl =
     typeof window !== "undefined" && session.room
@@ -146,6 +157,14 @@ function SessionShellContent({
           </button>
         </div>
       )}
+
+      <ActionHintBar
+        gameId={activeGameId}
+        phase={session.phase}
+        isFirstRound={isFirstRound}
+      />
+
+      <FloatingReactions onReaction={session.onReaction} />
 
       <main className="flex-1 min-h-0 overflow-hidden relative">
         {mode === "online" && session.connectionStatus === "connecting" && !session.room ? (

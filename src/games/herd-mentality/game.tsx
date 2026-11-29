@@ -2,14 +2,14 @@
 
 import { useState, type FormEvent } from "react";
 import { motion } from "motion/react";
-import { Check, Clock, Merge, Send, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { Check, Merge, Send, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { cn, formatClock } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
 import type { HerdPublicState } from "./engine";
 
@@ -21,10 +21,6 @@ export default function HerdMentalityGame({ session }: GameComponentProps) {
   const [answerInput, setAnswerInput] = useState("");
   const [localUnlockedId, setLocalUnlockedId] = useState<string | null>(null);
   const [mergeFirstId, setMergeFirstId] = useState<string | null>(null);
-
-  const { remainingSeconds, isUrgent } = useTurnTimer({
-    endsAt: state?.turnEndsAt,
-  });
 
   if (!state) return null;
 
@@ -158,17 +154,7 @@ export default function HerdMentalityGame({ session }: GameComponentProps) {
               ? `RONDE ${state.round}/${state.maxRounds} • TARGET ${state.targetScore} PTS`
               : `ROUND ${state.round}/${state.maxRounds} • GOAL ${state.targetScore} PTS`}
           </span>
-          {remainingSeconds !== null && (
-            <span
-              className={cn(
-                "px-2.5 py-1 rounded-xl font-mono text-xs font-bold inline-flex items-center gap-1",
-                isUrgent ? "bg-crimson/20 text-crimson" : "bg-table-elevated text-ink-primary"
-              )}
-            >
-              <Clock className="w-3.5 h-3.5" />
-              {formatClock(remainingSeconds)}
-            </span>
-          )}
+          <CountdownPill endsAt={state.turnEndsAt} />
         </div>
 
         <div className="surface-card rounded-3xl p-6 text-center space-y-5 my-auto">

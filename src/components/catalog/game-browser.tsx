@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookOpen, Check, Clock, Sparkles, Users } from "lucide-react";
+import { motion } from "motion/react";
+import { BookOpen, Check, Clock, Users } from "lucide-react";
 import { GameIcon } from "@/components/ui/game-icon";
 import { useSettings } from "@/context/settings-context";
 import { GAME_CATALOG } from "@/games/catalog";
 import { soundFx } from "@/lib/engines/audio";
 import { localizeCatalogEntry } from "@/lib/i18n";
+import { layoutPositionTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { GameCatalogEntry, PlayModeTag } from "@/types/game";
 
@@ -34,19 +36,14 @@ export function GameBrowser({
   onOpenRules,
   compact = false,
 }: GameBrowserProps) {
-  const { locale, t } = useSettings();
+  const { liteMode, locale, t } = useSettings();
   const [category, setCategory] = useState<string>("all");
   const [modeFilter, setModeFilter] = useState<"All" | PlayModeTag>("All");
-  const [onlyPlayable, setOnlyPlayable] = useState<boolean>(false);
 
-  const playableCount = useMemo(
-    () => GAME_CATALOG.filter((g) => g.status === "playable").length,
-    []
-  );
+  const isId = locale === "id";
 
   const filtered = useMemo(() => {
     return GAME_CATALOG.filter((game) => {
-      if (onlyPlayable && game.status !== "playable") return false;
       if (category !== "all" && game.category !== category) return false;
       if (modeFilter !== "All" && !game.tags.includes(modeFilter)) return false;
       return true;
@@ -54,37 +51,36 @@ export function GameBrowser({
       if (a.status === b.status) return 0;
       return a.status === "playable" ? -1 : 1;
     });
-  }, [category, modeFilter, onlyPlayable]);
+  }, [category, modeFilter]);
 
   return (
     <div className="space-y-4">
-      {/* Category Filter Strip */}
-      <div className="flex flex-wrap items-center gap-2">
-        {CATEGORIES.map((cat) => {
-          const active = category === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => {
-                soundFx.play("tap");
-                setCategory(cat);
-              }}
-              className={cn(
-                "min-h-[44px] px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer",
-                active
-                  ? "bg-brass text-[#12161D] font-semibold"
-                  : "bg-table-elevated text-ink-secondary hover:text-ink-primary border border-white/8"
-              )}
-            >
-              {t(`cat_${cat}`)}
-            </button>
-          );
-        })}
-      </div>
+      {/* Compact Category & Mode Filter Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {CATEGORIES.map((cat) => {
+            const active = category === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => {
+                  soundFx.play("tap");
+                  setCategory(cat);
+                }}
+                className={cn(
+                  "min-h-[44px] px-3.5 rounded-xl text-xs sm:text-sm font-medium transition-colors cursor-pointer",
+                  active
+                    ? "bg-brass text-[#0D0F14] font-semibold"
+                    : "bg-table-surface text-ink-secondary hover:text-ink-primary border border-white/10"
+                )}
+              >
+                {t(`cat_${cat}`)}
+              </button>
+            );
+          })}
+        </div>
 
-      {/* Play-Mode Tag Filter + Playable Only Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {MODE_TAGS.map((tag) => {
             const active = modeFilter === tag;
@@ -97,10 +93,10 @@ export function GameBrowser({
                   setModeFilter(tag);
                 }}
                 className={cn(
-                  "min-h-[38px] px-3 rounded-lg text-xs font-medium transition-colors cursor-pointer border",
+                  "min-h-[40px] px-3 rounded-xl text-xs font-medium transition-colors cursor-pointer border",
                   active
-                    ? "bg-white/12 text-ink-primary border-white/25"
-                    : "bg-transparent text-ink-secondary border-white/8 hover:bg-white/5"
+                    ? "bg-white/14 text-ink-primary border-white/25"
+                    : "bg-transparent text-ink-secondary border-white/10 hover:bg-white/5"
                 )}
               >
                 {tag === "All" ? t("anyMode") : tag}
@@ -108,29 +104,12 @@ export function GameBrowser({
             );
           })}
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            soundFx.play("tap");
-            setOnlyPlayable((v) => !v);
-          }}
-          className={cn(
-            "min-h-[38px] px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 border transition-colors cursor-pointer",
-            onlyPlayable
-              ? "bg-emerald/15 text-emerald border-emerald/40"
-              : "bg-transparent text-ink-secondary border-white/8 hover:bg-white/5"
-          )}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>{t("playableNow", { count: playableCount })}</span>
-        </button>
       </div>
 
-      {/* Game Grid */}
+      {/* Bold Obsidian Game Cards Grid with GPU layout="position" */}
       <div
         className={cn(
-          "grid gap-3",
+          "grid gap-3.5",
           compact
             ? "grid-cols-1 sm:grid-cols-2"
             : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
@@ -142,19 +121,21 @@ export function GameBrowser({
           const isPlayable = game.status === "playable";
 
           return (
-            <div
+            <motion.div
               key={game.id}
+              layout="position"
+              transition={layoutPositionTransition(liteMode)}
               className={cn(
-                "surface-card rounded-2xl p-4 flex flex-col justify-between gap-3.5 transition-colors",
+                "surface-card rounded-2xl p-4 flex flex-col justify-between gap-3.5 transition-colors hover:border-white/20",
                 isSelected && "ring-2 ring-brass",
-                !isPlayable && "opacity-75"
+                !isPlayable && "opacity-70"
               )}
             >
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                      className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border border-white/10"
                       style={{
                         backgroundColor: `${game.accentHex}22`,
                         color: game.accentHex,
@@ -166,12 +147,12 @@ export function GameBrowser({
                       <h3 className="font-display text-base font-bold text-ink-primary leading-tight truncate">
                         {game.name}
                       </h3>
-                      <div className="flex items-center gap-2 text-[11px] text-ink-secondary mt-0.5">
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="w-3 h-3" />
-                          {game.minPlayers}–{game.maxPlayers}
+                      <div className="flex items-center gap-2 text-[11px] text-ink-secondary mt-1">
+                        <span className="inline-flex items-center gap-1 font-mono font-semibold text-ink-primary/90">
+                          <Users className="w-3 h-3 text-brass" />
+                          {game.minPlayers}–{game.maxPlayers} {isId ? "Pemain" : "Players"}
                         </span>
-                        <span>•</span>
+                        <span className="text-white/20">•</span>
                         <span className="inline-flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {game.durationLabel}
@@ -179,27 +160,25 @@ export function GameBrowser({
                       </div>
                     </div>
                   </div>
-
-                  {isPlayable ? (
-                    <span className="shrink-0 text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded-md bg-emerald/15 text-emerald font-semibold">
-                      {t("badgeReady")}
-                    </span>
-                  ) : (
-                    <span className="shrink-0 text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded-md bg-white/6 text-ink-muted">
-                      {t("badgeNextBatch")}
-                    </span>
-                  )}
                 </div>
 
-                <p className="text-xs text-ink-secondary leading-relaxed">
+                <p className="text-xs text-ink-secondary leading-relaxed line-clamp-2">
                   {game.tagline}
                 </p>
 
+                {/* Mode Tags (Online / Pass & Play / Bots) */}
                 <div className="flex flex-wrap gap-1.5">
                   {game.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="text-[11px] px-2 py-0.5 rounded-md bg-table-inset border border-white/7 text-ink-secondary"
+                      className={cn(
+                        "text-[11px] font-medium px-2.5 py-0.5 rounded-lg border",
+                        tag === "Online"
+                          ? "bg-brass/10 border-brass/25 text-brass"
+                          : tag === "Pass & Play"
+                            ? "bg-emerald/10 border-emerald/25 text-emerald"
+                            : "bg-cobalt/12 border-cobalt/25 text-cobalt"
+                      )}
                     >
                       {tag}
                     </span>
@@ -217,9 +196,9 @@ export function GameBrowser({
                       onSelectGame(rawGame);
                     }}
                     className={cn(
-                      "flex-1 min-h-[44px] px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
+                      "flex-1 min-h-[44px] px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
                       isSelected
-                        ? "bg-brass text-[#12161D]"
+                        ? "bg-brass text-[#0D0F14]"
                         : isPlayable
                           ? "bg-table-elevated hover:bg-table-hover text-ink-primary border border-white/10"
                           : "bg-table-elevated/40 text-ink-muted border border-white/5"
@@ -245,7 +224,7 @@ export function GameBrowser({
                   }}
                   aria-label={`Rules for ${game.name}`}
                   className={cn(
-                    "min-h-[44px] min-w-[44px] px-3 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 text-ink-secondary hover:text-ink-primary inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
+                    "min-h-[44px] min-w-[44px] px-3 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-ink-secondary hover:text-ink-primary inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer",
                     !onSelectGame && "flex-1"
                   )}
                 >
@@ -253,7 +232,7 @@ export function GameBrowser({
                   <span>{t("btnRules")}</span>
                 </button>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

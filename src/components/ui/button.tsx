@@ -1,13 +1,21 @@
 "use client";
 
 import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { motion } from "motion/react";
+import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
+import { tactileSpring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "emerald";
 type ButtonSize = "sm" | "md" | "lg";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+type NativeButtonProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "onAnimationStart" | "onDrag" | "onDragEnd" | "onDragStart"
+>;
+
+interface ButtonProps extends NativeButtonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   silent?: boolean;
@@ -16,15 +24,15 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-brass text-[#12161D] hover:bg-brass-bright active:scale-[0.98] font-semibold shadow-sm",
+    "bg-brass text-[#0D0F14] hover:bg-brass-bright font-semibold shadow-sm",
   secondary:
-    "bg-table-elevated text-ink-primary border border-white/10 hover:bg-table-hover active:scale-[0.98] font-medium",
+    "bg-table-elevated text-ink-primary border border-white/10 hover:bg-table-hover font-medium",
   ghost:
-    "bg-transparent text-ink-secondary hover:text-ink-primary hover:bg-white/5 active:scale-[0.98] font-medium",
+    "bg-transparent text-ink-secondary hover:text-ink-primary hover:bg-white/6 font-medium",
   danger:
-    "bg-crimson text-white hover:bg-[#ea6464] active:scale-[0.98] font-semibold",
+    "bg-crimson text-white hover:bg-[#ea6464] font-semibold",
   emerald:
-    "bg-emerald text-[#0b1712] hover:bg-[#49c68d] active:scale-[0.98] font-semibold",
+    "bg-emerald text-[#091510] hover:bg-[#49c68d] font-semibold",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -44,10 +52,14 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
+  const { liteMode } = useSettings();
+
   return (
-    <button
+    <motion.button
       type={type}
       disabled={disabled}
+      whileTap={liteMode || disabled ? undefined : { scale: 0.965 }}
+      transition={tactileSpring}
       onClick={(e) => {
         if (!silent && !disabled) {
           soundFx.play("tap");
@@ -55,7 +67,7 @@ export function Button({
         onClick?.(e);
       }}
       className={cn(
-        "inline-flex items-center justify-center gap-2 transition-[transform,opacity,background-color] duration-150 select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:opacity-45 disabled:pointer-events-none",
+        "inline-flex items-center justify-center gap-2 transition-colors duration-150 select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:opacity-45 disabled:pointer-events-none will-change-transform",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className
@@ -63,6 +75,6 @@ export function Button({
       {...rest}
     >
       {children}
-    </button>
+    </motion.button>
   );
 }

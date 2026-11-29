@@ -5,6 +5,8 @@ import { useSettings } from "@/context/settings-context";
 import { getAvatarGlyph } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
+export type AvatarStatusTone = "emerald" | "brass" | "cobalt" | "muted";
+
 interface AvatarBadgeProps {
   avatar: string;
   color: string;
@@ -14,6 +16,9 @@ interface AvatarBadgeProps {
   isBot?: boolean;
   /** Highlights the active player with a smooth GPU-safe spotlight halo */
   isActiveTurn?: boolean;
+  /** Optional real-time social micro-status pill (e.g. "Ready", "Drawing...", "Thinking...", "Voted ✓") */
+  statusPill?: string | null;
+  statusTone?: AvatarStatusTone;
   className?: string;
 }
 
@@ -24,6 +29,13 @@ const SIZES = {
   lg: "w-14 h-14 text-2xl",
 };
 
+const TONE_CLASSES: Record<AvatarStatusTone, string> = {
+  emerald: "bg-emerald text-[#091510] border-[#0D0F14]",
+  brass: "bg-brass text-[#0D0F14] border-[#0D0F14]",
+  cobalt: "bg-cobalt text-white border-[#0D0F14]",
+  muted: "bg-table-elevated text-ink-secondary border-white/15",
+};
+
 export function AvatarBadge({
   avatar,
   color,
@@ -32,6 +44,8 @@ export function AvatarBadge({
   showPresence = false,
   isBot = false,
   isActiveTurn = false,
+  statusPill,
+  statusTone = "emerald",
   className,
 }: AvatarBadgeProps) {
   const { liteMode } = useSettings();
@@ -68,14 +82,24 @@ export function AvatarBadge({
       >
         <span>{getAvatarGlyph(isBot ? "bot" : avatar)}</span>
       </div>
-      {showPresence && (
+      {showPresence && !statusPill && (
         <span
           className={cn(
-            "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#141a22]",
+            "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[#151821]",
             isConnected ? "bg-emerald" : "bg-ink-muted"
           )}
           title={isConnected ? "Online" : "Reconnecting"}
         />
+      )}
+      {statusPill && (
+        <span
+          className={cn(
+            "absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-[1px] rounded-full border text-[9px] font-mono font-bold leading-tight shadow-sm pointer-events-none",
+            TONE_CLASSES[statusTone]
+          )}
+        >
+          {statusPill}
+        </span>
       )}
     </div>
   );

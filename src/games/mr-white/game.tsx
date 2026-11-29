@@ -293,6 +293,8 @@ export default function MrWhiteGame({ session }: GameComponentProps) {
                 color={activeSpeaker.color}
                 size="md"
                 isActiveTurn
+                statusPill="Thinking..."
+                statusTone="brass"
               />
             )}
             <div className="min-w-0">
@@ -605,6 +607,10 @@ export default function MrWhiteGame({ session }: GameComponentProps) {
                     avatar={suspect.avatar}
                     color={suspect.color}
                     size="md"
+                    statusPill={
+                      state.votedPlayerIds.includes(suspect.id) ? "Voted ✓" : null
+                    }
+                    statusTone="emerald"
                   />
                   <div className="min-w-0">
                     <p className="font-semibold text-sm text-ink-primary truncate">

@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { X } from "lucide-react";
 import { useSettings } from "@/context/settings-context";
+import { drawerTransition, fluidEase } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface ModalProps {
@@ -47,7 +48,7 @@ export function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: liteMode ? 0.08 : 0.18 }}
+            transition={{ duration: liteMode ? 0.08 : 0.18, ease: fluidEase }}
             className="fixed inset-0 bg-black/75"
             onClick={onClose}
           />
@@ -55,11 +56,7 @@ export function Modal({
             initial={liteMode ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={liteMode ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
-            transition={
-              liteMode
-                ? { duration: 0.1 }
-                : { type: "spring", stiffness: 360, damping: 32 }
-            }
+            transition={drawerTransition(liteMode)}
             className={cn(
               "surface-card relative z-10 w-full max-h-[88dvh] flex flex-col rounded-t-3xl sm:rounded-2xl overflow-hidden",
               maxWidthClass

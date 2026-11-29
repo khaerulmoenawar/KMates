@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { motion } from "motion/react";
 import {
   BookOpen,
   Bot,
@@ -16,6 +17,7 @@ import {
   Users,
 } from "lucide-react";
 import { GameBrowser } from "@/components/catalog/game-browser";
+import { ReactionBar } from "@/components/session/floating-reactions";
 import { MatchSettingsPanel } from "@/components/session/match-settings-panel";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ import { getCatalogGame } from "@/games/catalog";
 import { PLAYER_AVATARS, PLAYER_COLORS } from "@/lib/constants";
 import { soundFx } from "@/lib/engines/audio";
 import { localizeCatalogEntry } from "@/lib/i18n";
+import { layoutPositionTransition } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import type { GameCatalogEntry, GameSessionView } from "@/types/game";
 
@@ -36,7 +39,7 @@ interface LobbyViewProps {
 }
 
 export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
-  const { locale, t } = useSettings();
+  const { liteMode, locale, t } = useSettings();
   const [gamePickerOpen, setGamePickerOpen] = useState(false);
   const [newPlayerName, setNewPlayerName] = useState("");
   const [newPlayerAvatar, setNewPlayerAvatar] = useState(PLAYER_AVATARS[4].id);
@@ -187,84 +190,112 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
               </div>
             </div>
 
-            {/* Roster List */}
+            {/* Roster List with Live Social Micro-Statuses */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {session.players.map((player) => (
-                <div
-                  key={player.id}
-                  className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-table-elevated/70 border border-white/8"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <AvatarBadge
-                      avatar={player.avatar}
-                      color={player.color}
-                      size="sm"
-                      isBot={player.isBot}
-                      showPresence={session.mode === "online"}
-                      isConnected={player.isConnected}
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <p className="text-sm font-semibold text-ink-primary truncate">
-                          {player.nickname}
-                        </p>
-                        {player.isHost && (
-                          <Crown className="w-3.5 h-3.5 text-brass shrink-0" />
-                        )}
-                        {player.isBot && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal/15 text-teal">
-                            BOT
-                          </span>
-                        )}
-                      </div>
-                      <p className="text-[11px] text-ink-muted font-mono">
-                        {player.score} pts
-                        {session.mode === "online" && session.me?.id === player.id
-                          ? locale === "id"
-                            ? " • Kamu"
-                            : " • You"
-                          : ""}
-                      </p>
-                    </div>
-                  </div>
+              {session.players.map((player) => {
+                const statusLabel = player.isBot
+                  ? "Bot"
+                  : !player.isConnected
+                    ? locale === "id"
+                      ? "Putus"
+                      : "Away"
+                    : player.isHost
+                      ? "Host"
+                      : locale === "id"
+                        ? "Siap"
+                        : "Ready";
+                const statusTone = player.isBot
+                  ? "cobalt"
+                  : !player.isConnected
+                    ? "muted"
+                    : player.isHost
+                      ? "brass"
+                      : "emerald";
 
-                  <div className="flex items-center gap-1 shrink-0">
-                    {session.mode === "local" && !player.isBot && (
-                      <button
-                        type="button"
-                        title="Cycle avatar"
-                        onClick={() => {
-                          const curIdx = PLAYER_AVATARS.findIndex(
-                            (a) => a.id === player.avatar
-                          );
-                          const next =
-                            PLAYER_AVATARS[(curIdx + 1) % (PLAYER_AVATARS.length - 1)];
-                          soundFx.play("tap");
-                          session.updateLocalPlayer(player.id, { avatar: next.id });
-                        }}
-                        className="min-h-[38px] min-w-[38px] rounded-lg text-xs text-ink-secondary hover:text-ink-primary hover:bg-white/6 cursor-pointer"
-                      >
-                        ↻
-                      </button>
-                    )}
-                    {((session.mode === "local" && playerCount > 2) ||
-                      (session.mode === "online" && session.isHost && !player.isHost)) && (
-                      <button
-                        type="button"
-                        aria-label={`Remove ${player.nickname}`}
-                        onClick={() => {
-                          soundFx.play("tap");
-                          session.removeLocalPlayer(player.id);
-                        }}
-                        className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-crimson hover:bg-crimson/10 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
+                return (
+                  <motion.div
+                    key={player.id}
+                    layout="position"
+                    transition={layoutPositionTransition(liteMode)}
+                    className="flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-2xl bg-table-elevated/70 border border-white/10"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <AvatarBadge
+                        avatar={player.avatar}
+                        color={player.color}
+                        size="sm"
+                        isBot={player.isBot}
+                        showPresence={session.mode === "online"}
+                        isConnected={player.isConnected}
+                        statusPill={statusLabel}
+                        statusTone={statusTone}
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-sm font-semibold text-ink-primary truncate">
+                            {player.nickname}
+                          </p>
+                          {player.isHost && (
+                            <Crown className="w-3.5 h-3.5 text-brass shrink-0" />
+                          )}
+                          {player.isBot && (
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal/15 text-teal">
+                              BOT
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] text-ink-muted font-mono">
+                          {player.score} pts
+                          {session.mode === "online" && session.me?.id === player.id
+                            ? locale === "id"
+                              ? " • Kamu"
+                              : " • You"
+                            : ""}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      {session.mode === "local" && !player.isBot && (
+                        <button
+                          type="button"
+                          title="Cycle avatar"
+                          onClick={() => {
+                            const curIdx = PLAYER_AVATARS.findIndex(
+                              (a) => a.id === player.avatar
+                            );
+                            const next =
+                              PLAYER_AVATARS[(curIdx + 1) % (PLAYER_AVATARS.length - 1)];
+                            soundFx.play("tap");
+                            session.updateLocalPlayer(player.id, { avatar: next.id });
+                          }}
+                          className="min-h-[38px] min-w-[38px] rounded-lg text-xs text-ink-secondary hover:text-ink-primary hover:bg-white/6 cursor-pointer"
+                        >
+                          ↻
+                        </button>
+                      )}
+                      {((session.mode === "local" && playerCount > 2) ||
+                        (session.mode === "online" && session.isHost && !player.isHost)) && (
+                        <button
+                          type="button"
+                          aria-label={`Remove ${player.nickname}`}
+                          onClick={() => {
+                            soundFx.play("tap");
+                            session.removeLocalPlayer(player.id);
+                          }}
+                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg text-ink-muted hover:text-crimson hover:bg-crimson/10 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
+
+            {/* Live Tabletop Emoji Reactions in Lobby */}
+            <ReactionBar onSend={session.broadcastReaction} />
 
             {/* Add Local Player Form (Local Mode Only) */}
             {session.mode === "local" && playerCount < 16 && (

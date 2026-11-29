@@ -22,9 +22,33 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "KMates — Tabletop Party & Board Games (Online & Pass-and-Play)",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://kmates.vercel.app"
+  ),
+  title: {
+    absolute: "KMates",
+  },
+  applicationName: "KMates",
   description:
-    "Play Mr. White, Codenames, A Fake Artist Goes to New York, Ular Tangga, Ludo, and more—online across devices with instant room codes or locally on one shared screen.",
+    "Play 24 tabletop board & party games online with 4-letter room codes or locally on one shared screen.",
+  openGraph: {
+    title: "KMates",
+    description:
+      "Instant multiplayer tabletop board & party games online across devices or locally on one shared screen.",
+    siteName: "KMates",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "KMates",
+    description:
+      "Instant multiplayer tabletop board & party games online across devices or locally on one shared screen.",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "KMates",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {
@@ -32,7 +56,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#0d1117",
+  themeColor: "#0D0F14",
 };
 
 export default function RootLayout({

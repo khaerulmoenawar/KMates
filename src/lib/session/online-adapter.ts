@@ -14,6 +14,7 @@ import type {
   LiveStrokePacket,
   MatchSeriesState,
   Player,
+  ReactionPacket,
   RoomInfo,
   RoomSettings,
 } from "@/types/game";
@@ -22,6 +23,7 @@ import type {
   AnimationCueListener,
   GameSessionAdapter,
   LiveStrokeListener,
+  ReactionListener,
   SessionSnapshot,
   SnapshotListener,
 } from "./types";
@@ -32,6 +34,7 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
   private listeners = new Set<SnapshotListener>();
   private strokeListeners = new Set<LiveStrokeListener>();
   private cueListeners = new Set<AnimationCueListener>();
+  private reactionListeners = new Set<ReactionListener>();
   private channel: RealtimeChannel | null = null;
   private accessToken: string | null = null;
   private userId: string | null = null;
@@ -59,6 +62,7 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
       matchSeries: null,
       error: null,
       isBusy: false,
+      pendingActionType: null,
     };
   }
 
@@ -315,6 +319,13 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
             handler(cue);
           }
         })
+        .on("broadcast", { event: "reaction" }, ({ payload }) => {
+          const packet = payload as ReactionPacket;
+          if (!packet) return;
+          for (const handler of this.reactionListeners) {
+            handler(packet);
+          }
+        })
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "rooms", filter: `id=eq.${room.id}` },
@@ -389,7 +400,11 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
   }
 
   public async dispatch(action: GameAction, actorIdOverride?: string): Promise<void> {
-    this.setSnapshot({ isBusy: true, error: null });
+    this.setSnapshot({
+      isBusy: true,
+      pendingActionType: action.type,
+      error: null,
+    });
     try {
       const res = await fetch("/api/online/action", {
         method: "POST",
@@ -413,6 +428,7 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
         outcome: data.outcome ?? null,
         matchSeries: data.matchSeries ?? this.snapshot.matchSeries,
         isBusy: false,
+        pendingActionType: null,
       });
 
       // Broadcast real-time animation trigger for synchronized motion across all devices
@@ -437,6 +453,7 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
     } catch (err) {
       this.setSnapshot({
         isBusy: false,
+        pendingActionType: null,
         error: err instanceof Error ? err.message : "Failed to send action.",
       });
     }
@@ -595,6 +612,34 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
     this.cueListeners.add(handler);
     return () => {
       this.cueListeners.delete(handler);
+    };
+  }
+
+  public broadcastReaction(emoji: string): void {
+    const sender = this.snapshot.me ?? this.snapshot.players[0];
+    const packet: ReactionPacket = {
+      id: createId("react"),
+      emoji,
+      playerId: sender?.id ?? "online",
+      nickname: sender?.nickname ?? "Player",
+      color: sender?.color ?? "#F59E0B",
+      at: Date.now(),
+    };
+    for (const handler of this.reactionListeners) {
+      handler(packet);
+    }
+    if (!this.channel) return;
+    void this.channel.send({
+      type: "broadcast",
+      event: "reaction",
+      payload: packet,
+    });
+  }
+
+  public onReaction(handler: ReactionListener): () => void {
+    this.reactionListeners.add(handler);
+    return () => {
+      this.reactionListeners.delete(handler);
     };
   }
 

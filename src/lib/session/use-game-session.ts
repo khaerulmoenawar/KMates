@@ -69,6 +69,7 @@ export function useGameSession({
       matchSeries: snapshot.matchSeries,
       error: snapshot.error,
       isBusy: snapshot.isBusy,
+      pendingActionType: snapshot.pendingActionType,
       dispatch: (action, actorIdOverride) =>
         adapter.dispatch(action, actorIdOverride),
       startGame: (gameId, continueSeries) =>
@@ -86,6 +87,8 @@ export function useGameSession({
       onLiveStroke: (handler) => adapter.onLiveStroke(handler),
       broadcastAnimationCue: (cue) => adapter.broadcastAnimationCue(cue),
       onAnimationCue: (handler) => adapter.onAnimationCue(handler),
+      broadcastReaction: (emoji) => adapter.broadcastReaction(emoji),
+      onReaction: (handler) => adapter.onReaction(handler),
       clearError: () => adapter.clearError(),
     }),
     [adapter, getLocalPrivateState, snapshot]

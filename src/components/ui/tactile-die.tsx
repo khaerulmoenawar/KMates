@@ -3,11 +3,14 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { useSettings } from "@/context/settings-context";
+import { fluidEase, LITE_TRANSITION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 interface TactileDieProps {
   value: number | null;
   rollKey: number;
+  /** True while an online roll request is in flight — immediately tumbles the die optimistically! */
+  optimisticRolling?: boolean;
   size?: "sm" | "md";
   accentColor?: string;
 }
@@ -48,16 +51,26 @@ const PIP_COORDS: Record<number, Array<[number, number]>> = {
 
 /**
  * Tactile 3D-tumbling die with natural multi-axis spin, vertical bounce arc,
- * and brief face cycling before settling onto the rolled value (GPU transform/opacity only).
+ * instant optimistic spin during online network roundtrips, and brief face cycling before settling.
  */
 export function TactileDie({
   value,
   rollKey,
+  optimisticRolling = false,
   size = "md",
-  accentColor = "#E5A93C",
+  accentColor = "#F59E0B",
 }: TactileDieProps) {
   const { liteMode } = useSettings();
   const [tumbleFace, setTumbleFace] = useState<{ key: number; face: number } | null>(null);
+  const [optimisticTick, setOptimisticTick] = useState(1);
+
+  useEffect(() => {
+    if (!optimisticRolling || liteMode) return;
+    const interval = window.setInterval(() => {
+      setOptimisticTick((prev) => (prev % 6) + 1);
+    }, 85);
+    return () => window.clearInterval(interval);
+  }, [optimisticRolling, liteMode]);
 
   useEffect(() => {
     if (rollKey <= 0 || value === null || liteMode) return;
@@ -69,7 +82,7 @@ export function TactileDie({
       timers.push(
         window.setTimeout(() => {
           setTumbleFace({ key: rollKey, face: f });
-        }, idx * 72)
+        }, idx * 68)
       );
     });
 
@@ -78,52 +91,76 @@ export function TactileDie({
     };
   }, [rollKey, value, liteMode]);
 
-  const activeValue =
-    tumbleFace && tumbleFace.key === rollKey ? tumbleFace.face : (value ?? 6);
+  const activeValue = optimisticRolling
+    ? optimisticTick
+    : tumbleFace && tumbleFace.key === rollKey
+      ? tumbleFace.face
+      : (value ?? 6);
   const pips = PIP_COORDS[activeValue] ?? PIP_COORDS[1];
 
   return (
     <div className="perspective-1000 shrink-0">
       <motion.div
-        key={rollKey}
+        key={optimisticRolling ? "optimistic-spin" : rollKey}
         initial={
           liteMode
-            ? { scale: 0.9, opacity: 0.75 }
-            : {
-                scale: 0.72,
-                y: -18,
-                rotateX: -180,
-                rotateY: 160,
-                rotateZ: -120,
-                opacity: 0.7,
-              }
+            ? { scale: 0.92, opacity: 0.8 }
+            : optimisticRolling
+              ? { scale: 0.9, rotateZ: 0 }
+              : {
+                  scale: 0.74,
+                  y: -18,
+                  rotateX: -180,
+                  rotateY: 160,
+                  rotateZ: -120,
+                  opacity: 0.75,
+                }
         }
         animate={
           liteMode
             ? { scale: 1, opacity: 1 }
-            : {
-                scale: [0.78, 1.12, 0.95, 1],
-                y: [-16, 2, -5, 0],
-                rotateX: 0,
-                rotateY: 0,
-                rotateZ: 0,
-                opacity: 1,
-              }
+            : optimisticRolling
+              ? {
+                  scale: [0.92, 1.06, 0.94],
+                  y: [-4, -12, -4],
+                  rotateZ: [0, 180, 360],
+                  opacity: 1,
+                }
+              : {
+                  scale: [0.8, 1.12, 0.96, 1],
+                  y: [-16, 2, -5, 0],
+                  rotateX: 0,
+                  rotateY: 0,
+                  rotateZ: 0,
+                  opacity: 1,
+                }
         }
         transition={
           liteMode
-            ? { duration: 0.08 }
-            : {
-                duration: 0.42,
-                ease: [0.22, 1.15, 0.36, 1],
-              }
+            ? LITE_TRANSITION
+            : optimisticRolling
+              ? {
+                  duration: 0.48,
+                  repeat: Infinity,
+                  ease: "linear",
+                }
+              : {
+                  duration: 0.42,
+                  ease: fluidEase,
+                }
         }
         className={cn(
           "rounded-2xl bg-[#F5F2EB] border-2 shadow-md flex items-center justify-center select-none will-change-transform",
           size === "sm" ? "w-11 h-11" : "w-14 h-14"
         )}
         style={{ borderColor: accentColor }}
-        aria-label={value ? `Dice showing ${value}` : "Dice ready to roll"}
+        aria-label={
+          optimisticRolling
+            ? "Rolling dice..."
+            : value
+              ? `Dice showing ${value}`
+              : "Dice ready to roll"
+        }
       >
         <svg viewBox="0 0 100 100" className="w-full h-full">
           {pips.map(([cx, cy], idx) => (
@@ -132,7 +169,7 @@ export function TactileDie({
               cx={cx}
               cy={cy}
               r={activeValue === 1 ? 12 : 9.5}
-              fill={activeValue === 1 || activeValue === 6 ? "#C83E3E" : "#18202A"}
+              fill={activeValue === 1 || activeValue === 6 ? "#C83E3E" : "#151821"}
             />
           ))}
         </svg>

@@ -4,7 +4,6 @@ import { useState } from "react";
 import {
   ArrowRight,
   Check,
-  Clock,
   Eye,
   Moon,
   ShieldCheck,
@@ -15,10 +14,10 @@ import {
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { cn, formatClock } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
 import {
   ONUW_ROLES,
@@ -39,10 +38,6 @@ export default function OneNightWerewolfGame({ session }: GameComponentProps) {
   const [voteTarget, setVoteTarget] = useState<string | null>(null);
   const [localVoteMode, setLocalVoteMode] = useState<"group" | "secret">("group");
   const [localVoterReady, setLocalVoterReady] = useState(false);
-
-  const { remainingSeconds, isUrgent } = useTurnTimer({
-    endsAt: state?.turnEndsAt,
-  });
 
   if (!state) return null;
 
@@ -591,17 +586,7 @@ export default function OneNightWerewolfGame({ session }: GameComponentProps) {
         </div>
 
         <div className="flex items-center gap-2">
-          {remainingSeconds !== null && (
-            <div
-              className={cn(
-                "px-3 py-1.5 rounded-xl font-mono text-sm font-bold flex items-center gap-1.5",
-                isUrgent ? "bg-crimson/20 text-crimson" : "bg-table-elevated text-ink-primary"
-              )}
-            >
-              <Clock className="w-4 h-4" />
-              {formatClock(remainingSeconds)}
-            </div>
-          )}
+          <CountdownPill endsAt={state.turnEndsAt} />
           {session.mode === "local" && (
             <div className="flex rounded-xl bg-table-inset p-1 border border-white/8">
               <button

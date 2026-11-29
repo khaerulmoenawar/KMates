@@ -39,6 +39,33 @@ export function syncCanvasResolution(
 }
 
 /**
+ * Extracts high-frequency coalesced pointer coordinates via PointerEvent.getCoalescedEvents()
+ * (falling back cleanly to the primary event) normalized into [0, 1] canvas space.
+ */
+export function extractCoalescedNormalizedPoints(
+  nativeEvent: globalThis.PointerEvent,
+  rect: DOMRect
+): LiveStrokePoint[] {
+  const width = Math.max(1, rect.width);
+  const height = Math.max(1, rect.height);
+  const rawEvents =
+    typeof nativeEvent.getCoalescedEvents === "function"
+      ? nativeEvent.getCoalescedEvents()
+      : [];
+  const source = rawEvents.length > 0 ? rawEvents : [nativeEvent];
+
+  const out: LiveStrokePoint[] = [];
+  for (let i = 0; i < source.length; i++) {
+    const ev = source[i];
+    out.push({
+      x: Math.max(0, Math.min(1, (ev.clientX - rect.left) / width)),
+      y: Math.max(0, Math.min(1, (ev.clientY - rect.top) / height)),
+    });
+  }
+  return out;
+}
+
+/**
  * Renders a smooth quadratic-interpolated stroke using normalized 0..1 coordinates.
  */
 export function drawStroke(

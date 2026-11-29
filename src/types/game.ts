@@ -215,6 +215,15 @@ export interface AnimationCue {
   at: number;
 }
 
+export interface ReactionPacket {
+  id: string;
+  emoji: string;
+  playerId: string;
+  nickname: string;
+  color: string;
+  at: number;
+}
+
 export interface GameSessionView<
   TPublic = Record<string, unknown>,
   TPrivate = Record<string, unknown>,
@@ -236,6 +245,8 @@ export interface GameSessionView<
   matchSeries: MatchSeriesState | null;
   error: string | null;
   isBusy: boolean;
+  /** Non-null during in-flight online actions so UI can display instant optimistic feedback */
+  pendingActionType: string | null;
   // Session mutations
   dispatch: (action: GameAction, actorIdOverride?: string) => Promise<void>;
   startGame: (gameId?: string, continueSeries?: boolean) => Promise<void>;
@@ -250,11 +261,13 @@ export interface GameSessionView<
     playerId: string,
     patch: Partial<Pick<Player, "nickname" | "avatar" | "color">>
   ) => void;
-  // Realtime live stroke streaming & synchronized animation cues
+  // Realtime live stroke streaming, reactions & synchronized animation cues
   broadcastStroke: (packet: LiveStrokePacket) => void;
   onLiveStroke: (handler: (packet: LiveStrokePacket) => void) => () => void;
   broadcastAnimationCue: (cue: Omit<AnimationCue, "id" | "at">) => void;
   onAnimationCue: (handler: (cue: AnimationCue) => void) => () => void;
+  broadcastReaction: (emoji: string) => void;
+  onReaction: (handler: (packet: ReactionPacket) => void) => () => void;
   clearError: () => void;
 }
 

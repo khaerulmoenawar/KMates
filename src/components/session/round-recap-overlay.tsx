@@ -3,11 +3,14 @@
 import { useEffect } from "react";
 import { motion } from "motion/react";
 import { ArrowDown, ArrowRight, ArrowUp, Crown, Sparkles } from "lucide-react";
+import { ReactionBar } from "@/components/session/floating-reactions";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { useOptionalGameSession } from "@/context/game-session-context";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
 import { useAnimatedCounter } from "@/lib/engines/motion";
+import { layoutPositionTransition, phaseTransition } from "@/lib/motion";
 import type { GameOutcome, MatchSeriesState, Player } from "@/types/game";
 
 interface RoundRecapOverlayProps {
@@ -42,13 +45,9 @@ function AnimatedStandingRow({
 
   return (
     <motion.div
-      layout
-      transition={
-        liteMode
-          ? { duration: 0.1 }
-          : { type: "spring", stiffness: 320, damping: 28 }
-      }
-      className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-table-elevated/70 border border-white/8"
+      layout="position"
+      transition={layoutPositionTransition(liteMode)}
+      className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-table-elevated/70 border border-white/10"
     >
       <div className="flex items-center gap-3 min-w-0">
         <span className="w-7 text-center font-mono text-xs font-bold text-ink-muted shrink-0">
@@ -110,6 +109,7 @@ export function RoundRecapOverlay({
   extraContent,
 }: RoundRecapOverlayProps) {
   const { liteMode, locale } = useSettings();
+  const session = useOptionalGameSession();
   const isId = locale === "id";
 
   useEffect(() => {
@@ -142,7 +142,7 @@ export function RoundRecapOverlay({
     <motion.div
       initial={liteMode ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.99 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={liteMode ? { duration: 0.1 } : { type: "spring", stiffness: 300, damping: 26 }}
+      transition={phaseTransition(liteMode)}
       className="w-full max-w-2xl mx-auto px-4 py-6 space-y-5"
     >
       {/* Round Recap Hero */}
@@ -217,6 +217,8 @@ export function RoundRecapOverlay({
           })}
         </div>
       </div>
+
+      {session && <ReactionBar onSend={session.broadcastReaction} />}
 
       {/* Next Round / Lobby Controls */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pb-4">

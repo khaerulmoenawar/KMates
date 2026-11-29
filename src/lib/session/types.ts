@@ -5,6 +5,7 @@ import type {
   LiveStrokePacket,
   MatchSeriesState,
   Player,
+  ReactionPacket,
   RoomInfo,
   RoomSettings,
   SessionMode,
@@ -27,11 +28,13 @@ export interface SessionSnapshot {
   matchSeries: MatchSeriesState | null;
   error: string | null;
   isBusy: boolean;
+  pendingActionType: string | null;
 }
 
 export type SnapshotListener = (snapshot: SessionSnapshot) => void;
 export type LiveStrokeListener = (packet: LiveStrokePacket) => void;
 export type AnimationCueListener = (cue: AnimationCue) => void;
+export type ReactionListener = (packet: ReactionPacket) => void;
 
 export interface GameSessionAdapter {
   connect: () => Promise<void>;
@@ -54,5 +57,7 @@ export interface GameSessionAdapter {
   onLiveStroke: (handler: LiveStrokeListener) => () => void;
   broadcastAnimationCue: (cue: Omit<AnimationCue, "id" | "at">) => void;
   onAnimationCue: (handler: AnimationCueListener) => () => void;
+  broadcastReaction: (emoji: string) => void;
+  onReaction: (handler: ReactionListener) => () => void;
   clearError: () => void;
 }
