@@ -698,6 +698,63 @@ const ID_CATALOG_OVERRIDES: Record<
       },
     ],
   },
+  jinxo: {
+    tagline:
+      "Cocokkan koordinat kata rahasia di papan 4×4 bersama rekan setim sebelum tim lawan menyabotase!",
+    rules: [
+      {
+        title: "Sinyal 1 Kata & Papan 4×4",
+        points: [
+          "Pemberi Petunjuk dari tim aktif mengintip 1 koordinat rahasia (A1–D4) lalu mengirim 1 kata sinyal yang halus.",
+          "Tim aktif menebak kata target, sementara tim lawan secara bersamaan memilih 1 kata untuk melakukan INTERCEPT (Jinx)!",
+        ],
+      },
+      {
+        title: "Sinyal Bersih vs. Kena Jinx!",
+        points: [
+          "Jika tim lawan tepat menebak kata rahasia, mereka mencuri +2 poin (JINXED!). Jika lolos dan tim aktif tepat, tim aktif meraih +2 poin!",
+        ],
+      },
+    ],
+  },
+  "deception-hong-kong": {
+    tagline:
+      "Ilmuwan Forensik yang bisu menandai 6 kartu TKP abstrak untuk membongkar pelaku dan bukti asli.",
+    rules: [
+      {
+        title: "Pelaku Rahasia & Ilmuwan Forensik Bisu",
+        points: [
+          "Pelaku Utama diam-diam memilih 1 Metode + 1 Bukti Kunci dari 4+4 kartu miliknya.",
+          "Ilmuwan Forensik mengetahui jawabannya tetapi DILARANG BERBICARA—ia hanya boleh memasang penanda pada 6 Kartu TKP!",
+        ],
+      },
+      {
+        title: "Lencana Emas Penyidik",
+        points: [
+          "Tiap Penyidik memiliki 1 Lencana Emas untuk mengajukan tuduhan resmi (Tersangka + Metode + Bukti). Tepat keduanya = Kasus Terpecahkan! Jika semua lencana habis, Pelaku lolos!",
+        ],
+      },
+    ],
+  },
+  "blood-on-the-clocktower": {
+    tagline:
+      "Deduksi sosial desa gotik berpanduan Grimoire otomatis dengan kekuatan malam unik dan suara hantu.",
+    rules: [
+      {
+        title: "Grimoire Otomatis & Kekuatan Malam",
+        points: [
+          "Setiap warga memegang peran unik (Penabuh Lonceng, Penjaga Menara, Peramal, Biarawan, Pemburu Iblis, Wali Kota, dll.) melawan Nightmare (Iblis) dan Peracun.",
+          "Di Malam hari, peran aktif memilih target secara rahasia; catatan bisikan malam dikirim langsung ke Grimoire pribadimu (hati-hati efek Peracun!).",
+        ],
+      },
+      {
+        title: "Sidang Alun-Alun & 1 Suara Hantu",
+        points: [
+          "Siang hari: nominasikan tersangka untuk dieksekusi. Warga yang sudah tewas tetap ikut berdiskusi dan menyimpan 1 Suara Hantu terakhir untuk momen paling menentukan!",
+        ],
+      },
+    ],
+  },
 };
 
 export function localizeCatalogEntry(

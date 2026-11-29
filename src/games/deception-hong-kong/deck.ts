@@ -1,0 +1,201 @@
+export interface CaseCard {
+  id: string;
+  en: string;
+  idText: string;
+  glyph: string;
+}
+
+export interface SceneTile {
+  id: string;
+  titleEn: string;
+  titleId: string;
+  fixed?: boolean;
+  options: Array<{ en: string; idText: string }>;
+}
+
+export const METHOD_CARDS: CaseCard[] = [
+  { id: "m_01", en: "Poisoned Tea", idText: "Teh Beracun", glyph: "🍵" },
+  { id: "m_02", en: "Cut Brake Line", idText: "Rem Diputus", glyph: "🔧" },
+  { id: "m_03", en: "Loose Chandelier", idText: "Lampu Gantung Jatuh", glyph: "💡" },
+  { id: "m_04", en: "Carbon Monoxide", idText: "Gas Karbon Monoksida", glyph: "💨" },
+  { id: "m_05", en: "Venomous Spider", idText: "Laba-Laba Berbisa", glyph: "🕷️" },
+  { id: "m_06", en: "Faulty Toaster", idText: "Pemanggang Konslet", glyph: "⚡" },
+  { id: "m_07", en: "Heavy Candlestick", idText: "Tempat Lilin Berat", glyph: "🕯️" },
+  { id: "m_08", en: "Sleeping Pills", idText: "Pil Tidur Berlebih", glyph: "💊" },
+  { id: "m_09", en: "Silk Rope", idText: "Tali Sutra", glyph: "🪢" },
+  { id: "m_10", en: "Ice Sculpture", idText: "Patung Es Berat", glyph: "🧊" },
+  { id: "m_11", en: "Locked Freezer", idText: "Ruang Pendingin Terkunci", glyph: "❄️" },
+  { id: "m_12", en: "Antique Dagger", idText: "Belati Antik", glyph: "🗡️" },
+  { id: "m_13", en: "Swapped Inhaler", idText: "Inhaler Ditukar", glyph: "💨" },
+  { id: "m_14", en: "Tainted Perfume", idText: "Parfum Beracun", glyph: "🧴" },
+  { id: "m_15", en: "Pushed on Stairs", idText: "Didorong di Tangga", glyph: "🪜" },
+  { id: "m_16", en: "Exploding Cigar", idText: "Cerutu Meledak", glyph: "💥" },
+  { id: "m_17", en: "Toxic Mushroom", idText: "Jamur Beracun", glyph: "🍄" },
+  { id: "m_18", en: "Broken Glass", idText: "Pecahan Kaca", glyph: "🥃" },
+  { id: "m_19", en: "Steel Wrench", idText: "Kunci Inggris Baja", glyph: "🔩" },
+  { id: "m_20", en: "Smothering Pillow", idText: "Bantal Pembekap", glyph: "🛏️" },
+  { id: "m_21", en: "Hidden Laser Wire", idText: "Kawat Tipis Tersembunyi", glyph: "🧵" },
+  { id: "m_22", en: "Allergic Peanut Oil", idText: "Minyak Kacang Alergi", glyph: "🥜" },
+  { id: "m_23", en: "Trapped Elevator", idText: "Lift Disabotase", glyph: "🛗" },
+  { id: "m_24", en: "Acid Vial", idText: "Botol Asam Keras", glyph: "🧪" },
+  { id: "m_25", en: "Silver Letter Opener", idText: "Pembuka Surat Perak", glyph: "✉️" },
+  { id: "m_26", en: "Mercury Ink", idText: "Tinta Merkuri", glyph: "🖋️" },
+  { id: "m_27", en: "Sinking Rowboat", idText: "Perahu Dibocorkan", glyph: "🚣" },
+  { id: "m_28", en: "Clogged Chimney", idText: "Cerobong Disumbat", glyph: "🔥" },
+  { id: "m_29", en: "Poison Dart", idText: "Jarum Sumpit Berbisa", glyph: "🎯" },
+  { id: "m_30", en: "Electric Fence", idText: "Pagar Beraliran Listrik", glyph: "🔌" },
+  { id: "m_31", en: "Rotten Plank", idText: "Papan Jembatan Lapuk", glyph: "🪵" },
+  { id: "m_32", en: "Heavy Safe", idText: "Brankas Jatuh", glyph: "🗄️" },
+  { id: "m_33", en: "Scalding Steam", idText: "Uap Panas Pipa", glyph: "♨️" },
+  { id: "m_34", en: "Torn Parachute", idText: "Parasut Disobek", glyph: "🪂" },
+  { id: "m_35", en: "Bitter Almond Wine", idText: "Anggur Sianida", glyph: "🍷" },
+  { id: "m_36", en: "Marble Bust", idText: "Patung Marmer", glyph: "🗿" },
+];
+
+export const EVIDENCE_CARDS: CaseCard[] = [
+  { id: "e_01", en: "Cracked Watch", idText: "Jam Tangan Retak", glyph: "⌚" },
+  { id: "e_02", en: "Velvet Glove", idText: "Sarung Tangan Beludru", glyph: "🧤" },
+  { id: "e_03", en: "Torn Train Ticket", idText: "Tiket Kereta Sobek", glyph: "🎫" },
+  { id: "e_04", en: "Muddy Bootprint", idText: "Jejak Sepatu Berlumpur", glyph: "🥾" },
+  { id: "e_05", en: "Burned Letter", idText: "Surat Terbakar", glyph: "🔥" },
+  { id: "e_06", en: "Lipstick Stain", idText: "Noda Lipstik", glyph: "💄" },
+  { id: "e_07", en: "Golden Skeleton Key", idText: "Kunci Emas Antik", glyph: "🗝️" },
+  { id: "e_08", en: "Broken Compass", idText: "Kompas Rusak", glyph: "🧭" },
+  { id: "e_09", en: "Silver Cufflink", idText: "Kancing Manset Perak", glyph: "🔘" },
+  { id: "e_10", en: "Torn Playing Card", idText: "Kartu Remi Sobek", glyph: "🃏" },
+  { id: "e_11", en: "Perfumed Handkerchief", idText: "Sapu Tangan Harum", glyph: "🧣" },
+  { id: "e_12", en: "Bent Hairpin", idText: "Jepit Rambut Bengkok", glyph: "📌" },
+  { id: "e_13", en: "Foreign Coin", idText: "Koin Mata Uang Asing", glyph: "🪙" },
+  { id: "e_14", en: "Shattered Monocle", idText: "Kacamata Lensa Pecah", glyph: "🧐" },
+  { id: "e_15", en: "Wax Seal Stamp", idText: "Stempel Lilin Segel", glyph: "📮" },
+  { id: "e_16", en: "Cat Hair on Coat", idText: "Bulu Kucing di Mantel", glyph: "🐱" },
+  { id: "e_17", en: "Coffee Ring Receipt", idText: "Struk Bernoda Kopi", glyph: "🧾" },
+  { id: "e_18", en: "Faded Polaroid", idText: "Foto Polaroid Pudar", glyph: "📷" },
+  { id: "e_19", en: "Brass Whistle", idText: "Peluit Kuningan", glyph: "🎺" },
+  { id: "e_20", en: "USB Flash Drive", idText: "Flashdisk Rahasia", glyph: "💾" },
+  { id: "e_21", en: "Torn Diary Page", idText: "Halaman Buku Harian", glyph: "📖" },
+  { id: "e_22", en: "Pearl Earring", idText: "Anting Mutiara", glyph: "🦪" },
+  { id: "e_23", en: "Rusty Padlock", idText: "Gembok Berkarat", glyph: "🔒" },
+  { id: "e_24", en: "Ink-Stained Feather", idText: "Pena Bulu Bertinta", glyph: "🪶" },
+  { id: "e_25", en: "Leather Cigar Case", idText: "Kotak Cerutu Kulit", glyph: "💼" },
+  { id: "e_26", en: "Matchbook from Hotel", idText: "Korek Api Hotel", glyph: "🏨" },
+  { id: "e_27", en: "Red Silk Ribbon", idText: "Pita Sutra Merah", glyph: "🎀" },
+  { id: "e_28", en: "Smudged Fingerprint", idText: "Sidik Jari Kabur", glyph: "🔍" },
+  { id: "e_29", en: "Chalk Dust", idText: "Serbuk Kapur Putih", glyph: "🖍️" },
+  { id: "e_30", en: "Dried Rose Petal", idText: "Kelopak Mawar Kering", glyph: "🌹" },
+  { id: "e_31", en: "Spare Car Key", idText: "Kunci Mobil Cadangan", glyph: "🔑" },
+  { id: "e_32", en: "Tangled Necklace", idText: "Kalung Kusut", glyph: "📿" },
+  { id: "e_33", en: "Crumpled Map", idText: "Peta Kota Kusut", glyph: "🗺️" },
+  { id: "e_34", en: "Chewed Pen Cap", idText: "Tutup Pena Tergigit", glyph: "🖊️" },
+  { id: "e_35", en: "Sea Salt Crystals", idText: "Kristal Garam Laut", glyph: "🧂" },
+  { id: "e_36", en: "Theater Program", idText: "Brosur Teater Malam", glyph: "🎭" },
+];
+
+export const SCENE_TILES: SceneTile[] = [
+  {
+    id: "cause",
+    titleEn: "Cause of Incident",
+    titleId: "Penyebab Insiden",
+    fixed: true,
+    options: [
+      { en: "Poison / Toxins", idText: "Racun / Zat Berbahaya" },
+      { en: "Blunt Impact", idText: "Benturan Benda Berat" },
+      { en: "Suffocation / Gas", idText: "Kehabisan Napas / Gas" },
+      { en: "Sharp Injury", idText: "Luka Benda Tajam" },
+      { en: "Heat / Electricity", idText: "Panas / Listrik" },
+      { en: "Severe Fall / Trap", idText: "Jatuh / Jebakan" },
+    ],
+  },
+  {
+    id: "location",
+    titleEn: "Location of Scene",
+    titleId: "Lokasi Kejadian",
+    fixed: true,
+    options: [
+      { en: "Private Study", idText: "Ruang Kerja Pribadi" },
+      { en: "Dining Room / Kitchen", idText: "Ruang Makan / Dapur" },
+      { en: "Luxury Hotel Suite", idText: "Kamar Hotel Mewah" },
+      { en: "Garage / Street", idText: "Garasi / Jalanan" },
+      { en: "Garden / Outdoors", idText: "Taman / Ruang Terbuka" },
+      { en: "Basement / Vault", idText: "Ruang Bawah Tanah" },
+    ],
+  },
+  {
+    id: "trace",
+    titleEn: "Trace Left Behind",
+    titleId: "Jejak Tertinggal",
+    options: [
+      { en: "Metal / Mechanical", idText: "Logam / Mekanis" },
+      { en: "Fabric / Fiber", idText: "Kain / Serat Pakaian" },
+      { en: "Paper / Ink", idText: "Kertas / Tinta" },
+      { en: "Liquid / Stain", idText: "Cairan / Noda" },
+      { en: "Organic / Natural", idText: "Organik / Alami" },
+      { en: "Glass / Jewelry", idText: "Kaca / Perhiasan" },
+    ],
+  },
+  {
+    id: "timing",
+    titleEn: "Time & Duration",
+    titleId: "Waktu & Durasi",
+    options: [
+      { en: "Instantaneous", idText: "Seketika (Sangat Cepat)" },
+      { en: "Slow & Delayed", idText: "Perlahan / Tertunda" },
+      { en: "Late Midnight", idText: "Tengah Malam" },
+      { en: "During a Party", idText: "Saat Acara Ramai" },
+      { en: "Morning Routine", idText: "Rutinitas Pagi" },
+      { en: "Pre-Planted Trap", idText: "Jebakan Terencana" },
+    ],
+  },
+  {
+    id: "state",
+    titleEn: "Condition of Scene",
+    titleId: "Kondisi TKP",
+    options: [
+      { en: "Completely Neat", idText: "Sangat Rapi" },
+      { en: "Signs of Struggle", idText: "Ada Tanda Pergulatan" },
+      { en: "Shattered & Messy", idText: "Pecah & Berantakan" },
+      { en: "Strange Odor", idText: "Bau Tidak Biasa" },
+      { en: "Locked From Inside", idText: "Terkunci dari Dalam" },
+      { en: "Wet or Frozen", idText: "Basah atau Dingin" },
+    ],
+  },
+  {
+    id: "impression",
+    titleEn: "Key Object Trait",
+    titleId: "Ciri Benda Utama",
+    options: [
+      { en: "Pocket-Sized", idText: "Muat di Saku" },
+      { en: "Heavy / Bulky", idText: "Berat / Besar" },
+      { en: "Expensive / Luxury", idText: "Mahal / Mewah" },
+      { en: "Everyday Household", idText: "Barang Sehari-hari" },
+      { en: "Fragile / Delicate", idText: "Rapuh / Mudah Pecah" },
+      { en: "Worn on Body", idText: "Dipakai di Tubuh" },
+    ],
+  },
+  {
+    id: "motive",
+    titleEn: "Suspected Motive",
+    titleId: "Dugaan Motif",
+    options: [
+      { en: "Secret Blackmail", idText: "Pemerasan Rahasia" },
+      { en: "Greed / Inheritance", idText: "Keserakahan / Warisan" },
+      { en: "Bitter Revenge", idText: "Balas Dendam" },
+      { en: "Silencing a Witness", idText: "Membungkam Saksi" },
+      { en: "Professional Hit", idText: "Aksi Terencana Rapi" },
+      { en: "Moment of Panic", idText: "Kepanikan Mendadak" },
+    ],
+  },
+  {
+    id: "weather",
+    titleEn: "Atmosphere & Mood",
+    titleId: "Suasana & Lingkungan",
+    options: [
+      { en: "Cold & Drafty", idText: "Dingin & Berangin" },
+      { en: "Warm & Indoor", idText: "Hangat di Dalam Ruangan" },
+      { en: "Rainy & Muddy", idText: "Hujan & Berlumpur" },
+      { en: "Dark & Silent", idText: "Gelap & Sunyi" },
+      { en: "Bright & Public", idText: "Terang & Terbuka" },
+      { en: "Smoky & Dim", idText: "Berasap & Remang" },
+    ],
+  },
+];

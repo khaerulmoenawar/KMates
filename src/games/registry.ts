@@ -100,6 +100,19 @@ const DYNAMIC_GAME_COMPONENTS: Record<string, ComponentType<GameComponentProps>>
     ssr: false,
     loading: GameModuleLoading,
   }),
+  // Phase 6 (Complete 24/24 Catalog)
+  jinxo: dynamic(() => import("./jinxo/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "deception-hong-kong": dynamic(() => import("./deception-hong-kong/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "blood-on-the-clocktower": dynamic(() => import("./blood-on-the-clocktower/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
 };
 
 export function getGamePlugin(gameId: string): GamePlugin | null {
