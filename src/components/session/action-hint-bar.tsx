@@ -121,7 +121,7 @@ export function ActionHintBar({
   if (!hint || dismissedForKey === gameId) return null;
 
   return (
-    <div className="shrink-0 bg-[#151821] border-b border-white/10 px-3 sm:px-5 py-1.5 flex items-center justify-between gap-2 text-xs text-ink-secondary">
+    <div className="hud-safe-x shrink-0 bg-[#151821] border-b border-white/10 py-1.5 flex items-center justify-between gap-2 text-xs text-ink-secondary">
       <div className="flex items-center gap-2 min-w-0">
         <Lightbulb className="w-3.5 h-3.5 text-brass shrink-0" />
         <span className="truncate">{hint}</span>

@@ -25,7 +25,10 @@ import { getCatalogGame } from "@/games/catalog";
 import { getGamePlugin } from "@/games/registry";
 import { PLAYER_AVATARS, PLAYER_COLORS } from "@/lib/constants";
 import { soundFx } from "@/lib/engines/audio";
-import { formatSeriesHudLabel } from "@/lib/session/match-settings";
+import {
+  formatSeriesHudCompactLabel,
+  formatSeriesHudLabel,
+} from "@/lib/session/match-settings";
 import { ensureAuthSession } from "@/lib/supabase/auth";
 import { cn } from "@/lib/utils";
 import type { GameCatalogEntry, SessionMode } from "@/types/game";
@@ -70,6 +73,14 @@ function SessionShellContent({
   const seriesHudLabel = isPlaying
     ? formatSeriesHudLabel(session.matchSeries, session.publicState, locale)
     : null;
+  const seriesHudCompactLabel = isPlaying
+    ? formatSeriesHudCompactLabel(session.matchSeries, session.publicState)
+    : null;
+  const rawTurnEndsAt = (session.publicState as { turnEndsAt?: unknown } | null)?.turnEndsAt;
+  const hudTurnEndsAt =
+    isPlaying && typeof rawTurnEndsAt === "number" && Number.isFinite(rawTurnEndsAt)
+      ? rawTurnEndsAt
+      : null;
 
   const currentInternalRound =
     typeof (session.publicState as { round?: unknown } | null)?.round === "number"
@@ -126,6 +137,8 @@ function SessionShellContent({
         roomCode={session.room?.code ?? roomCode}
         gameName={activeCatalogGame.name}
         seriesHudLabel={seriesHudLabel}
+        seriesHudCompactLabel={seriesHudCompactLabel}
+        turnEndsAt={hudTurnEndsAt}
         connectionStatus={session.connectionStatus}
         canReturnToLobby={isPlaying && session.isHost}
         onReturnToLobby={() => void session.returnToLobby()}
@@ -135,14 +148,14 @@ function SessionShellContent({
       />
 
       {session.hostHandoffNotice && (
-        <div className="shrink-0 bg-brass/18 border-b border-brass/30 px-4 py-2 flex items-center justify-center gap-2 text-xs font-medium text-brass">
+        <div className="hud-safe-x shrink-0 bg-brass/18 border-b border-brass/30 py-2 flex items-center justify-center gap-2 text-xs font-medium text-brass min-w-0">
           <Crown className="w-4 h-4 shrink-0" />
-          <span>{session.hostHandoffNotice}</span>
+          <span className="min-w-0 truncate">{session.hostHandoffNotice}</span>
         </div>
       )}
 
       {session.error && (
-        <div className="shrink-0 bg-crimson/15 border-b border-crimson/35 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-ink-primary">
+        <div className="hud-safe-x shrink-0 bg-crimson/15 border-b border-crimson/35 py-2.5 flex items-center justify-between gap-3 text-xs text-ink-primary">
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 text-crimson shrink-0" />
             <span className="truncate">{session.error}</span>
