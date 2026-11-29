@@ -11,6 +11,7 @@ import { getCatalogGame } from "./catalog";
  * Mobile devices only download JavaScript for the active game rather than the whole catalog.
  */
 const DYNAMIC_GAME_COMPONENTS: Record<string, ComponentType<GameComponentProps>> = {
+  // Phase 1
   "mr-white": dynamic(() => import("./mr-white/game"), {
     ssr: false,
     loading: GameModuleLoading,
@@ -28,6 +29,23 @@ const DYNAMIC_GAME_COMPONENTS: Record<string, ComponentType<GameComponentProps>>
     loading: GameModuleLoading,
   }),
   ludo: dynamic(() => import("./ludo/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  // Phase 2
+  spyfall: dynamic(() => import("./spyfall/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  wavelength: dynamic(() => import("./wavelength/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "just-one": dynamic(() => import("./just-one/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "connect-4": dynamic(() => import("./connect-4/game"), {
     ssr: false,
     loading: GameModuleLoading,
   }),

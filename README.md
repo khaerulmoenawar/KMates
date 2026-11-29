@@ -2,14 +2,22 @@
 
 A polished, mobile-first tabletop and party game website that runs seamlessly **online across multiple devices** (via Supabase Anonymous Auth, Realtime Broadcast + Presence, and strict RLS anti-cheat isolation) and **locally on a single shared device** (zero login, offline Pass-and-Play with Hold-to-Reveal privacy shields and AI bots).
 
-## Phase 1 Playable Games
+## Playable Games (9 Dual-Mode Games Ready)
+
+### Phase 1
 - **Mr. White** — Secret word distribution, Undercover roles for larger groups, turn-by-turn clue timeline, secret or table voting, Mr. White's dramatic final guess, and local Pass-and-Play peeks.
 - **Codenames** — Red/Blue agency setup, isolated Spymaster 5×5 keycard (RLS-protected online, Hold-to-Reveal peek locally), single-word clue validation, and 3D spring card flips.
 - **A Fake Artist Goes to New York** — DPR-clamped HTML5 Canvas (`touch-action: none` + Pointer Events), ~40ms throttled live stroke streaming over Supabase Realtime Broadcast, 2 rounds of single strokes, accusation voting, final guess, and PNG artwork export.
 - **Ular Tangga (Snakes & Ladders)** — Animated 10×10 tabletop board with custom SVG ladders & snakes, spring-animated dice, `layoutId` piece hops, exact-100 bounce-back, bonus-6 rolls, and optional AI bots.
 - **Ludo** — Authentic 15×15 cross-track board, 4 corner yards, safe star tiles, captures, triple-6 forfeit rule, home stretch columns, `layoutId` tokens, and tactical AI bots.
 
-Plus a curated 24-game catalog and `src/games/_template.tsx` plugin blueprint ready for rapid expansion.
+### Phase 2
+- **Spyfall** — 28 public-safe locations with 7 thematic roles each, interactive strike-off location grid, interrogation tracker, emergency voting, and Spy final location deduction.
+- **Wavelength** — Draggable 180° brass spectrum dial (`touch-action: none` + Pointer Events), Psychic-only target isolation, Team Battle (with Left/Right bonus call) & Co-op mode, and animated reveal.
+- **Just One** — Cooperative mystery word solving with Guesser word isolation, automatic duplicate/stem clue cancellation, manual variant flagging, and deck penalty rules.
+- **Connect 4** — 7×6 spring-animated gravity cabinet with thumb-friendly column drop controls and a tactical depth-5 Alpha-Beta Minimax AI bot.
+
+Plus 15 additional curated catalog titles and `src/games/_template.tsx` ready for future batches.
 
 ---
 

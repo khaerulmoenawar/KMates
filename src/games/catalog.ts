@@ -235,13 +235,27 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "waves",
     supportsHiddenRoles: true,
     supportsBots: false,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "The Hidden Wavelength",
         points: [
-          "The Psychic sees a hidden target slice on a spectrum (e.g. Hot ↔ Cold) and gives a single clue.",
-          "The team rotates the dial to match the Psychic's wavelength for 2–4 points.",
+          "Each round reveals a two-sided spectrum (e.g., Cold ↔ Hot) and chooses a Psychic.",
+          "ONLY the Psychic sees the hidden target wedge along the 180° arc and gives one clue that lands in that exact spot.",
+        ],
+      },
+      {
+        title: "Tuning & Left/Right Bonus",
+        points: [
+          "Teammates debate and drag the brass needle along the spectrum dial to match the Psychic's wavelength.",
+          "In 4+ player Team Battle mode, the opposing team calls whether the true target lies Left or Right of the needle for a +1 bonus point.",
+        ],
+      },
+      {
+        title: "Scoring",
+        points: [
+          "Bullseye (Brass) = 4 pts, Inner Band (Emerald) = 3 pts, Outer Band (Cobalt) = 2 pts.",
+          "First team to 10 points wins (or chase a high score across 6 cards in 2–3 player Co-op mode)!",
         ],
       },
     ],
@@ -259,13 +273,26 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "message",
     supportsHiddenRoles: true,
     supportsBots: false,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Secret One-Word Clues",
         points: [
-          "Everyone except the active guesser writes one secret clue for the mystery word.",
-          "Identical clues are deleted before the guesser sees what remains.",
+          "One player is the Guesser and cannot see the Mystery Word. Everyone else secretly submits ONE single-word clue.",
+          "Be clever and original: obvious clues are likely to collide with teammates!",
+        ],
+      },
+      {
+        title: "Duplicate Cancellation",
+        points: [
+          "Before the Guesser sees anything, identical or root-matching clues are automatically canceled out.",
+          "Clue-givers can also tap any sneaky variant duplicate to cancel it manually before revealing the survivors.",
+        ],
+      },
+      {
+        title: "Cooperative Deck Score",
+        points: [
+          "Guess correctly to earn +1 point! Skip safely to avoid losing extra cards, because a wrong guess discards an extra card from the 7-card deck.",
         ],
       },
     ],
@@ -379,13 +406,27 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "eye",
     supportsHiddenRoles: true,
     supportsBots: false,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Secret Location & Cover Roles",
         points: [
-          "Everyone receives the same secret Location and a unique role except the Spy.",
-          "Take turns asking probing questions—stay specific enough to prove innocence without handing the location to the Spy.",
+          "Every Local privately receives the same secret Location (out of 28 possibilities) plus a unique cover role there.",
+          "One player is the Spy—they do NOT know the location and must bluff their way through!",
+        ],
+      },
+      {
+        title: "Rapid-Fire Questioning",
+        points: [
+          "Take turns asking probing questions to another player, then pass the turn to whoever just answered (you cannot immediately question the person who just asked you).",
+          "Tap locations on your reference grid to cross off suspects as clues fly.",
+        ],
+      },
+      {
+        title: "Emergency Vote or Spy Steal",
+        points: [
+          "Call an emergency vote whenever you suspect the Spy. If caught, the Spy gets ONE last chance to pick the exact location to steal victory!",
+          "At any moment during questioning, the Spy may also reveal themselves and guess the location for an instant win.",
         ],
       },
     ],
@@ -643,13 +684,20 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "circle-dot",
     supportsHiddenRoles: false,
     supportsBots: true,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Gravity Grid Duel",
         points: [
-          "Alternate dropping colored discs down any of the 7 columns.",
-          "First player to connect 4 horizontally, vertically, or diagonally wins.",
+          "Players take turns dropping Brass or Crimson discs into any of the 7 vertical columns.",
+          "Discs fall to the lowest available slot in that column.",
+        ],
+      },
+      {
+        title: "Four in a Row",
+        points: [
+          "First player to connect 4 discs horizontally, vertically, or diagonally wins immediately!",
+          "Challenge a friend locally, online, or test your tactics against the built-in AI Bot.",
         ],
       },
     ],

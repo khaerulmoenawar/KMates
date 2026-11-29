@@ -437,7 +437,7 @@ export default function LandingPage() {
                 Curated Tabletop Library
               </h2>
               <p className="text-sm text-ink-secondary mt-1">
-                5 complete dual-mode games playable right now, backed by an expandable plugin
+                9 complete dual-mode games playable right now, backed by an expandable plugin
                 architecture for 24+ social deduction, word, drawing, bluffing, and board favorites.
               </p>
             </div>

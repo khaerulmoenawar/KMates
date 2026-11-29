@@ -42,6 +42,9 @@ export function GameBrowser({
       if (category !== "all" && game.category !== category) return false;
       if (modeFilter !== "All" && !game.tags.includes(modeFilter)) return false;
       return true;
+    }).sort((a, b) => {
+      if (a.status === b.status) return 0;
+      return a.status === "playable" ? -1 : 1;
     });
   }, [category, modeFilter, onlyPlayable]);
 
