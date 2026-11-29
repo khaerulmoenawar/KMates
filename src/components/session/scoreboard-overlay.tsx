@@ -27,7 +27,7 @@ export function ScoreboardOverlay({
   onReturnToLobby,
   extraContent,
 }: ScoreboardOverlayProps) {
-  const { liteMode, prefersReducedMotion } = useSettings();
+  const { liteMode, prefersReducedMotion, t } = useSettings();
 
   useEffect(() => {
     soundFx.play("winFanfare");
@@ -53,7 +53,9 @@ export function ScoreboardOverlay({
     <motion.div
       initial={liteMode ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={liteMode ? { duration: 0.1 } : { type: "spring", stiffness: 280, damping: 26 }}
+      transition={
+        liteMode ? { duration: 0.1 } : { type: "spring", stiffness: 280, damping: 26 }
+      }
       className="w-full max-w-2xl mx-auto px-4 py-6 space-y-5"
     >
       {/* Winner Hero Card */}
@@ -114,9 +116,9 @@ export function ScoreboardOverlay({
       <div className="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-ink-secondary">
-            Tabletop Standings
+            {t("tabletopStandings")}
           </h3>
-          <span className="text-xs text-ink-muted font-mono">CUMULATIVE PTS</span>
+          <span className="text-xs text-ink-muted font-mono">{t("cumulativePts")}</span>
         </div>
         <div className="space-y-2">
           {sortedPlayers.map((player, index) => {
@@ -166,16 +168,16 @@ export function ScoreboardOverlay({
           <>
             <Button variant="primary" size="lg" onClick={onPlayAgain}>
               <RotateCcw className="w-4 h-4" />
-              Play Again
+              {t("playAgain")}
             </Button>
             <Button variant="secondary" size="lg" onClick={onReturnToLobby}>
               <LayoutGrid className="w-4 h-4" />
-              Switch Game / Lobby
+              {t("switchGameLobby")}
             </Button>
           </>
         ) : (
           <div className="sm:col-span-2 text-center py-3 text-sm text-ink-secondary surface-inset rounded-2xl">
-            Waiting for the host to start another round or switch games...
+            {t("waitingForHostNext")}
           </div>
         )}
       </div>

@@ -29,7 +29,7 @@ import type { GameCatalogEntry } from "@/types/game";
 
 export default function LandingPage() {
   const router = useRouter();
-  const { soundMuted, toggleMute, liteMode } = useSettings();
+  const { soundMuted, toggleMute, liteMode, locale, toggleLocale, t } = useSettings();
 
   const [onlineTab, setOnlineTab] = useState<"create" | "join">("create");
   const [nickname, setNickname] = useState("");
@@ -51,20 +51,18 @@ export default function LandingPage() {
     setOnlineError(null);
 
     if (!supabaseReady) {
-      setOnlineError(
-        "Supabase credentials are not configured yet. Add NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY in .env.local—or launch Pass & Play right away!"
-      );
+      setOnlineError(`${t("supabaseUnlinkedLead")} ${t("supabaseUnlinkedBody")}`);
       return;
     }
 
     const cleanName = nickname.trim();
     if (!cleanName) {
-      setOnlineError("Enter a nickname first.");
+      setOnlineError(t("errEnterNickname"));
       return;
     }
 
     if (onlineTab === "join" && roomCode.trim().length !== 4) {
-      setOnlineError("Enter a 4-letter room code.");
+      setOnlineError(t("errEnterRoomCode"));
       return;
     }
 
@@ -124,7 +122,7 @@ export default function LandingPage() {
                 KMates
               </span>
               <span className="text-[11px] text-ink-muted block leading-tight mt-0.5">
-                Tabletop &amp; Party Arcade
+                {t("brandSubtitle")}
               </span>
             </div>
           </div>
@@ -133,9 +131,18 @@ export default function LandingPage() {
             {liteMode && (
               <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brass/15 text-brass text-[11px] font-mono">
                 <Gauge className="w-3.5 h-3.5" />
-                LITE MODE
+                LITE
               </span>
             )}
+            <button
+              type="button"
+              onClick={toggleLocale}
+              aria-label="Switch language between English and Bahasa Indonesia"
+              title="English / Bahasa Indonesia"
+              className="min-h-[44px] px-3 inline-flex items-center justify-center rounded-xl text-xs font-mono font-bold text-brass bg-white/5 hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              {locale === "id" ? "ID • Indo" : "EN • Eng"}
+            </button>
             <button
               type="button"
               onClick={toggleMute}
@@ -151,7 +158,7 @@ export default function LandingPage() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              aria-label="Open settings"
+              aria-label={t("settingsTitle")}
               className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-white/6 transition-colors cursor-pointer"
             >
               <Settings className="w-5 h-5" />
@@ -167,11 +174,10 @@ export default function LandingPage() {
           <div className="lg:col-span-5 space-y-6 lg:pt-4">
             <div className="space-y-4">
               <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.03em] text-ink-primary leading-[1.08]">
-                Party games built for every table.
+                {t("heroTitle")}
               </h1>
               <p className="text-base text-ink-secondary leading-relaxed max-w-md">
-                Host an instant room across phones with a 4-letter code—or pass a single
-                device around the couch with automatic Hold-to-Reveal privacy cards and AI bots.
+                {t("heroDesc")}
               </p>
             </div>
 
@@ -183,10 +189,10 @@ export default function LandingPage() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-ink-primary">
-                    Anti-Cheat Secret Isolation
+                    {t("featAntiCheatTitle")}
                   </p>
                   <p className="text-xs text-ink-secondary mt-0.5">
-                    Server-verified roles and RLS-protected secret cards keep hidden words safe online.
+                    {t("featAntiCheatDesc")}
                   </p>
                 </div>
               </div>
@@ -196,10 +202,10 @@ export default function LandingPage() {
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-ink-primary">
-                    Zero Accounts, Offline Ready
+                    {t("featOfflineTitle")}
                   </p>
                   <p className="text-xs text-ink-secondary mt-0.5">
-                    Join online with just a nickname, or play 100% offline in Pass &amp; Play mode.
+                    {t("featOfflineDesc")}
                   </p>
                 </div>
               </div>
@@ -211,16 +217,15 @@ export default function LandingPage() {
                 <div className="flex items-center gap-2.5">
                   <Users className="w-5 h-5 text-emerald" />
                   <h2 className="font-display text-lg font-bold text-ink-primary">
-                    Play Locally (Same Device)
+                    {t("localCardTitle")}
                   </h2>
                 </div>
                 <span className="text-[11px] font-mono text-emerald uppercase">
-                  No Login
+                  {t("localCardBadge")}
                 </span>
               </div>
               <p className="text-xs text-ink-secondary leading-relaxed">
-                Add 2–16 friends on one phone, tablet, or laptop. Includes Pass-the-Device
-                privacy shields and optional AI bots for Ular Tangga &amp; Ludo.
+                {t("localCardDesc")}
               </p>
               <Button
                 variant="emerald"
@@ -228,7 +233,7 @@ export default function LandingPage() {
                 className="w-full"
                 onClick={() => router.push(`/play/local?game=${selectedGameId}`)}
               >
-                Start Local Pass &amp; Play
+                {t("localStartBtn")}
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </div>
@@ -241,11 +246,10 @@ export default function LandingPage() {
                 <div className="flex items-center gap-2.5">
                   <Globe className="w-5 h-5 text-brass" />
                   <h2 className="font-display text-xl font-bold text-ink-primary">
-                    Play Online Across Devices
+                    {t("onlineCardTitle")}
                   </h2>
                 </div>
 
-                {/* Create / Join Switcher */}
                 <div className="flex rounded-xl bg-table-inset p-1 border border-white/8">
                   <button
                     type="button"
@@ -261,7 +265,7 @@ export default function LandingPage() {
                         : "text-ink-secondary hover:text-ink-primary"
                     )}
                   >
-                    Create Room
+                    {t("tabCreateRoom")}
                   </button>
                   <button
                     type="button"
@@ -277,7 +281,7 @@ export default function LandingPage() {
                         : "text-ink-secondary hover:text-ink-primary"
                     )}
                   >
-                    Join Code
+                    {t("tabJoinCode")}
                   </button>
                 </div>
               </div>
@@ -289,7 +293,7 @@ export default function LandingPage() {
                       htmlFor="online-nickname"
                       className="text-xs font-semibold text-ink-secondary block"
                     >
-                      Your Nickname
+                      {t("nicknameLabel")}
                     </label>
                     <input
                       id="online-nickname"
@@ -297,7 +301,7 @@ export default function LandingPage() {
                       maxLength={24}
                       value={nickname}
                       onChange={(e) => setNickname(e.target.value)}
-                      placeholder="e.g. Captain Fox"
+                      placeholder={t("nicknamePlaceholder")}
                       className="w-full min-h-[46px] px-3.5 rounded-xl bg-table-base border border-white/14 text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-brass"
                     />
                   </div>
@@ -308,7 +312,7 @@ export default function LandingPage() {
                         htmlFor="online-room-code"
                         className="text-xs font-semibold text-ink-secondary block"
                       >
-                        4-Letter Room Code
+                        {t("roomCodeLabel")}
                       </label>
                       <input
                         id="online-room-code"
@@ -328,7 +332,7 @@ export default function LandingPage() {
                         htmlFor="starter-game"
                         className="text-xs font-semibold text-ink-secondary block"
                       >
-                        Starting Game
+                        {t("starterGameLabel")}
                       </label>
                       <select
                         id="starter-game"
@@ -349,7 +353,7 @@ export default function LandingPage() {
                 {/* Avatar Picker */}
                 <div className="space-y-2">
                   <span className="text-xs font-semibold text-ink-secondary block">
-                    Choose Avatar &amp; Token Color
+                    {t("avatarColorLabel")}
                   </span>
                   <div className="flex flex-wrap gap-1.5">
                     {PLAYER_AVATARS.slice(0, 12).map((av) => (
@@ -402,11 +406,10 @@ export default function LandingPage() {
 
                 {!supabaseReady && (
                   <div className="rounded-xl bg-table-inset border border-white/8 px-3.5 py-2.5 text-xs text-ink-secondary leading-relaxed">
-                    <span className="font-semibold text-brass">Supabase not linked yet:</span>{" "}
-                    Add your Supabase keys to <code className="font-mono">.env.local</code> to
-                    activate live online rooms, or tap{" "}
-                    <span className="text-emerald font-semibold">Start Local Pass &amp; Play</span>{" "}
-                    to play every game immediately offline.
+                    <span className="font-semibold text-brass">
+                      {t("supabaseUnlinkedLead")}
+                    </span>{" "}
+                    {t("supabaseUnlinkedBody")}
                   </div>
                 )}
 
@@ -418,10 +421,10 @@ export default function LandingPage() {
                   className="w-full"
                 >
                   {submitting
-                    ? "Connecting..."
+                    ? t("btnConnecting")
                     : onlineTab === "create"
-                      ? "Create 4-Letter Online Room"
-                      : "Join Online Room"}
+                      ? t("btnCreateOnline")
+                      : t("btnJoinOnline")}
                   <ArrowRight className="w-4 h-4" />
                 </Button>
               </form>
@@ -434,11 +437,10 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink-primary">
-                Curated Tabletop Library
+                {t("catalogTitle")}
               </h2>
               <p className="text-sm text-ink-secondary mt-1">
-                9 complete dual-mode games playable right now, backed by an expandable plugin
-                architecture for 24+ social deduction, word, drawing, bluffing, and board favorites.
+                {t("catalogDesc", { count: playableGames.length })}
               </p>
             </div>
           </div>
@@ -455,8 +457,7 @@ export default function LandingPage() {
       </main>
 
       <footer className="border-t border-white/8 py-6 px-4 text-center text-xs text-ink-muted">
-        KMates — Dual-Mode Tabletop Party Platform • Built with Next.js App Router, Tailwind CSS,
-        Motion &amp; Supabase Realtime
+        {t("footerText")}
       </footer>
 
       <RulesModal

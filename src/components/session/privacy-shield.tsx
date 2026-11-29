@@ -25,12 +25,12 @@ interface PrivacyShieldProps {
  */
 export function PrivacyShield({
   player,
-  subtitle = "Make sure nobody else is peeking at the screen.",
-  confirmLabel = "Got It — Hide & Pass",
+  subtitle,
+  confirmLabel,
   onConfirm,
   renderSecret,
 }: PrivacyShieldProps) {
-  const { liteMode } = useSettings();
+  const { liteMode, t } = useSettings();
   const [isHolding, setIsHolding] = useState(false);
   const [hasPeeked, setHasPeeked] = useState(false);
 
@@ -52,15 +52,17 @@ export function PrivacyShield({
       <div className="text-center space-y-2.5">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-table-elevated border border-white/10 text-xs font-medium text-ink-secondary">
           <ShieldCheck className="w-3.5 h-3.5 text-brass" />
-          <span>Private Hand-off</span>
+          <span>{t("privateHandoff")}</span>
         </div>
         <div className="flex flex-col items-center gap-2">
           <AvatarBadge avatar={player.avatar} color={player.color} size="lg" />
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink-primary">
-            Pass the device to{" "}
+            {t("passDeviceTo")}{" "}
             <span style={{ color: player.color }}>{player.nickname}</span>
           </h2>
-          <p className="text-sm text-ink-secondary max-w-xs">{subtitle}</p>
+          <p className="text-sm text-ink-secondary max-w-xs">
+            {subtitle ?? t("privacyDefaultSub")}
+          </p>
         </div>
       </div>
 
@@ -69,7 +71,7 @@ export function PrivacyShield({
         <div
           role="button"
           tabIndex={0}
-          aria-label="Hold to reveal secret card"
+          aria-label={t("holdToReveal")}
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
             startHold();
@@ -111,15 +113,15 @@ export function PrivacyShield({
               </div>
               <div className="space-y-1">
                 <p className="font-display text-xl font-bold text-ink-primary">
-                  Hold to Reveal
+                  {t("holdToReveal")}
                 </p>
                 <p className="text-xs text-ink-secondary max-w-[230px]">
-                  Press and hold anywhere on this card. Release to hide instantly.
+                  {t("holdToRevealHint")}
                 </p>
               </div>
               <div className="inline-flex items-center gap-1.5 text-xs font-mono text-ink-muted">
                 <EyeOff className="w-3.5 h-3.5" />
-                <span>HIDDEN</span>
+                <span>{t("hiddenBadge")}</span>
               </div>
             </div>
 
@@ -135,7 +137,7 @@ export function PrivacyShield({
                 <div className="w-full space-y-3">
                   <div className="inline-flex items-center gap-1.5 text-xs font-mono text-brass">
                     <Eye className="w-3.5 h-3.5" />
-                    <span>KEEP HOLDING TO VIEW</span>
+                    <span>{t("keepHoldingBadge")}</span>
                   </div>
                   {renderSecret()}
                 </div>
@@ -158,7 +160,7 @@ export function PrivacyShield({
           }}
           className="w-full"
         >
-          {hasPeeked ? confirmLabel : "Hold the Card Above to Peek First"}
+          {hasPeeked ? confirmLabel ?? t("confirmPrivacyDefault") : t("holdCardFirst")}
         </Button>
       </div>
     </div>

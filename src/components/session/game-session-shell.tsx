@@ -10,6 +10,7 @@ import { RulesModal } from "@/components/session/rules-modal";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { QrCode } from "@/components/ui/qr-code";
+import { useSettings } from "@/context/settings-context";
 import { getCatalogGame } from "@/games/catalog";
 import { getGamePlugin } from "@/games/registry";
 import { PLAYER_AVATARS, PLAYER_COLORS } from "@/lib/constants";
@@ -30,6 +31,7 @@ export function GameSessionShell({
   roomCode,
   initialGameId = "mr-white",
 }: GameSessionShellProps) {
+  const { t } = useSettings();
   const session = useGameSession({ mode, roomCode, initialGameId });
 
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -37,7 +39,6 @@ export function GameSessionShell({
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  // Direct link join state (when someone opens /play/ABCD via QR code or invite URL)
   const [joinName, setJoinName] = useState("");
   const [joinAvatar, setJoinAvatar] = useState(PLAYER_AVATARS[1].id);
   const [joinColor, setJoinColor] = useState(PLAYER_COLORS[1]);
@@ -106,7 +107,6 @@ export function GameSessionShell({
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      {/* Automatic Host Handoff Banner */}
       {session.hostHandoffNotice && (
         <div className="shrink-0 bg-brass/18 border-b border-brass/30 px-4 py-2 flex items-center justify-center gap-2 text-xs font-medium text-brass">
           <Crown className="w-4 h-4 shrink-0" />
@@ -114,7 +114,6 @@ export function GameSessionShell({
         </div>
       )}
 
-      {/* Non-intrusive Error Toast */}
       {session.error && (
         <div className="shrink-0 bg-crimson/15 border-b border-crimson/35 px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-ink-primary">
           <div className="flex items-center gap-2 min-w-0">
@@ -132,32 +131,31 @@ export function GameSessionShell({
         </div>
       )}
 
-      {/* Main Viewport Content */}
       <main className="flex-1 min-h-0 overflow-hidden relative">
         {mode === "online" && session.connectionStatus === "connecting" && !session.room ? (
           <div className="h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
             <Loader2 className="w-8 h-8 text-brass animate-spin" />
             <p className="text-sm font-medium text-ink-secondary">
-              Connecting to room <span className="font-mono text-brass">{roomCode}</span>...
+              {t("connectingRoom")} <span className="font-mono text-brass">{roomCode}</span>...
             </p>
           </div>
         ) : mode === "online" && !session.room && session.connectionStatus === "offline" ? (
           <div className="h-full flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto gap-4">
             <div className="surface-card rounded-3xl p-6 space-y-4 w-full">
               <AlertCircle className="w-9 h-9 text-crimson mx-auto" />
-              <h2 className="font-display text-xl font-bold">Room Unavailable</h2>
+              <h2 className="font-display text-xl font-bold">{t("roomUnavailable")}</h2>
               <p className="text-sm text-ink-secondary">
                 {session.error ?? "Check the 4-letter code or switch to offline Pass & Play."}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <Link href="/" className="w-full">
                   <Button variant="secondary" className="w-full">
-                    Back Home
+                    {t("backHome")}
                   </Button>
                 </Link>
                 <Link href="/play/local" className="w-full">
                   <Button variant="primary" className="w-full">
-                    Play Locally
+                    {t("playLocally")}
                   </Button>
                 </Link>
               </div>
@@ -171,12 +169,10 @@ export function GameSessionShell({
             >
               <div className="text-center space-y-1">
                 <p className="font-mono text-xs uppercase text-brass">
-                  Join Room {session.room?.code}
+                  Room {session.room?.code}
                 </p>
-                <h1 className="font-display text-2xl font-bold">Pick Your Seat</h1>
-                <p className="text-xs text-ink-secondary">
-                  No account required — just choose your nickname and avatar.
-                </p>
+                <h1 className="font-display text-2xl font-bold">{t("pickYourSeat")}</h1>
+                <p className="text-xs text-ink-secondary">{t("joinRoomSubtitle")}</p>
               </div>
 
               {joinError && (
@@ -191,7 +187,7 @@ export function GameSessionShell({
                 maxLength={24}
                 value={joinName}
                 onChange={(e) => setJoinName(e.target.value)}
-                placeholder="Your nickname..."
+                placeholder={t("nicknamePlaceholder")}
                 className="w-full min-h-[48px] px-4 rounded-xl bg-table-base border border-white/14 text-sm text-ink-primary focus:outline-none focus:border-brass"
               />
 
@@ -222,7 +218,9 @@ export function GameSessionShell({
                     style={{ backgroundColor: hex }}
                     className={cn(
                       "w-7 h-7 rounded-full border-2 cursor-pointer",
-                      joinColor === hex ? "border-white scale-110" : "border-transparent opacity-75"
+                      joinColor === hex
+                        ? "border-white scale-110"
+                        : "border-transparent opacity-75"
                     )}
                   />
                 ))}
@@ -236,7 +234,9 @@ export function GameSessionShell({
                 className="w-full"
               >
                 <LogIn className="w-4 h-4" />
-                {joining ? "Joining..." : `Join Room ${session.room?.code}`}
+                {joining
+                  ? t("joiningBtn")
+                  : t("joinRoomBtn", { code: session.room?.code ?? "" })}
               </Button>
             </form>
           </div>
@@ -253,7 +253,6 @@ export function GameSessionShell({
         )}
       </main>
 
-      {/* Modals */}
       <RulesModal
         game={rulesGame}
         open={Boolean(rulesGame)}
@@ -265,8 +264,8 @@ export function GameSessionShell({
         <Modal
           open={shareModalOpen}
           onClose={() => setShareModalOpen(false)}
-          title={`Invite to Room ${session.room.code}`}
-          subtitle="Scan the QR code or share the 4-letter code with friends"
+          title={t("inviteTitle", { code: session.room.code })}
+          subtitle={t("inviteSubtitle")}
         >
           <div className="flex flex-col items-center gap-4 py-2">
             <p className="font-mono text-4xl font-bold tracking-[0.25em] text-brass">
@@ -291,12 +290,12 @@ export function GameSessionShell({
               {copiedShare ? (
                 <>
                   <Check className="w-4 h-4" />
-                  Invite Link Copied!
+                  {t("inviteCopied")}
                 </>
               ) : (
                 <>
                   <Copy className="w-4 h-4" />
-                  Copy Invite Link
+                  {t("copyInviteLink")}
                 </>
               )}
             </Button>

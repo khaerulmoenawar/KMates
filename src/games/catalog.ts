@@ -540,13 +540,20 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "heart",
     supportsHiddenRoles: true,
     supportsBots: true,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Draw One, Play One",
         points: [
-          "Draw a second card and play one of your two cards to trigger Guards, Spies, Barons, or the Princess.",
-          "Eliminate rivals or hold the highest rank when the deck runs empty.",
+          "Everyone starts with 1 hidden royal card (ranks 1–8). On your turn, draw a 2nd card and play one of them.",
+          "Resolve effects: Guard (1) guesses a rival's card, Priest (2) peeks, Baron (3) compares ranks, Handmaid (4) protects you, Prince (5) forces a discard, King (6) swaps hands, Countess (7) must be played with King/Prince.",
+        ],
+      },
+      {
+        title: "Winning Favor Tokens",
+        points: [
+          "Never discard the Princess (8) or you're immediately knocked out!",
+          "Be the last player standing or hold the highest card when the deck empties to claim a Favor Token.",
         ],
       },
     ],
@@ -564,13 +571,20 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "skull",
     supportsHiddenRoles: true,
     supportsBots: false,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Stacking & Bidding",
         points: [
-          "Place a flower or your single skull face-down, or challenge the table with a flip bid.",
-          "Flip your own stack first—hit a single skull and lose a disc permanently.",
+          "Each player holds 3 Flowers and 1 Skull. Everyone stacks 1 coaster face-down first.",
+          "On your turn, either add another coaster face-down or open a bid for how many Flowers you can flip cleanly.",
+        ],
+      },
+      {
+        title: "Flip Your Own Mat First",
+        points: [
+          "The highest bidder must flip ALL of their own coasters first before tapping opponents' stacks.",
+          "Flip all bid Flowers safely for +1 point (2 points wins!). Hit a Skull and permanently lose 1 disc.",
         ],
       },
     ],
@@ -588,13 +602,20 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "dice",
     supportsHiddenRoles: true,
     supportsBots: true,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Hidden Cups & Wild 1s",
         points: [
-          "Everyone rolls 5 dice under a private cup and bids on the combined dice across all players.",
-          "Either raise the quantity/face value or call Liar! The loser drops one die.",
+          "Every player starts with 5 dice hidden under a private cup. Ones (1s) are wild and count toward ANY bid face (2–6)!",
+          "On your turn, either raise the bid (higher quantity or higher face) or slam CALL LIAR!",
+        ],
+      },
+      {
+        title: "Lifting All Cups",
+        points: [
+          "When LIAR is called, all cups lift simultaneously. If the real count meets the bid, the caller loses a die; otherwise the bidder loses a die!",
+          "Last player with dice remaining wins.",
         ],
       },
     ],
@@ -650,7 +671,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
   {
     id: "blackjack",
     name: "Blackjack",
-    tagline: "Crisp tabletop 21 with chip bets, splits, double-downs, and automated dealer.",
+    tagline: "Crisp tabletop 21 with chip bets, double-downs, and an automated dealer.",
     category: "board-card",
     tags: ["Online", "Pass & Play", "Bots"],
     minPlayers: 1,
@@ -660,13 +681,20 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "cards",
     supportsHiddenRoles: false,
     supportsBots: true,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Beat the Dealer to 21",
         points: [
-          "Hit, Stand, or Double Down to get closer to 21 than the dealer without busting.",
-          "Track bankroll leaderboards across rounds with friends or solo.",
+          "Every player starts with $500 in chips across 5 hands. Place your chip bet before cards are dealt.",
+          "Hit to draw another card, Stand to keep your total, or Double Down on your first 2 cards to double your bet for one final card.",
+        ],
+      },
+      {
+        title: "Payouts & Table Crown",
+        points: [
+          "Natural Blackjack pays 3:2! The dealer draws automatically until reaching 17.",
+          "Highest chip bankroll after Hand 5 claims victory!",
         ],
       },
     ],

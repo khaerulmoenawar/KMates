@@ -22,9 +22,11 @@ import { Button } from "@/components/ui/button";
 import { GameIcon } from "@/components/ui/game-icon";
 import { Modal } from "@/components/ui/modal";
 import { QrCode } from "@/components/ui/qr-code";
+import { useSettings } from "@/context/settings-context";
 import { getCatalogGame } from "@/games/catalog";
 import { PLAYER_AVATARS, PLAYER_COLORS, TIMER_PRESETS } from "@/lib/constants";
 import { soundFx } from "@/lib/engines/audio";
+import { localizeCatalogEntry } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { GameCatalogEntry, GameSessionView } from "@/types/game";
 
@@ -34,6 +36,7 @@ interface LobbyViewProps {
 }
 
 export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
+  const { locale, t } = useSettings();
   const [gamePickerOpen, setGamePickerOpen] = useState(false);
   const [newPlayerName, setNewPlayerName] = useState("");
   const [newPlayerAvatar, setNewPlayerAvatar] = useState(PLAYER_AVATARS[4].id);
@@ -42,9 +45,10 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
   const [copiedLink, setCopiedLink] = useState(false);
   const [showQr, setShowQr] = useState(true);
 
-  const activeGame =
+  const rawActiveGame =
     getCatalogGame(session.room?.activeGameId ?? "mr-white") ??
     getCatalogGame("mr-white")!;
+  const activeGame = localizeCatalogEntry(rawActiveGame, locale);
 
   const roomCode = session.room?.code ?? "LOCL";
   const shareUrl =
@@ -109,7 +113,7 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                 </div>
                 <div className="min-w-0">
                   <p className="text-[11px] font-mono uppercase tracking-wider text-brass font-semibold">
-                    Selected Game
+                    {t("selectedGameLabel")}
                   </p>
                   <h1 className="font-display text-xl sm:text-2xl font-bold text-ink-primary leading-tight">
                     {activeGame.name}
@@ -124,11 +128,11 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => onOpenRules(activeGame)}
+                  onClick={() => onOpenRules(rawActiveGame)}
                   className="flex-1 sm:flex-initial"
                 >
                   <BookOpen className="w-4 h-4" />
-                  How to Play
+                  {t("howToPlayBtn")}
                 </Button>
                 {session.isHost && (
                   <Button
@@ -138,7 +142,7 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                     className="flex-1 sm:flex-initial"
                   >
                     <LayoutGrid className="w-4 h-4 text-brass" />
-                    Switch Game
+                    {t("switchGameBtn")}
                   </Button>
                 )}
               </div>
@@ -148,7 +152,7 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
             <div className="surface-inset rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-ink-secondary">
                 <Clock className="w-4 h-4 text-brass" />
-                <span>Turn / Round Timer</span>
+                <span>{t("turnTimerLabel")}</span>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
                 {TIMER_PRESETS.map((preset) => {
@@ -184,7 +188,7 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-brass" />
                 <h2 className="font-display text-base font-bold text-ink-primary">
-                  Players ({playerCount}/{activeGame.maxPlayers})
+                  {t("playersHeader", { count: playerCount, max: activeGame.maxPlayers })}
                 </h2>
               </div>
               <div className="flex items-center gap-2">
@@ -197,11 +201,11 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                       onClick={() => session.addLocalPlayer("", "bot", undefined, true)}
                     >
                       <Bot className="w-4 h-4 text-teal" />
-                      Add AI Bot
+                      {t("addAiBot")}
                     </Button>
                   )}
                 <span className="text-xs font-mono text-ink-muted">
-                  Min {activeGame.minPlayers}
+                  {t("minPlayersLabel", { min: activeGame.minPlayers })}
                 </span>
               </div>
             </div>
@@ -239,13 +243,14 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                       <p className="text-[11px] text-ink-muted font-mono">
                         {player.score} pts
                         {session.mode === "online" && session.me?.id === player.id
-                          ? " • You"
+                          ? locale === "id"
+                            ? " • Kamu"
+                            : " • You"
                           : ""}
                       </p>
                     </div>
                   </div>
 
-                  {/* Local player color cycle or remove */}
                   <div className="flex items-center gap-1 shrink-0">
                     {session.mode === "local" && !player.isBot && (
                       <button
@@ -292,7 +297,7 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
               >
                 <div className="flex items-center gap-2 text-xs font-semibold text-ink-secondary">
                   <UserPlus className="w-4 h-4 text-brass" />
-                  <span>Add Player on This Device (up to 16)</span>
+                  <span>{t("addLocalHeader")}</span>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
@@ -300,12 +305,16 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                     value={newPlayerName}
                     onChange={(e) => setNewPlayerName(e.target.value)}
                     maxLength={24}
-                    placeholder={`Player ${playerCount + 1} nickname...`}
+                    placeholder={
+                      locale === "id"
+                        ? `Nama Pemain ${playerCount + 1}...`
+                        : `Player ${playerCount + 1} nickname...`
+                    }
                     className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-table-base border border-white/12 text-sm text-ink-primary placeholder:text-ink-muted focus:outline-none focus:border-brass"
                   />
                   <Button type="submit" variant="secondary" size="sm">
                     <Plus className="w-4 h-4" />
-                    Add Player
+                    {t("addPlayerBtn")}
                   </Button>
                 </div>
 
@@ -358,7 +367,7 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[11px] font-mono uppercase text-ink-muted">
-                    Room Invite Code
+                    {t("roomInviteCode")}
                   </p>
                   <p className="font-mono text-3xl font-bold tracking-[0.22em] text-brass mt-0.5">
                     {roomCode}
@@ -391,7 +400,7 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                   ) : (
                     <Copy className="w-4 h-4" />
                   )}
-                  {copiedCode ? "Copied!" : "Copy Code"}
+                  {copiedCode ? t("copied") : t("copyCode")}
                 </Button>
                 <Button
                   variant="secondary"
@@ -403,7 +412,7 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                   ) : (
                     <Copy className="w-4 h-4" />
                   )}
-                  {copiedLink ? "Copied!" : "Copy Link"}
+                  {copiedLink ? t("copied") : t("copyLink")}
                 </Button>
               </div>
             </div>
@@ -413,30 +422,33 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
           <div className="surface-card rounded-3xl p-5 space-y-3.5">
             <div className="space-y-1">
               <h3 className="font-display text-base font-bold text-ink-primary">
-                Ready to Deal?
+                {t("readyToDeal")}
               </h3>
               <p className="text-xs text-ink-secondary leading-relaxed">
                 {activeGame.supportsHiddenRoles && session.mode === "local"
-                  ? "Local Privacy Shield is armed — players will pass the device and hold to peek privately."
+                  ? t("localShieldHint")
                   : session.mode === "online"
-                    ? "Secrets are dealt server-side with strict Row-Level Security isolation."
-                    : "Pass the screen or challenge AI bots right on this device."}
+                    ? t("onlineRlsHint")
+                    : t("localBoardHint")}
               </p>
             </div>
 
             {needsMorePlayers && (
               <div className="rounded-xl bg-brass/12 border border-brass/30 px-3 py-2 text-xs text-brass">
-                Add {activeGame.minPlayers - playerCount} more player
-                {activeGame.minPlayers - playerCount === 1 ? "" : "s"} to launch{" "}
-                {activeGame.name}.
+                {t("needMorePlayers", {
+                  n: activeGame.minPlayers - playerCount,
+                  game: activeGame.name,
+                })}
               </div>
             )}
 
             {tooManyPlayers && (
               <div className="rounded-xl bg-crimson/12 border border-crimson/30 px-3 py-2 text-xs text-crimson">
-                {activeGame.name} supports up to {activeGame.maxPlayers} players. Remove{" "}
-                {playerCount - activeGame.maxPlayers} player
-                {playerCount - activeGame.maxPlayers === 1 ? "" : "s"} or switch games.
+                {t("tooManyPlayers", {
+                  game: activeGame.name,
+                  max: activeGame.maxPlayers,
+                  n: playerCount - activeGame.maxPlayers,
+                })}
               </div>
             )}
 
@@ -452,12 +464,13 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                 className="w-full"
               >
                 <Play className="w-5 h-5" />
-                {session.isBusy ? "Starting..." : `Start ${activeGame.name}`}
+                {session.isBusy
+                  ? t("startingBtn")
+                  : t("startGameBtn", { game: activeGame.name })}
               </Button>
             ) : (
               <div className="surface-inset rounded-xl p-3.5 text-center text-xs text-ink-secondary">
-                Waiting for the room host to start{" "}
-                <span className="font-semibold text-ink-primary">{activeGame.name}</span>...
+                {t("waitingForHostStart", { game: activeGame.name })}
               </div>
             )}
           </div>
@@ -468,8 +481,8 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
       <Modal
         open={gamePickerOpen}
         onClose={() => setGamePickerOpen(false)}
-        title="Switch Tabletop Game"
-        subtitle="Pick any ready game for your room or preview upcoming catalog titles"
+        title={t("switchGameModalTitle")}
+        subtitle={t("switchGameModalSubtitle")}
         maxWidthClass="max-w-4xl"
       >
         <GameBrowser

@@ -2,7 +2,7 @@
 
 A polished, mobile-first tabletop and party game website that runs seamlessly **online across multiple devices** (via Supabase Anonymous Auth, Realtime Broadcast + Presence, and strict RLS anti-cheat isolation) and **locally on a single shared device** (zero login, offline Pass-and-Play with Hold-to-Reveal privacy shields and AI bots).
 
-## Playable Games (9 Dual-Mode Games Ready)
+## Playable Games (13 Dual-Mode Games Ready)
 
 ### Phase 1
 - **Mr. White** — Secret word distribution, Undercover roles for larger groups, turn-by-turn clue timeline, secret or table voting, Mr. White's dramatic final guess, and local Pass-and-Play peeks.
@@ -17,7 +17,14 @@ A polished, mobile-first tabletop and party game website that runs seamlessly **
 - **Just One** — Cooperative mystery word solving with Guesser word isolation, automatic duplicate/stem clue cancellation, manual variant flagging, and deck penalty rules.
 - **Connect 4** — 7×6 spring-animated gravity cabinet with thumb-friendly column drop controls and a tactical depth-5 Alpha-Beta Minimax AI bot.
 
-Plus 15 additional curated catalog titles and `src/games/_template.tsx` ready for future batches.
+### Phase 3 + Bilingual English / Bahasa Indonesia
+- **Love Letter** — Authentic 16-card court deduction with Countess enforcement, Priest private peeks, Baron comparisons, Handmaid shields, and court AI bots.
+- **Skull** — Hidden coaster-stacking bluff game with escalating bids, own-mat-first flipping, and permanent disc elimination.
+- **Liar's Dice** — Hidden dice cups with wild 1s, escalating bids, simultaneous cup reveals, and probability-aware bluffing bots.
+- **Blackjack** — Multi-seat tabletop 21 against an automated dealer (hole card isolated in `serverSecrets`), Hit/Stand/Double Down, 3:2 natural payouts, and basic-strategy bots.
+- **Auto Language Detection (`EN` / `ID`)** — Automatically picks Bahasa Indonesia or English from the device's browser locale (defaulting to English) with a 1-tap `EN / ID` toggle in the header and Settings modal.
+
+Plus 11 additional curated catalog titles and `src/games/_template.tsx` ready for future batches.
 
 ---
 

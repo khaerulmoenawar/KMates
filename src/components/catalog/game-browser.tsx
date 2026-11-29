@@ -3,8 +3,10 @@
 import { useMemo, useState } from "react";
 import { BookOpen, Check, Clock, Sparkles, Users } from "lucide-react";
 import { GameIcon } from "@/components/ui/game-icon";
-import { CATEGORY_LABELS, GAME_CATALOG } from "@/games/catalog";
+import { useSettings } from "@/context/settings-context";
+import { GAME_CATALOG } from "@/games/catalog";
 import { soundFx } from "@/lib/engines/audio";
+import { localizeCatalogEntry } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { GameCatalogEntry, PlayModeTag } from "@/types/game";
 
@@ -32,9 +34,15 @@ export function GameBrowser({
   onOpenRules,
   compact = false,
 }: GameBrowserProps) {
+  const { locale, t } = useSettings();
   const [category, setCategory] = useState<string>("all");
   const [modeFilter, setModeFilter] = useState<"All" | PlayModeTag>("All");
   const [onlyPlayable, setOnlyPlayable] = useState<boolean>(false);
+
+  const playableCount = useMemo(
+    () => GAME_CATALOG.filter((g) => g.status === "playable").length,
+    []
+  );
 
   const filtered = useMemo(() => {
     return GAME_CATALOG.filter((game) => {
@@ -69,7 +77,7 @@ export function GameBrowser({
                   : "bg-table-elevated text-ink-secondary hover:text-ink-primary border border-white/8"
               )}
             >
-              {CATEGORY_LABELS[cat]}
+              {t(`cat_${cat}`)}
             </button>
           );
         })}
@@ -95,7 +103,7 @@ export function GameBrowser({
                     : "bg-transparent text-ink-secondary border-white/8 hover:bg-white/5"
                 )}
               >
-                {tag === "All" ? "Any Mode" : tag}
+                {tag === "All" ? t("anyMode") : tag}
               </button>
             );
           })}
@@ -115,7 +123,7 @@ export function GameBrowser({
           )}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>Playable Now ({GAME_CATALOG.filter((g) => g.status === "playable").length})</span>
+          <span>{t("playableNow", { count: playableCount })}</span>
         </button>
       </div>
 
@@ -128,7 +136,8 @@ export function GameBrowser({
             : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
         )}
       >
-        {filtered.map((game) => {
+        {filtered.map((rawGame) => {
+          const game = localizeCatalogEntry(rawGame, locale);
           const isSelected = selectedGameId === game.id;
           const isPlayable = game.status === "playable";
 
@@ -173,11 +182,11 @@ export function GameBrowser({
 
                   {isPlayable ? (
                     <span className="shrink-0 text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded-md bg-emerald/15 text-emerald font-semibold">
-                      Ready
+                      {t("badgeReady")}
                     </span>
                   ) : (
                     <span className="shrink-0 text-[10px] font-mono uppercase tracking-wider px-2 py-1 rounded-md bg-white/6 text-ink-muted">
-                      Next Batch
+                      {t("badgeNextBatch")}
                     </span>
                   )}
                 </div>
@@ -205,7 +214,7 @@ export function GameBrowser({
                     disabled={!isPlayable}
                     onClick={() => {
                       soundFx.play("tap");
-                      onSelectGame(game);
+                      onSelectGame(rawGame);
                     }}
                     className={cn(
                       "flex-1 min-h-[44px] px-3 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed",
@@ -219,12 +228,12 @@ export function GameBrowser({
                     {isSelected ? (
                       <>
                         <Check className="w-4 h-4" />
-                        Selected
+                        {t("btnSelected")}
                       </>
                     ) : isPlayable ? (
-                      "Select Game"
+                      t("btnSelectGame")
                     ) : (
-                      "In Expansion Queue"
+                      t("btnInQueue")
                     )}
                   </button>
                 )}
@@ -232,7 +241,7 @@ export function GameBrowser({
                   type="button"
                   onClick={() => {
                     soundFx.play("tap");
-                    onOpenRules(game);
+                    onOpenRules(rawGame);
                   }}
                   aria-label={`Rules for ${game.name}`}
                   className={cn(
@@ -241,7 +250,7 @@ export function GameBrowser({
                   )}
                 >
                   <BookOpen className="w-4 h-4" />
-                  <span>Rules</span>
+                  <span>{t("btnRules")}</span>
                 </button>
               </div>
             </div>
@@ -251,7 +260,7 @@ export function GameBrowser({
 
       {filtered.length === 0 && (
         <div className="surface-inset rounded-2xl p-8 text-center text-sm text-ink-secondary">
-          No games match the selected filters. Try switching back to All Games.
+          {t("noGamesMatch")}
         </div>
       )}
     </div>

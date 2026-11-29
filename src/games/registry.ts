@@ -49,6 +49,23 @@ const DYNAMIC_GAME_COMPONENTS: Record<string, ComponentType<GameComponentProps>>
     ssr: false,
     loading: GameModuleLoading,
   }),
+  // Phase 3
+  "love-letter": dynamic(() => import("./love-letter/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  skull: dynamic(() => import("./skull/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "liars-dice": dynamic(() => import("./liars-dice/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  blackjack: dynamic(() => import("./blackjack/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
 };
 
 export function getGamePlugin(gameId: string): GamePlugin | null {

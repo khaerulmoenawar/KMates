@@ -11,6 +11,12 @@ import {
 } from "react";
 import { MotionConfig } from "motion/react";
 import { soundFx } from "@/lib/engines/audio";
+import {
+  detectDeviceLocale,
+  translate,
+  type LanguagePreference,
+  type Locale,
+} from "@/lib/i18n";
 
 export type LiteModePreference = "auto" | "on" | "off";
 
@@ -24,17 +30,28 @@ interface SettingsContextValue {
   prefersReducedMotion: boolean;
   isLowSpecDevice: boolean;
   hardwareSummary: string;
+  // Bilingual EN / ID with automatic device detection
+  locale: Locale;
+  deviceLocale: Locale;
+  languagePreference: LanguagePreference;
+  setLanguagePreference: (pref: LanguagePreference) => void;
+  toggleLocale: () => void;
+  t: (key: string, vars?: Record<string, string | number>) => string;
 }
 
 const SettingsContext = createContext<SettingsContextValue | null>(null);
 
 const MUTE_KEY = "kmates_sound_muted_v1";
 const LITE_KEY = "kmates_lite_pref_v1";
+const LANG_KEY = "kmates_lang_pref_v1";
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
   const [soundMuted, setSoundMuted] = useState(false);
   const [liteModePreference, setLiteModePreferenceState] =
     useState<LiteModePreference>("auto");
+  const [languagePreference, setLanguagePreferenceState] =
+    useState<LanguagePreference>("auto");
+  const [deviceLocale, setDeviceLocale] = useState<Locale>("en");
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isLowSpecDevice, setIsLowSpecDevice] = useState(false);
   const [hardwareSummary, setHardwareSummary] = useState(
@@ -47,8 +64,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       setPrefersReducedMotion(e.matches);
     media.addEventListener("change", onMediaChange);
 
-    // Hydrate browser preferences & hardware capabilities asynchronously after mount
-    // to preserve clean SSR hydration without cascading synchronous effect renders.
+    // Hydrate browser preferences, language, & hardware asynchronously after mount
     const rafId = window.requestAnimationFrame(() => {
       try {
         const savedMute = window.localStorage.getItem(MUTE_KEY);
@@ -62,11 +78,19 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         if (savedLite === "auto" || savedLite === "on" || savedLite === "off") {
           setLiteModePreferenceState(savedLite);
         }
+        const savedLang = window.localStorage.getItem(
+          LANG_KEY
+        ) as LanguagePreference | null;
+        if (savedLang === "auto" || savedLang === "en" || savedLang === "id") {
+          setLanguagePreferenceState(savedLang);
+        }
       } catch {
         // Ignore storage errors
       }
 
+      setDeviceLocale(detectDeviceLocale());
       setPrefersReducedMotion(media.matches);
+
       const nav = navigator as Navigator & { deviceMemory?: number };
       const cores =
         typeof nav.hardwareConcurrency === "number" ? nav.hardwareConcurrency : 8;
@@ -97,9 +121,17 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     return prefersReducedMotion || isLowSpecDevice;
   }, [liteModePreference, prefersReducedMotion, isLowSpecDevice]);
 
+  const locale: Locale = useMemo(() => {
+    if (languagePreference === "en" || languagePreference === "id") {
+      return languagePreference;
+    }
+    return deviceLocale;
+  }, [languagePreference, deviceLocale]);
+
   useEffect(() => {
     document.documentElement.dataset.liteMode = liteMode ? "true" : "false";
-  }, [liteMode]);
+    document.documentElement.lang = locale;
+  }, [liteMode, locale]);
 
   const toggleMute = useCallback(() => {
     setSoundMuted((prev) => {
@@ -130,6 +162,27 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setLiteModePreference(liteMode ? "off" : "on");
   }, [liteMode, setLiteModePreference]);
 
+  const setLanguagePreference = useCallback((pref: LanguagePreference) => {
+    setLanguagePreferenceState(pref);
+    try {
+      window.localStorage.setItem(LANG_KEY, pref);
+    } catch {
+      // Ignore
+    }
+  }, []);
+
+  const toggleLocale = useCallback(() => {
+    const next: Locale = locale === "id" ? "en" : "id";
+    setLanguagePreference(next);
+    soundFx.play("tap");
+  }, [locale, setLanguagePreference]);
+
+  const t = useCallback(
+    (key: string, vars?: Record<string, string | number>) =>
+      translate(locale, key, vars),
+    [locale]
+  );
+
   const value = useMemo<SettingsContextValue>(
     () => ({
       soundMuted,
@@ -141,6 +194,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       prefersReducedMotion,
       isLowSpecDevice,
       hardwareSummary,
+      locale,
+      deviceLocale,
+      languagePreference,
+      setLanguagePreference,
+      toggleLocale,
+      t,
     }),
     [
       soundMuted,
@@ -152,6 +211,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       prefersReducedMotion,
       isLowSpecDevice,
       hardwareSummary,
+      locale,
+      deviceLocale,
+      languagePreference,
+      setLanguagePreference,
+      toggleLocale,
+      t,
     ]
   );
 

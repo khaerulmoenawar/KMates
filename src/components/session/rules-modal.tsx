@@ -3,6 +3,8 @@
 import { Clock, Users } from "lucide-react";
 import { GameIcon } from "@/components/ui/game-icon";
 import { Modal } from "@/components/ui/modal";
+import { useSettings } from "@/context/settings-context";
+import { localizeCatalogEntry } from "@/lib/i18n";
 import type { GameCatalogEntry } from "@/types/game";
 
 interface RulesModalProps {
@@ -12,14 +14,17 @@ interface RulesModalProps {
 }
 
 export function RulesModal({ game, open, onClose }: RulesModalProps) {
+  const { locale, t } = useSettings();
   if (!game) return null;
+
+  const localized = localizeCatalogEntry(game, locale);
 
   return (
     <Modal
       open={open}
       onClose={onClose}
-      title={`How to Play: ${game.name}`}
-      subtitle={game.tagline}
+      title={t("howToPlayTitle", { game: localized.name })}
+      subtitle={localized.tagline}
       maxWidthClass="max-w-xl"
     >
       <div className="space-y-5">
@@ -28,20 +33,21 @@ export function RulesModal({ game, open, onClose }: RulesModalProps) {
           <span
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold"
             style={{
-              backgroundColor: `${game.accentHex}22`,
-              color: game.accentHex,
+              backgroundColor: `${localized.accentHex}22`,
+              color: localized.accentHex,
             }}
           >
-            <GameIcon name={game.iconName} className="w-3.5 h-3.5" />
+            <GameIcon name={localized.iconName} className="w-3.5 h-3.5" />
             <span>
-              {game.minPlayers}–{game.maxPlayers} Players
+              {localized.minPlayers}–{localized.maxPlayers}{" "}
+              {locale === "id" ? "Pemain" : "Players"}
             </span>
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-table-elevated text-xs text-ink-secondary">
             <Clock className="w-3.5 h-3.5" />
-            <span>{game.durationLabel}</span>
+            <span>{localized.durationLabel}</span>
           </span>
-          {game.tags.map((tag) => (
+          {localized.tags.map((tag) => (
             <span
               key={tag}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white/5 text-xs text-ink-secondary"
@@ -54,7 +60,7 @@ export function RulesModal({ game, open, onClose }: RulesModalProps) {
 
         {/* Rule Sections */}
         <div className="space-y-4">
-          {game.rules.map((section, idx) => (
+          {localized.rules.map((section, idx) => (
             <div
               key={section.title}
               className="surface-inset rounded-2xl p-4 space-y-2"
