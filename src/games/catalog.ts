@@ -235,14 +235,22 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "sparkles",
     supportsHiddenRoles: true,
     supportsBots: false,
+    internalMultiRound: true,
     matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 5, 10),
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Secret Grid Signal",
         points: [
-          "Two clue-givers see a secret coordinate on a shared word grid and give simultaneous subtle hints.",
-          "Teammates race to lock onto the exact shared word before opponents deduce it.",
+          "Amber and Teal teams share a 4×4 grid of 16 words (A1–D4). Each round, the active team's Clue-Giver privately peeks at the target coordinate and sends ONE subtle word.",
+          "Your clue cannot contain or directly match the secret target word!",
+        ],
+      },
+      {
+        title: "Match vs. Rival Intercept (JINX!)",
+        points: [
+          "Both teams simultaneously lock onto a word on the grid: Active Team tries to match their partner's word while the Rival Team tries to INTERCEPT it!",
+          "If the Rival Team intercepts the exact target, they steal +2 points (JINXED!). Otherwise an exact Active Team match scores +2 points!",
         ],
       },
     ],
@@ -401,22 +409,29 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     name: "Clocktower Grimoire",
     tagline: "Guided social deduction with unique townsfolk powers and dramatic ghost votes.",
     category: "social-deduction",
-    tags: ["Online"],
+    tags: ["Online", "Pass & Play"],
     minPlayers: 6,
     maxPlayers: 15,
-    durationLabel: "45 min",
+    durationLabel: "30–45 min",
     accentHex: "#D96B90",
     iconName: "clock",
     supportsHiddenRoles: true,
     supportsBots: false,
     matchSettings: BOARD_BEST_OF_SCHEMA,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Automated Grimoire & Night Powers",
         points: [
-          "One Storyteller orchestrates night info while every player holds a distinct role ability.",
-          "Eliminated players stay in the discussion and retain one final dead vote.",
+          "Every player holds a distinct Gothic Village role (Bellringer, Watchman, Oracle, Monk, Undertaker, Slayer, Ravenkeeper, Mayor) against the Nightmare (Demon) and Poisoner.",
+          "At Night, active roles submit secret targets and private night visions are delivered directly to your personal Grimoire Memos—watch out for the Poisoner's false leads!",
+        ],
+      },
+      {
+        title: "Town Square & Ghost Votes",
+        points: [
+          "During the Day, nominate suspects for execution or fire a one-time Slayer silver bolt. Dead players stay in the discussion and retain ONE final Ghost Vote token!",
+          "Townsfolk win by executing the Nightmare (or surviving to 3 with a peaceful Mayor); Evil wins when only 2 villagers remain alive.",
         ],
       },
     ],
@@ -435,13 +450,19 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     supportsHiddenRoles: true,
     supportsBots: false,
     matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 5),
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Secret Solution & Silent Scientist",
         points: [
-          "The culprit secretly picks a Method and Evidence card from their display.",
-          "Investigators decipher the Forensic Scientist's non-verbal scene clues to solve the case.",
+          "The Culprit secretly selects 1 Method card and 1 Key Evidence card from their own 4+4 display.",
+          "The Forensic Scientist privately knows the exact pair—but may NEVER speak! They guide investigators strictly by placing markers on 6 Scene Clue Tiles (plus up to 2 tile swaps).",
+        ],
+      },
+      {
+        title: "Golden Badge Accusations",
+        points: [
+          "Every Investigator holds 1 Golden Badge to name the Culprit, Method, and Key Evidence. Nail both cards to solve the case immediately—run out of badges and the Culprit escapes!",
         ],
       },
     ],

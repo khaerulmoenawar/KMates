@@ -2,7 +2,7 @@
 
 A polished, mobile-first tabletop and party game website that runs seamlessly **online across multiple devices** (via Supabase Anonymous Auth, Realtime Broadcast + Presence, and strict RLS anti-cheat isolation) and **locally on a single shared device** (zero login, offline Pass-and-Play with Hold-to-Reveal privacy shields and AI bots).
 
-## Playable Games (21 Dual-Mode Games Ready)
+## Playable Games (24 / 24 Complete Dual-Mode Catalog)
 
 ### Phase 1
 - **Mr. White** — Secret word distribution, Undercover roles for larger groups, turn-by-turn clue timeline, secret or table voting, Mr. White's dramatic final guess, and local Pass-and-Play peeks.
@@ -37,7 +37,12 @@ A polished, mobile-first tabletop and party game website that runs seamlessly **
 - **The Resistance: Avalon** — Hidden Merlin / Loyal Servants vs Assassin / Minions of Mordred roles (strict RLS isolation online + Hold-to-Reveal locally), 5 Quests, team voting with 5-reject deadlock rule, secret Success/Fail quest ballots, and the Assassin's dramatic final Merlin shot.
 - **60fps Motion Choreography & Dynamic Match Settings** — GPU-only (`transform`, `opacity`) tile-by-tile board hopping, central-deck `DealtCard` hand fans, 3D tumbling `TactileDie`, `AnimatePresence` phase transitions (`PhaseStage`), pulsing 5-second `CountdownPill`, turn spotlight avatar rings, per-game Lobby Match Format pickers (`3/5/7/10 Rounds` / `Target Score` vs `Best of 1/3` for board games), animated **Round Recap & Live Standings** between rounds, and 3-way Podium Replay (**Play Again**, **Change Round Count**, **Switch Game**).
 
-Plus 3 remaining curated catalog titles (*Jinxo*, *Deception: Case File*, *Clocktower Grimoire*) and `src/games/_template.tsx` ready for Phase 6.
+### Phase 6 (Final Catalog Completion — 24 / 24 Playable!)
+- **Jinxo** — 4×4 bilingual coordinate grid (`A1–D4`) with isolated Clue-Giver target peeks and simultaneous team matching vs. rival interception (**JINX!**).
+- **Deception: Case File** — 36 Method cards, 36 Key Evidence cards, and 8 bilingual Forensic Scene Tiles; silent Forensic Scientist places 6 clue markers (with 2 Scene Tile swaps) while Investigators spend 1 Golden Badge each to expose the Culprit's exact secret pair.
+- **Clocktower Grimoire** — Automated Gothic Village Grimoire supporting 6–15 players online and locally with 11 distinct roles (*Bellringer, Watchman, Oracle, Undertaker, Monk, Ravenkeeper, Slayer, Mayor, Nightmare, Poisoner, Cultist*), private night memos, Poisoner interference, daytime Slayer shots, Town Square nominations, and **Ghost Votes**.
+
+Plus `src/games/_template.tsx` ready whenever you want to add even more custom games!
 
 ---
 
