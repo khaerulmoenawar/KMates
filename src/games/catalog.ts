@@ -1,10 +1,29 @@
-import type { GameCatalogEntry } from "@/types/game";
+import type { GameCatalogEntry, MatchSettingsSchema } from "@/types/game";
+
+const PARTY_ROUNDS_SCHEMA = (
+  defaultWinCondition: "fixed_rounds" | "target_score" = "fixed_rounds",
+  defaultRounds = 3,
+  defaultTargetScore = 10
+): MatchSettingsSchema => ({
+  kind: "rounds_or_score",
+  defaultWinCondition,
+  roundPresets: [3, 5, 7, 10],
+  defaultRounds,
+  scorePresets: [5, 8, 10, 15],
+  defaultTargetScore,
+});
+
+const BOARD_BEST_OF_SCHEMA: MatchSettingsSchema = {
+  kind: "best_of",
+  defaultWinCondition: "best_of",
+  bestOfPresets: [1, 3],
+  defaultBestOf: 1,
+};
 
 /**
  * Curated, mobile-friendly, public-safe tabletop & party game catalog.
- * Phase 1 includes 5 fully playable games across social deduction, word/clue,
- * drawing, and classic board genres; additional games plug cleanly into
- * `src/games/registry.ts` using `src/games/_template.tsx`.
+ * Every playable game plugs into `src/games/engines.ts` and `src/games/registry.ts`
+ * with tailored `matchSettings` presets for Lobby configuration.
  */
 export const GAME_CATALOG: GameCatalogEntry[] = [
   // ======================== PLAYABLE IN PHASE 1 ========================
@@ -21,6 +40,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "mask",
     supportsHiddenRoles: true,
     supportsBots: false,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 10),
     status: "playable",
     rules: [
       {
@@ -61,6 +81,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "grid",
     supportsHiddenRoles: true,
     supportsBots: false,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 5),
     status: "playable",
     rules: [
       {
@@ -100,6 +121,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "palette",
     supportsHiddenRoles: true,
     supportsBots: false,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 10),
     status: "playable",
     rules: [
       {
@@ -139,6 +161,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "ladder",
     supportsHiddenRoles: false,
     supportsBots: true,
+    matchSettings: BOARD_BEST_OF_SCHEMA,
     status: "playable",
     rules: [
       {
@@ -171,6 +194,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "dice",
     supportsHiddenRoles: false,
     supportsBots: true,
+    matchSettings: BOARD_BEST_OF_SCHEMA,
     status: "playable",
     rules: [
       {
@@ -211,6 +235,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "sparkles",
     supportsHiddenRoles: true,
     supportsBots: false,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 5, 10),
     status: "coming_soon",
     rules: [
       {
@@ -235,6 +260,8 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "waves",
     supportsHiddenRoles: true,
     supportsBots: false,
+    internalMultiRound: true,
+    matchSettings: PARTY_ROUNDS_SCHEMA("target_score", 5, 10),
     status: "playable",
     rules: [
       {
@@ -255,7 +282,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
         title: "Scoring",
         points: [
           "Bullseye (Brass) = 4 pts, Inner Band (Emerald) = 3 pts, Outer Band (Cobalt) = 2 pts.",
-          "First team to 10 points wins (or chase a high score across 6 cards in 2–3 player Co-op mode)!",
+          "Play to your chosen Target Score or Fixed Round count set in the Lobby!",
         ],
       },
     ],
@@ -273,6 +300,8 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "message",
     supportsHiddenRoles: true,
     supportsBots: false,
+    internalMultiRound: true,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 7, 10),
     status: "playable",
     rules: [
       {
@@ -292,7 +321,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
       {
         title: "Cooperative Deck Score",
         points: [
-          "Guess correctly to earn +1 point! Skip safely to avoid losing extra cards, because a wrong guess discards an extra card from the 7-card deck.",
+          "Guess correctly to earn +1 point! Skip safely to avoid losing extra cards, because a wrong guess discards an extra card from the deck.",
         ],
       },
     ],
@@ -310,6 +339,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "moon",
     supportsHiddenRoles: true,
     supportsBots: false,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 5),
     status: "playable",
     rules: [
       {
@@ -333,7 +363,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     name: "The Resistance: Avalon",
     tagline: "Build quest teams and expose hidden saboteurs across five tense missions.",
     category: "social-deduction",
-    tags: ["Online"],
+    tags: ["Online", "Pass & Play"],
     minPlayers: 5,
     maxPlayers: 10,
     durationLabel: "25–35 min",
@@ -341,13 +371,27 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "shield",
     supportsHiddenRoles: true,
     supportsBots: false,
-    status: "coming_soon",
+    matchSettings: BOARD_BEST_OF_SCHEMA,
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Secret Loyalties of Camelot",
         points: [
-          "Loyal knights propose quest teams and vote publicly while spies secretly sabotage missions.",
-          "Merlin knows the spies—but if revealed to the Assassin at the end, evil steals victory.",
+          "Players secretly become Loyal Servants of Arthur (including Merlin, who privately knows every Evil agent) or Minions of Mordred (including the Assassin).",
+          "In Online mode roles are strictly isolated via Supabase RLS; in Local mode, pass the device with Hold-to-Reveal privacy cards.",
+        ],
+      },
+      {
+        title: "Team Proposals & Secret Quests",
+        points: [
+          "Each Quest, the rotating Leader proposes a team of Knights and the entire table votes Approve or Reject (5 consecutive rejections = Evil wins!).",
+          "Selected Knights cast secret Success or Fail ballots. Good needs 3 Successful Quests; Evil wins if 3 Quests fail.",
+        ],
+      },
+      {
+        title: "The Assassin's Final Shot",
+        points: [
+          "If Good completes 3 Quests, the Assassin reveals themselves and gets ONE final shot to identify Merlin and steal victory!",
         ],
       },
     ],
@@ -365,6 +409,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "clock",
     supportsHiddenRoles: true,
     supportsBots: false,
+    matchSettings: BOARD_BEST_OF_SCHEMA,
     status: "coming_soon",
     rules: [
       {
@@ -389,6 +434,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "search",
     supportsHiddenRoles: true,
     supportsBots: false,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 5),
     status: "coming_soon",
     rules: [
       {
@@ -413,6 +459,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "eye",
     supportsHiddenRoles: true,
     supportsBots: false,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 10),
     status: "playable",
     rules: [
       {
@@ -451,13 +498,20 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "pencil",
     supportsHiddenRoles: false,
     supportsBots: false,
-    status: "coming_soon",
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 10),
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Draw, Pass & Guess Chains",
         points: [
-          "Draw your secret word, pass your book, and guess what the previous player sketched.",
-          "Review every chaotic chain reaction together at the end of the round.",
+          "Every player starts with a secret bilingual prompt and sketches it on the touch-friendly canvas.",
+          "Sketchbooks rotate around the table: the next player guesses what they see, and the player after that draws the new guess!",
+        ],
+      },
+      {
+        title: "Gallery Showcase",
+        points: [
+          "Once every chain completes, step through each sketchbook page-by-page together and vote on the funniest chain reaction!",
         ],
       },
     ],
@@ -475,13 +529,21 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "theater",
     supportsHiddenRoles: false,
     supportsBots: false,
-    status: "coming_soon",
+    internalMultiRound: true,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 15),
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Three Escalating Rounds",
         points: [
-          "Round 1: Say anything except the name. Round 2: One single word only. Round 3: Pure gestures!",
-          "Because the same pool of cards repeats each round, inside jokes build fast.",
+          "Crimson and Cobalt teams alternate timed 60-second turns trying to get teammates to guess cards from the same 20-card pool.",
+          "Round 1 (Describe): Say anything except the card title. Round 2 (One Word): Only ONE single word! Round 3 (Charades): Pure silent acting!",
+        ],
+      },
+      {
+        title: "Shared Deck Comedy",
+        points: [
+          "Because the exact same 20 cards repeat across all 3 rounds, hilarious inside jokes build rapidly. Highest total score wins!",
         ],
       },
     ],
@@ -499,6 +561,8 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "users",
     supportsHiddenRoles: false,
     supportsBots: false,
+    internalMultiRound: true,
+    matchSettings: PARTY_ROUNDS_SCHEMA("target_score", 7, 8),
     status: "playable",
     rules: [
       {
@@ -530,6 +594,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "bug",
     supportsHiddenRoles: true,
     supportsBots: false,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 5),
     status: "playable",
     rules: [
       {
@@ -560,6 +625,8 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "heart",
     supportsHiddenRoles: true,
     supportsBots: true,
+    internalMultiRound: true,
+    matchSettings: PARTY_ROUNDS_SCHEMA("target_score", 5, 4),
     status: "playable",
     rules: [
       {
@@ -591,6 +658,8 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "skull",
     supportsHiddenRoles: true,
     supportsBots: false,
+    internalMultiRound: true,
+    matchSettings: PARTY_ROUNDS_SCHEMA("target_score", 5, 2),
     status: "playable",
     rules: [
       {
@@ -604,7 +673,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
         title: "Flip Your Own Mat First",
         points: [
           "The highest bidder must flip ALL of their own coasters first before tapping opponents' stacks.",
-          "Flip all bid Flowers safely for +1 point (2 points wins!). Hit a Skull and permanently lose 1 disc.",
+          "Flip all bid Flowers safely for +1 point. Hit a Skull and permanently lose 1 disc.",
         ],
       },
     ],
@@ -622,6 +691,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "dice",
     supportsHiddenRoles: true,
     supportsBots: true,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 3, 5),
     status: "playable",
     rules: [
       {
@@ -653,13 +723,20 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "trophy",
     supportsHiddenRoles: false,
     supportsBots: true,
-    status: "coming_soon",
+    matchSettings: BOARD_BEST_OF_SCHEMA,
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Stacking Camels & Pyramid Dice",
         points: [
-          "Racers land on top of each other and carry the entire stack forward when the bottom racer moves.",
-          "Time your leg bets and overall winner wagers to finish with the richest purse.",
+          "Each Leg places all 5 colored camel dice (rolling 1–3) inside the pyramid. Whenever a camel moves, it carries every camel stacked on top of its back!",
+          "On your turn pick 1 action: Shake the Pyramid (+1 coin & roll next camel), Grab a Leg Bet Ticket (5/3/2 coins), Place an Oasis (+1) or Mirage (-1) tile, or place a secret Overall Winner/Loser bet.",
+        ],
+      },
+      {
+        title: "Leg Payouts & Finish Line",
+        points: [
+          "When all 5 dice pop out, Leg Bets pay out (1st = ticket value, 2nd = +1, others = -1). As soon as any camel crosses tile #16, the race ends and the richest purse wins!",
         ],
       },
     ],
@@ -677,6 +754,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "crown",
     supportsHiddenRoles: false,
     supportsBots: true,
+    matchSettings: BOARD_BEST_OF_SCHEMA,
     status: "playable",
     rules: [
       {
@@ -707,12 +785,14 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "cards",
     supportsHiddenRoles: false,
     supportsBots: true,
+    internalMultiRound: true,
+    matchSettings: PARTY_ROUNDS_SCHEMA("fixed_rounds", 5, 10),
     status: "playable",
     rules: [
       {
         title: "Beat the Dealer to 21",
         points: [
-          "Every player starts with $500 in chips across 5 hands. Place your chip bet before cards are dealt.",
+          "Every player starts with $500 in chips across your chosen hand count. Place your chip bet before cards are dealt.",
           "Hit to draw another card, Stand to keep your total, or Double Down on your first 2 cards to double your bet for one final card.",
         ],
       },
@@ -720,7 +800,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
         title: "Payouts & Table Crown",
         points: [
           "Natural Blackjack pays 3:2! The dealer draws automatically until reaching 17.",
-          "Highest chip bankroll after Hand 5 claims victory!",
+          "Highest chip bankroll after the final hand claims victory!",
         ],
       },
     ],
@@ -738,6 +818,7 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "circle-dot",
     supportsHiddenRoles: false,
     supportsBots: true,
+    matchSettings: BOARD_BEST_OF_SCHEMA,
     status: "playable",
     rules: [
       {

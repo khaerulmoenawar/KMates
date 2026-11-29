@@ -6,6 +6,8 @@ import { Bot, Crown, Dices, Sparkles, Star } from "lucide-react";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
+import { ShakeBox } from "@/components/ui/phase-stage";
 import { TactileDie } from "@/components/ui/tactile-die";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
@@ -18,9 +20,10 @@ import {
   ludoTokenToCoord,
   type LudoSeatIndex,
 } from "@/lib/engines/board";
+import { getSpring, SPRING_HOP, useTileByTileStep } from "@/lib/engines/motion";
 import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
-import type { LudoPublicState } from "./engine";
+import type { LudoMoveDetail, LudoPublicState } from "./engine";
 
 interface BoardCellMeta {
   bg: string;
@@ -56,12 +59,39 @@ function buildLudoCellMap(): Map<string, BoardCellMeta> {
   return map;
 }
 
+function buildLudoHopPath(detail: LudoMoveDetail | null): number[] | null {
+  if (!detail) return null;
+  if (detail.fromPos === -1) return [-1, detail.toPos];
+  const steps: number[] = [];
+  for (let p = detail.fromPos; p <= detail.toPos; p++) {
+    steps.push(p);
+  }
+  return steps.length > 1 ? steps : null;
+}
+
 export default function LudoGame({ session }: GameComponentProps) {
-  const { liteMode } = useSettings();
+  const { liteMode, locale } = useSettings();
+  const isId = locale === "id";
   const state = session.publicState as LudoPublicState | null;
   const lastSeqRef = useRef<number>(0);
 
   const cellMap = useMemo(() => buildLudoCellMap(), []);
+  const moveDetail = state?.lastMoveDetail ?? null;
+  const hopPath = useMemo(() => buildLudoHopPath(moveDetail), [moveDetail]);
+
+  const {
+    displayValue: animatedPos,
+    isAnimating: isHopping,
+    stepIndex,
+  } = useTileByTileStep<number>(
+    moveDetail ? moveDetail.toPos : -1,
+    hopPath,
+    moveDetail?.seq ?? 0,
+    liteMode,
+    (idx) => {
+      if (idx > 0) soundFx.play("tap");
+    }
+  );
 
   useEffect(() => {
     const seq = state?.lastEvent.seq ?? 0;
@@ -109,7 +139,13 @@ export default function LudoGame({ session }: GameComponentProps) {
   const canRoll = isMyTurn && state.step === "roll";
   const canMove = isMyTurn && state.step === "move";
 
-  // Build token occupancy map so stacked tokens fan slightly for clean tap targets
+  const capturedSet = new Set(
+    (moveDetail?.captured ?? []).map((c) => `${c.playerId}_${c.tokenIndex}`)
+  );
+  const captureShakeKey =
+    moveDetail && moveDetail.captured.length > 0 && !isHopping ? moveDetail.seq : 0;
+
+  // Build token occupancy map using visual (tile-by-tile) progress so tokens hop smoothly
   const coordGroups = new Map<string, string[]>();
   const allTokens: Array<{
     key: string;
@@ -119,13 +155,18 @@ export default function LudoGame({ session }: GameComponentProps) {
     progress: number;
     row: number;
     col: number;
+    isHoppingNow: boolean;
+    wasJustCaptured: boolean;
   }> = [];
 
   for (const playerId of state.turnOrder) {
     const seat = state.seats[playerId];
     const positions = state.tokens[playerId] ?? [-1, -1, -1, -1];
-    positions.forEach((progress, tokenIndex) => {
-      const coord = ludoTokenToCoord(seat, tokenIndex, progress);
+    positions.forEach((rawProgress, tokenIndex) => {
+      const isTrackedMover =
+        moveDetail?.playerId === playerId && moveDetail.tokenIndex === tokenIndex;
+      const visualProgress = isTrackedMover && isHopping ? animatedPos : rawProgress;
+      const coord = ludoTokenToCoord(seat, tokenIndex, visualProgress);
       const key = `${playerId}_${tokenIndex}`;
       const bucketKey = `${coord.row.toFixed(2)}_${coord.col.toFixed(2)}`;
       const list = coordGroups.get(bucketKey) ?? [];
@@ -136,9 +177,11 @@ export default function LudoGame({ session }: GameComponentProps) {
         playerId,
         seat,
         tokenIndex,
-        progress,
+        progress: visualProgress,
         row: coord.row,
         col: coord.col,
+        isHoppingNow: isTrackedMover && isHopping,
+        wasJustCaptured: capturedSet.has(key) && !isHopping,
       });
     });
   }
@@ -147,7 +190,10 @@ export default function LudoGame({ session }: GameComponentProps) {
     <div className="h-full flex flex-col lg:flex-row max-w-6xl mx-auto w-full px-2.5 sm:px-4 py-2.5 gap-3">
       {/* Left/Main: 15x15 Cross-Track Ludo Board */}
       <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="touch-surface relative w-full max-w-[min(92vw,560px)] aspect-square rounded-2xl overflow-hidden border-2 border-white/14 bg-[#121820] shadow-xl">
+        <ShakeBox
+          triggerKey={captureShakeKey}
+          className="touch-surface relative w-full max-w-[min(92vw,560px)] aspect-square rounded-2xl overflow-hidden border-2 border-white/14 bg-[#121820] shadow-xl"
+        >
           {/* 15x15 Grid Layer */}
           <div className="grid grid-cols-[repeat(15,minmax(0,1fr))] grid-rows-[repeat(15,minmax(0,1fr))] w-full h-full">
             {Array.from({ length: 225 }, (_, i) => {
@@ -156,7 +202,6 @@ export default function LudoGame({ session }: GameComponentProps) {
               const key = `${row}_${col}`;
               const meta = cellMap.get(key);
 
-              // Skip individual cells inside 6x6 yards and 3x3 center — rendered as clean overlays below
               const inTopLeft = row < 6 && col < 6;
               const inTopRight = row < 6 && col >= 9;
               const inBottomRight = row >= 9 && col >= 9;
@@ -243,8 +288,8 @@ export default function LudoGame({ session }: GameComponentProps) {
             <Crown className="w-4 h-4 text-brass absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
           </div>
 
-          {/* Interactive Spring-Animated Ludo Tokens */}
-          <div className="absolute inset-0">
+          {/* Interactive GPU-Composited Tile-Hopping Ludo Tokens */}
+          <div className="absolute inset-0 pointer-events-none">
             {allTokens.map((t) => {
               const theme = LUDO_SEAT_COLORS[t.seat];
               const isMovable =
@@ -255,69 +300,97 @@ export default function LudoGame({ session }: GameComponentProps) {
               const bucketKey = `${t.row.toFixed(2)}_${t.col.toFixed(2)}`;
               const siblings = coordGroups.get(bucketKey) ?? [t.key];
               const subIdx = siblings.indexOf(t.key);
-              const spread = siblings.length > 1 ? 1.1 : 0;
+              const spreadPct = siblings.length > 1 ? 18 : 0;
               const angle = (subIdx / Math.max(1, siblings.length)) * Math.PI * 2;
 
-              const leftPct = ((t.col + 0.5) / 15) * 100 + Math.cos(angle) * spread;
-              const topPct = ((t.row + 0.5) / 15) * 100 + Math.sin(angle) * spread;
+              const xPct = t.col * 100 + Math.cos(angle) * spreadPct;
+              const yPct = t.row * 100 + Math.sin(angle) * spreadPct;
 
               return (
                 <motion.button
                   key={t.key}
                   type="button"
-                  layoutId={`ludo_tok_${t.key}`}
                   disabled={!isMovable}
                   onClick={() => {
                     if (!isMovable) return;
+                    session.broadcastAnimationCue({
+                      type: "piece_move",
+                      actorId: activeId,
+                      meta: { tokenIndex: t.tokenIndex },
+                    });
                     void session.dispatch({
                       type: "MOVE_TOKEN",
                       payload: { tokenIndex: t.tokenIndex },
                     });
                   }}
                   animate={{
-                    left: `${leftPct}%`,
-                    top: `${topPct}%`,
-                    scale: isMovable ? 1.2 : 1,
+                    x: `${xPct}%`,
+                    y: `${yPct}%`,
+                    scale: isMovable ? 1.22 : 1,
                   }}
-                  transition={
-                    liteMode
-                      ? { duration: 0.12 }
-                      : { type: "spring", stiffness: 280, damping: 24 }
-                  }
+                  transition={getSpring(liteMode, SPRING_HOP)}
                   style={{
-                    zIndex: isMovable ? 30 : t.playerId === activeId ? 20 : 10,
+                    zIndex: t.isHoppingNow
+                      ? 35
+                      : isMovable
+                        ? 30
+                        : t.playerId === activeId
+                          ? 20
+                          : 10,
                   }}
                   aria-label={`Token ${t.tokenIndex + 1}`}
                   className={cn(
-                    "absolute -translate-x-1/2 -translate-y-1/2 w-[8.5%] h-[8.5%] min-w-[32px] min-h-[32px] flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brass",
-                    isMovable ? "cursor-pointer" : "pointer-events-none"
+                    "absolute top-0 left-0 w-[6.6667%] h-[6.6667%] flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brass will-change-transform",
+                    isMovable ? "cursor-pointer pointer-events-auto" : "pointer-events-none"
                   )}
                 >
-                  <span
+                  <motion.span
+                    key={
+                      t.isHoppingNow
+                        ? `hop_${moveDetail?.seq}_${stepIndex}`
+                        : t.wasJustCaptured
+                          ? `ko_${moveDetail?.seq}`
+                          : "idle"
+                    }
+                    animate={
+                      t.wasJustCaptured && !liteMode
+                        ? { rotate: [0, 360], scale: [1.35, 0.78, 1] }
+                        : t.isHoppingNow && !liteMode
+                          ? { y: [0, -9, 0], scale: [1, 1.18, 1] }
+                          : { y: 0, rotate: 0, scale: 1 }
+                    }
+                    transition={
+                      t.wasJustCaptured
+                        ? { duration: 0.42, ease: "easeOut" }
+                        : { duration: 0.13, ease: "easeOut" }
+                    }
                     style={{ backgroundColor: theme.hex }}
                     className={cn(
-                      "w-[72%] h-[72%] rounded-full border-2 border-[#0D1117] shadow-md flex items-center justify-center text-[10px] font-mono font-extrabold text-[#0D1117]",
+                      "w-[86%] h-[86%] min-w-[20px] min-h-[20px] rounded-full border-2 border-[#0D1117] shadow-md flex items-center justify-center text-[10px] font-mono font-extrabold text-[#0D1117]",
                       isMovable && "ring-2 ring-[#F5F2EB] ring-offset-2 ring-offset-[#0D1117]"
                     )}
                   >
                     {t.tokenIndex + 1}
-                  </span>
+                  </motion.span>
                 </motion.button>
               );
             })}
           </div>
-        </div>
+        </ShakeBox>
       </div>
 
       {/* Right/Bottom: Seats, Move Picker & Dice Dock */}
       <div className="shrink-0 lg:w-80 flex flex-col gap-2.5 justify-between">
         {/* Player Token Progress */}
         <div className="surface-card rounded-2xl p-3 space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-mono uppercase text-ink-muted">
-              Ludo Racers
+              {isId ? "Pemain Ludo" : "Ludo Racers"}
             </span>
-            <span className="text-[11px] font-mono text-brass">4 HOME TO WIN</span>
+            <div className="flex items-center gap-1.5">
+              <CountdownPill endsAt={state.turnEndsAt} />
+              <span className="text-[11px] font-mono text-brass">4 ★</span>
+            </div>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
             {state.turnOrder.map((id) => {
@@ -344,6 +417,7 @@ export default function LudoGame({ session }: GameComponentProps) {
                       color={theme.hex}
                       size="xs"
                       isBot={p.isBot}
+                      isActiveTurn={isTurn}
                     />
                     <span className="text-xs font-semibold truncate">{p.nickname}</span>
                   </div>
@@ -378,7 +452,7 @@ export default function LudoGame({ session }: GameComponentProps) {
                 {activePlayer?.isBot ? (
                   <span className="inline-flex items-center gap-1 text-teal font-medium">
                     <Bot className="w-3.5 h-3.5" />
-                    {activePlayer.nickname} thinking...
+                    {activePlayer.nickname} {isId ? "sedang berpikir..." : "thinking..."}
                   </span>
                 ) : (
                   <span style={{ color: activeSeatTheme.hex }} className="font-semibold">
@@ -389,18 +463,36 @@ export default function LudoGame({ session }: GameComponentProps) {
 
               {canMove ? (
                 <p className="text-xs text-ink-primary font-medium mt-1">
-                  Tap a glowing token on the board or choose below:
+                  {isId
+                    ? "Ketuk pion bercahaya di papan atau pilih di bawah:"
+                    : "Tap a highlighted token on the board or choose below:"}
                 </p>
               ) : (
                 <Button
                   variant="primary"
                   size="lg"
                   disabled={!canRoll}
-                  onClick={() => void session.dispatch({ type: "ROLL_DICE" })}
+                  onClick={() => {
+                    session.broadcastAnimationCue({
+                      type: "dice_roll",
+                      actorId: activeId,
+                    });
+                    void session.dispatch({ type: "ROLL_DICE" });
+                  }}
                   className="w-full mt-1.5"
                 >
                   <Dices className="w-5 h-5" />
-                  {canRoll ? "Roll Dice" : activePlayer?.isBot ? "Bot Turn..." : "Waiting..."}
+                  {canRoll
+                    ? isId
+                      ? "Lempar Dadu"
+                      : "Roll Dice"
+                    : activePlayer?.isBot
+                      ? isId
+                        ? "Giliran Bot..."
+                        : "Bot Turn..."
+                      : isId
+                        ? "Menunggu..."
+                        : "Waiting..."}
                 </Button>
               )}
             </div>
@@ -413,10 +505,10 @@ export default function LudoGame({ session }: GameComponentProps) {
                 const pos = state.tokens[activeId][idx];
                 const label =
                   pos === -1
-                    ? `Deploy #${idx + 1}`
+                    ? `${isId ? "Keluarkan" : "Deploy"} #${idx + 1}`
                     : pos >= 51
                       ? `Home #${idx + 1}`
-                      : `Move #${idx + 1}`;
+                      : `${isId ? "Geser" : "Move"} #${idx + 1}`;
                 return (
                   <Button
                     key={idx}

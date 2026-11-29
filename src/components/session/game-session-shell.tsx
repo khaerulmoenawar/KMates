@@ -9,13 +9,18 @@ import { LobbyView } from "@/components/session/lobby-view";
 import { RulesModal } from "@/components/session/rules-modal";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { PhaseStage } from "@/components/ui/phase-stage";
 import { QrCode } from "@/components/ui/qr-code";
+import {
+  GameSessionProvider,
+  useActiveGameSession,
+} from "@/context/game-session-context";
 import { useSettings } from "@/context/settings-context";
 import { getCatalogGame } from "@/games/catalog";
 import { getGamePlugin } from "@/games/registry";
 import { PLAYER_AVATARS, PLAYER_COLORS } from "@/lib/constants";
 import { soundFx } from "@/lib/engines/audio";
-import { useGameSession } from "@/lib/session/use-game-session";
+import { formatSeriesHudLabel } from "@/lib/session/match-settings";
 import { ensureAnonymousSession } from "@/lib/supabase/auth";
 import { cn } from "@/lib/utils";
 import type { GameCatalogEntry, SessionMode } from "@/types/game";
@@ -26,13 +31,13 @@ interface GameSessionShellProps {
   initialGameId?: string;
 }
 
-export function GameSessionShell({
+function SessionShellContent({
   mode,
   roomCode,
   initialGameId = "mr-white",
 }: GameSessionShellProps) {
-  const { t } = useSettings();
-  const session = useGameSession({ mode, roomCode, initialGameId });
+  const { locale, t } = useSettings();
+  const session = useActiveGameSession();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [rulesGame, setRulesGame] = useState<GameCatalogEntry | null>(null);
@@ -51,6 +56,10 @@ export function GameSessionShell({
   const isPlaying = Boolean(
     session.room && session.room.status !== "lobby" && session.publicState
   );
+
+  const seriesHudLabel = isPlaying
+    ? formatSeriesHudLabel(session.matchSeries, session.publicState, locale)
+    : null;
 
   const shareUrl =
     typeof window !== "undefined" && session.room
@@ -93,12 +102,19 @@ export function GameSessionShell({
     Boolean(session.room) &&
     !session.me;
 
+  const stageKey = isPlaying
+    ? `game_${activeGameId}_${session.phase}_${session.matchSeries?.currentRound ?? 1}`
+    : needsDirectJoin
+      ? "direct_join"
+      : "lobby";
+
   return (
     <div className="h-dvh-safe flex flex-col overflow-hidden">
       <TopBar
         mode={mode}
         roomCode={session.room?.code ?? roomCode}
         gameName={activeCatalogGame.name}
+        seriesHudLabel={seriesHudLabel}
         connectionStatus={session.connectionStatus}
         canReturnToLobby={isPlaying && session.isHost}
         onReturnToLobby={() => void session.returnToLobby()}
@@ -161,95 +177,99 @@ export function GameSessionShell({
               </div>
             </div>
           </div>
-        ) : needsDirectJoin ? (
-          <div className="h-full overflow-y-auto flex items-center justify-center px-4 py-6">
-            <form
-              onSubmit={handleDirectJoin}
-              className="surface-card max-w-md w-full rounded-3xl p-6 space-y-4"
-            >
-              <div className="text-center space-y-1">
-                <p className="font-mono text-xs uppercase text-brass">
-                  Room {session.room?.code}
-                </p>
-                <h1 className="font-display text-2xl font-bold">{t("pickYourSeat")}</h1>
-                <p className="text-xs text-ink-secondary">{t("joinRoomSubtitle")}</p>
-              </div>
-
-              {joinError && (
-                <div className="rounded-xl bg-crimson/15 border border-crimson/35 px-3 py-2 text-xs text-crimson">
-                  {joinError}
-                </div>
-              )}
-
-              <input
-                type="text"
-                required
-                maxLength={24}
-                value={joinName}
-                onChange={(e) => setJoinName(e.target.value)}
-                placeholder={t("nicknamePlaceholder")}
-                className="w-full min-h-[48px] px-4 rounded-xl bg-table-base border border-white/14 text-sm text-ink-primary focus:outline-none focus:border-brass"
-              />
-
-              <div className="flex flex-wrap gap-1.5 justify-center">
-                {PLAYER_AVATARS.slice(0, 12).map((av) => (
-                  <button
-                    key={av.id}
-                    type="button"
-                    onClick={() => setJoinAvatar(av.id)}
-                    className={cn(
-                      "w-10 h-10 rounded-xl flex items-center justify-center text-lg border cursor-pointer",
-                      joinAvatar === av.id
-                        ? "bg-brass/20 border-brass"
-                        : "bg-table-elevated border-white/8"
-                    )}
-                  >
-                    {av.glyph}
-                  </button>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-2 justify-center">
-                {PLAYER_COLORS.slice(0, 10).map((hex) => (
-                  <button
-                    key={hex}
-                    type="button"
-                    onClick={() => setJoinColor(hex)}
-                    style={{ backgroundColor: hex }}
-                    className={cn(
-                      "w-7 h-7 rounded-full border-2 cursor-pointer",
-                      joinColor === hex
-                        ? "border-white scale-110"
-                        : "border-transparent opacity-75"
-                    )}
-                  />
-                ))}
-              </div>
-
-              <Button
-                type="submit"
-                variant="primary"
-                size="lg"
-                disabled={joining || !joinName.trim()}
-                className="w-full"
-              >
-                <LogIn className="w-4 h-4" />
-                {joining
-                  ? t("joiningBtn")
-                  : t("joinRoomBtn", { code: session.room?.code ?? "" })}
-              </Button>
-            </form>
-          </div>
-        ) : isPlaying && activePlugin ? (
-          <activePlugin.Component
-            session={session}
-            onOpenRules={() => setRulesGame(activeCatalogGame)}
-          />
         ) : (
-          <LobbyView
-            session={session}
-            onOpenRules={(game) => setRulesGame(game)}
-          />
+          <PhaseStage phaseKey={stageKey}>
+            {needsDirectJoin ? (
+              <div className="h-full overflow-y-auto flex items-center justify-center px-4 py-6">
+                <form
+                  onSubmit={handleDirectJoin}
+                  className="surface-card max-w-md w-full rounded-3xl p-6 space-y-4"
+                >
+                  <div className="text-center space-y-1">
+                    <p className="font-mono text-xs uppercase text-brass">
+                      Room {session.room?.code}
+                    </p>
+                    <h1 className="font-display text-2xl font-bold">{t("pickYourSeat")}</h1>
+                    <p className="text-xs text-ink-secondary">{t("joinRoomSubtitle")}</p>
+                  </div>
+
+                  {joinError && (
+                    <div className="rounded-xl bg-crimson/15 border border-crimson/35 px-3 py-2 text-xs text-crimson">
+                      {joinError}
+                    </div>
+                  )}
+
+                  <input
+                    type="text"
+                    required
+                    maxLength={24}
+                    value={joinName}
+                    onChange={(e) => setJoinName(e.target.value)}
+                    placeholder={t("nicknamePlaceholder")}
+                    className="w-full min-h-[48px] px-4 rounded-xl bg-table-base border border-white/14 text-sm text-ink-primary focus:outline-none focus:border-brass"
+                  />
+
+                  <div className="flex flex-wrap gap-1.5 justify-center">
+                    {PLAYER_AVATARS.slice(0, 12).map((av) => (
+                      <button
+                        key={av.id}
+                        type="button"
+                        onClick={() => setJoinAvatar(av.id)}
+                        className={cn(
+                          "w-10 h-10 rounded-xl flex items-center justify-center text-lg border cursor-pointer",
+                          joinAvatar === av.id
+                            ? "bg-brass/20 border-brass"
+                            : "bg-table-elevated border-white/8"
+                        )}
+                      >
+                        {av.glyph}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    {PLAYER_COLORS.slice(0, 10).map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => setJoinColor(hex)}
+                        style={{ backgroundColor: hex }}
+                        className={cn(
+                          "w-7 h-7 rounded-full border-2 cursor-pointer",
+                          joinColor === hex
+                            ? "border-white scale-110"
+                            : "border-transparent opacity-75"
+                        )}
+                      />
+                    ))}
+                  </div>
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    disabled={joining || !joinName.trim()}
+                    className="w-full"
+                  >
+                    <LogIn className="w-4 h-4" />
+                    {joining
+                      ? t("joiningBtn")
+                      : t("joinRoomBtn", { code: session.room?.code ?? "" })}
+                  </Button>
+                </form>
+              </div>
+            ) : isPlaying && activePlugin ? (
+              <activePlugin.Component
+                session={session}
+                onOpenRules={() => setRulesGame(activeCatalogGame)}
+              />
+            ) : (
+              <LobbyView
+                session={session}
+                onOpenRules={(game) => setRulesGame(game)}
+              />
+            )}
+          </PhaseStage>
         )}
       </main>
 
@@ -303,5 +323,17 @@ export function GameSessionShell({
         </Modal>
       )}
     </div>
+  );
+}
+
+export function GameSessionShell(props: GameSessionShellProps) {
+  return (
+    <GameSessionProvider
+      mode={props.mode}
+      roomCode={props.roomCode}
+      initialGameId={props.initialGameId}
+    >
+      <SessionShellContent {...props} />
+    </GameSessionProvider>
   );
 }

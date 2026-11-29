@@ -268,14 +268,29 @@ function concludeRound(
     [bestId]: (publicState.tokens[bestId] ?? 0) + 1,
   };
 
-  const wonMatch = nextTokens[bestId] >= publicState.tokensToWin;
+  const reachedTarget =
+    ctx.settings.winCondition !== "fixed_rounds" &&
+    nextTokens[bestId] >= publicState.tokensToWin;
+  const reachedMaxRounds =
+    ctx.settings.winCondition === "fixed_rounds" &&
+    publicState.round >= Math.max(1, ctx.settings.roundCount || 5);
 
-  if (wonMatch) {
+  if (reachedTarget || reachedMaxRounds) {
+    const topScore = Math.max(...Object.values(nextTokens));
+    const matchWinners = publicState.turnOrder.filter(
+      (id) => (nextTokens[id] ?? 0) === topScore
+    );
+    const championNames = matchWinners
+      .map((id) => ctx.players.find((p) => p.id === id)?.nickname ?? "Player")
+      .join(" & ");
+    const scoreDeltas: Record<string, number> = {};
+    for (const id of matchWinners) scoreDeltas[id] = 3;
+
     const outcome: GameOutcome = {
-      headline: `${winnerName} Wins the Royal Court!`,
-      subheadline: `Collected ${nextTokens[bestId]} Favor Tokens to claim Love Letter victory.`,
-      winnerIds: [bestId],
-      scoreDeltas: { [bestId]: 3 },
+      headline: `${championNames} Wins the Royal Court!`,
+      subheadline: `Finished with ${topScore} Favor Tokens across ${publicState.round} rounds.`,
+      winnerIds: matchWinners,
+      scoreDeltas,
       highlights: [
         { label: "Final Winning Card", value: `${LOVE_LETTER_CARDS[bestRank as LoveLetterCardId]?.name ?? bestRank} (${bestRank})` },
         { label: "Rounds Played", value: String(publicState.round) },
@@ -287,7 +302,7 @@ function concludeRound(
       publicState: {
         ...publicState,
         tokens: nextTokens,
-        lastActionText: `${summaryText} ${winnerName} wins the round & the match!`,
+        lastActionText: `${summaryText} ${championNames} claims the Royal Court!`,
         roundWinnerId: bestId,
         roundRevealHands: revealHands,
         turnEndsAt: null,
@@ -333,7 +348,11 @@ export const loveLetterEngine: GameEngine<
     const turnOrder = shuffleArray(ctx.players.slice(0, 6).map((p) => p.id));
     const tokens: Record<string, number> = {};
     for (const id of turnOrder) tokens[id] = 0;
-    const tokensToWin = turnOrder.length <= 2 ? 3 : 2;
+    const defaultTokens = turnOrder.length <= 2 ? 3 : 2;
+    const tokensToWin =
+      ctx.settings.winCondition === "target_score"
+        ? Math.max(2, Math.min(7, ctx.settings.targetScore || defaultTokens))
+        : Math.max(1, ctx.settings.roundCount || 5);
     return dealNewRound(turnOrder, tokens, tokensToWin, 1, 0, ctx);
   },
 

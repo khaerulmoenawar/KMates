@@ -1,19 +1,25 @@
 "use client";
 
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { getCatalogGame } from "@/games/catalog";
 import { getGameEngine } from "@/games/engines";
 import { ensureAnonymousSession } from "@/lib/supabase/auth";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { createId } from "@/lib/utils";
 import type {
+  AnimationCue,
   EngineStateBundle,
   GameAction,
   GameOutcome,
   LiveStrokePacket,
+  MatchSeriesState,
   Player,
   RoomInfo,
   RoomSettings,
 } from "@/types/game";
+import { getDefaultSettingsForGame, normalizeRoomSettings } from "./match-settings";
 import type {
+  AnimationCueListener,
   GameSessionAdapter,
   LiveStrokeListener,
   SessionSnapshot,
@@ -25,6 +31,7 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
   private snapshot: SessionSnapshot;
   private listeners = new Set<SnapshotListener>();
   private strokeListeners = new Set<LiveStrokeListener>();
+  private cueListeners = new Set<AnimationCueListener>();
   private channel: RealtimeChannel | null = null;
   private accessToken: string | null = null;
   private userId: string | null = null;
@@ -49,6 +56,7 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
       phase: "lobby",
       version: 0,
       outcome: null,
+      matchSeries: null,
       error: null,
       isBusy: false,
     };
@@ -91,16 +99,17 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
       return;
     }
 
+    const catalog = getCatalogGame(roomRow.active_game_id);
     const room: RoomInfo = {
       id: roomRow.id,
       code: roomRow.code,
       hostUserId: roomRow.host_user_id,
       activeGameId: roomRow.active_game_id,
       status: roomRow.status,
-      settings: {
-        roundTimerSeconds:
-          (roomRow.settings as RoomSettings | null)?.roundTimerSeconds ?? 60,
-      },
+      settings: normalizeRoomSettings(
+        roomRow.settings as Partial<RoomSettings> | null,
+        catalog
+      ),
     };
 
     const [{ data: playerRows }, { data: pubRow }, { data: privRow }] = await Promise.all([
@@ -110,7 +119,6 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
         .eq("room_id", room.id)
         .order("seat_order", { ascending: true }),
       supabase.from("public_game_state").select("*").eq("room_id", room.id).maybeSingle(),
-      // STRICT RLS: Supabase only returns the row where user_id = auth.uid()
       supabase
         .from("private_player_states")
         .select("*")
@@ -141,10 +149,13 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
 
     let publicState: Record<string, unknown> | null = null;
     let outcome: GameOutcome | null = null;
+    let matchSeries: MatchSeriesState | null = null;
     if (pubRow && pubRow.phase !== "lobby") {
       const raw = { ...(pubRow.state as Record<string, unknown>) };
       outcome = (raw.__outcome as GameOutcome | null | undefined) ?? null;
+      matchSeries = (raw.__series as MatchSeriesState | null | undefined) ?? null;
       delete raw.__outcome;
+      delete raw.__series;
       publicState = raw;
     }
 
@@ -169,6 +180,7 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
       phase: pubRow?.phase ?? "lobby",
       version: pubRow?.version ?? this.snapshot.version,
       outcome,
+      matchSeries,
       hostHandoffNotice,
     });
 
@@ -220,7 +232,6 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
     if (!room || !this.userId || presentUserIds.length === 0) return;
     if (presentUserIds.includes(room.hostUserId)) return;
 
-    // Grace window avoids thrashing during brief mobile tab switches
     this.hostHandoffTimer = setTimeout(async () => {
       if (this.destroyed || !this.snapshot.room) return;
       const latestPresent = this.snapshot.presentUserIds;
@@ -295,6 +306,13 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
           if (!packet) return;
           for (const handler of this.strokeListeners) {
             handler(packet);
+          }
+        })
+        .on("broadcast", { event: "anim_cue" }, ({ payload }) => {
+          const cue = payload as AnimationCue;
+          if (!cue) return;
+          for (const handler of this.cueListeners) {
+            handler(cue);
           }
         })
         .on(
@@ -393,8 +411,22 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
         phase: data.phase,
         version: data.version,
         outcome: data.outcome ?? null,
+        matchSeries: data.matchSeries ?? this.snapshot.matchSeries,
         isBusy: false,
       });
+
+      // Broadcast real-time animation trigger for synchronized motion across all devices
+      if (action.type === "ROLL_DICE" || action.type === "ROLL_PYRAMID") {
+        this.broadcastAnimationCue({ type: "dice_roll", actorId: this.snapshot.me?.id });
+      } else if (action.type === "MOVE_TOKEN" || action.type === "MAKE_MOVE") {
+        this.broadcastAnimationCue({ type: "piece_move", actorId: this.snapshot.me?.id });
+      } else if (
+        action.type === "REVEAL_CARD" ||
+        action.type === "PLAY_CARD" ||
+        action.type === "FLIP_MAT"
+      ) {
+        this.broadcastAnimationCue({ type: "card_flip", actorId: this.snapshot.me?.id });
+      }
 
       this.pingRoomSync();
       if (data.phase === "gameover") {
@@ -410,7 +442,7 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
     }
   }
 
-  public async startGame(gameId?: string): Promise<void> {
+  public async startGame(gameId?: string, continueSeries = false): Promise<void> {
     this.setSnapshot({ isBusy: true, error: null });
     try {
       const res = await fetch("/api/online/start", {
@@ -419,6 +451,7 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
         body: JSON.stringify({
           roomCode: this.roomCode,
           gameId,
+          continueSeries,
         }),
       });
       const data = await res.json();
@@ -432,9 +465,11 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
         phase: data.phase,
         version: data.version,
         outcome: data.outcome ?? null,
+        matchSeries: data.matchSeries ?? null,
         isBusy: false,
       });
 
+      this.broadcastAnimationCue({ type: "card_deal" });
       this.pingRoomSync();
       await this.fetchFullState();
     } catch (err) {
@@ -445,15 +480,25 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
     }
   }
 
+  public async startNextSeriesRound(): Promise<void> {
+    await this.startGame(this.snapshot.room?.activeGameId, true);
+  }
+
   public async returnToLobby(): Promise<void> {
     await this.callRoomEndpoint({ intent: "return-lobby", code: this.roomCode });
   }
 
   public async switchGame(gameId: string): Promise<void> {
+    const nextCatalog = getCatalogGame(gameId);
+    const defaultSettings = getDefaultSettingsForGame(
+      nextCatalog,
+      this.snapshot.room?.settings.roundTimerSeconds ?? 60
+    );
     await this.callRoomEndpoint({
       intent: "update-room",
       code: this.roomCode,
       activeGameId: gameId,
+      settings: defaultSettings,
     });
     if (this.snapshot.room?.status !== "lobby") {
       await this.callRoomEndpoint({ intent: "return-lobby", code: this.roomCode });
@@ -526,6 +571,30 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
     this.strokeListeners.add(handler);
     return () => {
       this.strokeListeners.delete(handler);
+    };
+  }
+
+  public broadcastAnimationCue(cue: Omit<AnimationCue, "id" | "at">): void {
+    const fullCue: AnimationCue = {
+      ...cue,
+      id: createId("cue"),
+      at: Date.now(),
+    };
+    for (const handler of this.cueListeners) {
+      handler(fullCue);
+    }
+    if (!this.channel) return;
+    void this.channel.send({
+      type: "broadcast",
+      event: "anim_cue",
+      payload: fullCue,
+    });
+  }
+
+  public onAnimationCue(handler: AnimationCueListener): () => void {
+    this.cueListeners.add(handler);
+    return () => {
+      this.cueListeners.delete(handler);
     };
   }
 

@@ -66,11 +66,14 @@ export function useGameSession({
       phase: snapshot.phase,
       version: snapshot.version,
       outcome: snapshot.outcome,
+      matchSeries: snapshot.matchSeries,
       error: snapshot.error,
       isBusy: snapshot.isBusy,
       dispatch: (action, actorIdOverride) =>
         adapter.dispatch(action, actorIdOverride),
-      startGame: (gameId) => adapter.startGame(gameId),
+      startGame: (gameId, continueSeries) =>
+        adapter.startGame(gameId, continueSeries),
+      startNextSeriesRound: () => adapter.startNextSeriesRound(),
       returnToLobby: () => adapter.returnToLobby(),
       switchGame: (gameId) => adapter.switchGame(gameId),
       updateSettings: (settings) => adapter.updateSettings(settings),
@@ -81,6 +84,8 @@ export function useGameSession({
         adapter.updateLocalPlayer(playerId, patch),
       broadcastStroke: (packet) => adapter.broadcastStroke(packet),
       onLiveStroke: (handler) => adapter.onLiveStroke(handler),
+      broadcastAnimationCue: (cue) => adapter.broadcastAnimationCue(cue),
+      onAnimationCue: (handler) => adapter.onAnimationCue(handler),
       clearError: () => adapter.clearError(),
     }),
     [adapter, getLocalPrivateState, snapshot]

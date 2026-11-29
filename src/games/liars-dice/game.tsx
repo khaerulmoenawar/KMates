@@ -15,6 +15,8 @@ import {
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
+import { ShakeBox } from "@/components/ui/phase-stage";
 import { TactileDie } from "@/components/ui/tactile-die";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
@@ -33,7 +35,7 @@ export default function LiarsDiceGame({ session }: GameComponentProps) {
   const isId = locale === "id";
 
   const [bidQty, setBidQty] = useState(2);
-  const [bidFace, setBidFace] = useState(4);
+  const [bidFace, setBidFace] = useState(3);
   const [holdingCup, setHoldingCup] = useState(false);
   const [unlockedKey, setUnlockedKey] = useState<string | null>(null);
 
@@ -63,7 +65,10 @@ export default function LiarsDiceGame({ session }: GameComponentProps) {
     const bidFaceTarget = state.challengeSummary.bid.face;
     return (
       <div className="h-full overflow-y-auto px-3 sm:px-4 py-4 max-w-3xl mx-auto space-y-4">
-        <div className="surface-card rounded-3xl p-5 text-center space-y-2">
+        <ShakeBox
+          triggerKey={state.round}
+          className="surface-card rounded-3xl p-5 text-center space-y-2"
+        >
           <span className="font-mono text-xs uppercase text-crimson font-bold">
             {isId ? "SEMUA CANGKIR DIBUKA!" : "CUPS LIFTED!"}
           </span>
@@ -75,7 +80,7 @@ export default function LiarsDiceGame({ session }: GameComponentProps) {
               ? `Dihitung: dadu angka ${bidFaceTarget} + angka 1 liar (wild).`
               : `Counted: ${bidFaceTarget}s plus wild 1s.`}
           </p>
-        </div>
+        </ShakeBox>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {state.turnOrder.map((pid) => {
@@ -206,11 +211,14 @@ export default function LiarsDiceGame({ session }: GameComponentProps) {
       {/* Top Bid Banner */}
       <div className="surface-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div>
-          <p className="font-mono text-[11px] uppercase text-brass">
-            {isId
-              ? `Ronde ${state.round} • ${state.totalDiceInPlay} Dadu di Meja (1 = Wild)`
-              : `Round ${state.round} • ${state.totalDiceInPlay} Total Dice (1s Wild)`}
-          </p>
+          <div className="flex items-center gap-2 flex-wrap">
+            <p className="font-mono text-[11px] uppercase text-brass">
+              {isId
+                ? `Ronde ${state.round} • ${state.totalDiceInPlay} Dadu di Meja (1 = Wild)`
+                : `Round ${state.round} • ${state.totalDiceInPlay} Total Dice (1s Wild)`}
+            </p>
+            <CountdownPill endsAt={state.turnEndsAt} />
+          </div>
           <p className="font-display text-lg sm:text-xl font-bold text-ink-primary mt-0.5">
             {state.currentBid
               ? `${isId ? "Tawaran Saat Ini:" : "Current Bid:"} ${state.currentBid.quantity} × ${state.currentBid.face}s`

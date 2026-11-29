@@ -19,6 +19,8 @@ export function useTurnTimer({
 }: UseTurnTimerOptions): {
   remainingSeconds: number | null;
   isUrgent: boolean;
+  /** True during the final 5 seconds for visual countdown pulse feedback */
+  isCritical: boolean;
   isExpired: boolean;
 } {
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -63,6 +65,7 @@ export function useTurnTimer({
   return {
     remainingSeconds,
     isUrgent: remainingSeconds !== null && remainingSeconds > 0 && remainingSeconds <= 10,
+    isCritical: remainingSeconds !== null && remainingSeconds > 0 && remainingSeconds <= 5,
     isExpired: remainingSeconds === 0,
   };
 }

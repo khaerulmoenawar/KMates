@@ -118,11 +118,16 @@ function startFreshRound(
   const starterName =
     ctx.players.find((p) => p.id === starterId)?.nickname ?? "Player 1";
 
+  const pointsToWin =
+    ctx.settings.winCondition === "target_score"
+      ? Math.max(2, Math.min(5, ctx.settings.targetScore || 2))
+      : 2;
+
   return {
     phase: "place_initial",
     publicState: {
       round,
-      pointsToWin: 2,
+      pointsToWin,
       turnOrder,
       aliveIds,
       points,
@@ -163,7 +168,7 @@ function finishMatch(
     scoreDeltas: { [winnerId]: 3 },
     highlights: [
       { label: "Rounds", value: String(publicState.round) },
-      { label: "Points", value: `${publicState.points[winnerId] ?? 0} / 2` },
+      { label: "Points", value: `${publicState.points[winnerId] ?? 0} / ${publicState.pointsToWin}` },
     ],
   };
 

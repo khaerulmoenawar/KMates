@@ -5,7 +5,6 @@ import {
   BookOpen,
   Bot,
   Check,
-  Clock,
   Copy,
   Crown,
   LayoutGrid,
@@ -17,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { GameBrowser } from "@/components/catalog/game-browser";
+import { MatchSettingsPanel } from "@/components/session/match-settings-panel";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
 import { GameIcon } from "@/components/ui/game-icon";
@@ -24,7 +24,7 @@ import { Modal } from "@/components/ui/modal";
 import { QrCode } from "@/components/ui/qr-code";
 import { useSettings } from "@/context/settings-context";
 import { getCatalogGame } from "@/games/catalog";
-import { PLAYER_AVATARS, PLAYER_COLORS, TIMER_PRESETS } from "@/lib/constants";
+import { PLAYER_AVATARS, PLAYER_COLORS } from "@/lib/constants";
 import { soundFx } from "@/lib/engines/audio";
 import { localizeCatalogEntry } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -148,38 +148,15 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
               </div>
             </div>
 
-            {/* Round Timer Settings */}
-            <div className="surface-inset rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs font-semibold text-ink-secondary">
-                <Clock className="w-4 h-4 text-brass" />
-                <span>{t("turnTimerLabel")}</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {TIMER_PRESETS.map((preset) => {
-                  const selected =
-                    (session.room?.settings.roundTimerSeconds ?? 60) === preset.seconds;
-                  return (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      disabled={!session.isHost}
-                      onClick={() => {
-                        soundFx.play("tap");
-                        void session.updateSettings({ roundTimerSeconds: preset.seconds });
-                      }}
-                      className={cn(
-                        "min-h-[38px] min-w-[44px] px-3 rounded-xl text-xs font-mono font-semibold transition-colors cursor-pointer disabled:cursor-default",
-                        selected
-                          ? "bg-brass text-[#12161D]"
-                          : "bg-table-elevated text-ink-secondary hover:text-ink-primary border border-white/8"
-                      )}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            {/* Dynamic Per-Game Match Format, Round Count & Timer Settings */}
+            {session.room && (
+              <MatchSettingsPanel
+                game={rawActiveGame}
+                settings={session.room.settings}
+                editable={session.isHost}
+                onChange={(patch) => void session.updateSettings(patch)}
+              />
+            )}
           </div>
 
           {/* Player Roster Panel */}

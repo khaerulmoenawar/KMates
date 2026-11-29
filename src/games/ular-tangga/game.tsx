@@ -6,6 +6,8 @@ import { Bot, Crown, Dices, Sparkles } from "lucide-react";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
+import { ShakeBox } from "@/components/ui/phase-stage";
 import { TactileDie } from "@/components/ui/tactile-die";
 import { useSettings } from "@/context/settings-context";
 import { getAvatarGlyph } from "@/lib/constants";
@@ -17,9 +19,34 @@ import {
   ULAR_TANGGA_LADDERS,
   ULAR_TANGGA_SNAKES,
 } from "@/lib/engines/board";
+import { getSpring, SPRING_HOP, useTileByTileStep } from "@/lib/engines/motion";
 import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
-import type { UlarTanggaPublicState } from "./engine";
+import type { UlarTanggaPublicState, UlarTanggaRollLog } from "./engine";
+
+function buildUlarHopPath(roll: UlarTanggaRollLog | null): number[] | null {
+  if (!roll) return null;
+  const steps: number[] = [];
+  let cursor = roll.from;
+  if (cursor > 0) steps.push(cursor);
+
+  // Step forward tile-by-tile matching dice roll (bouncing off 100 if overshooting)
+  let dir = 1;
+  for (let i = 0; i < roll.dice; i++) {
+    cursor += dir;
+    if (cursor > 100) {
+      cursor = 99;
+      dir = -1;
+    }
+    steps.push(cursor);
+  }
+
+  // Smooth glide along ladder or snake after landing
+  if (roll.final !== roll.landed) {
+    steps.push(roll.final);
+  }
+  return steps.length > 1 ? steps : null;
+}
 
 function LadderGraphic({ from, to }: { from: number; to: number }) {
   const start = squareToSvgPoint(from);
@@ -133,24 +160,43 @@ function SnakeGraphic({ from, to, index }: { from: number; to: number; index: nu
 }
 
 export default function UlarTanggaGame({ session }: GameComponentProps) {
-  const { liteMode } = useSettings();
+  const { liteMode, locale } = useSettings();
+  const isId = locale === "id";
   const state = session.publicState as UlarTanggaPublicState | null;
   const lastSoundSeqRef = useRef<number>(0);
 
   const gridSquares = useMemo(() => getUlarTanggaGridSquares(), []);
+  const lastRoll = state?.lastRoll ?? null;
+  const hopPath = useMemo(() => buildUlarHopPath(lastRoll), [lastRoll]);
 
-  useEffect(() => {
-    const seq = state?.lastRoll?.seq ?? 0;
-    if (seq > lastSoundSeqRef.current && state?.lastRoll) {
-      lastSoundSeqRef.current = seq;
-      soundFx.play("diceRoll");
-      if (state.lastRoll.event === "ladder") {
-        window.setTimeout(() => soundFx.play("ladderClimb"), 240);
-      } else if (state.lastRoll.event === "snake") {
-        window.setTimeout(() => soundFx.play("snakeSlide"), 240);
+  const {
+    displayValue: animatedSquare,
+    isAnimating: isHopping,
+    stepIndex,
+  } = useTileByTileStep<number>(
+    lastRoll ? lastRoll.final : 0,
+    hopPath,
+    lastRoll?.seq ?? 0,
+    liteMode,
+    (idx) => {
+      if (!lastRoll || !hopPath) return;
+      const isFinalSlide =
+        lastRoll.final !== lastRoll.landed && idx === hopPath.length - 1;
+      if (isFinalSlide) {
+        soundFx.play(lastRoll.event === "ladder" ? "ladderClimb" : "snakeSlide");
+      } else if (idx > 0) {
+        soundFx.play("tap");
       }
     }
-  }, [state?.lastRoll]);
+  );
+
+  useEffect(() => {
+    const seq = lastRoll?.seq ?? 0;
+    if (seq > lastSoundSeqRef.current && lastRoll) {
+      lastSoundSeqRef.current = seq;
+      soundFx.play("diceRoll");
+    }
+  }, [lastRoll]);
 
   if (!state) return null;
 
@@ -177,10 +223,15 @@ export default function UlarTanggaGame({ session }: GameComponentProps) {
     !session.isBusy &&
     (session.mode === "local" || session.me?.id === activeId);
 
-  // Group players sharing the same board square so tokens fan out neatly
+  const displayPositions: Record<string, number> = { ...state.positions };
+  if (lastRoll && animatedSquare > 0) {
+    displayPositions[lastRoll.playerId] = animatedSquare;
+  }
+
+  // Group players sharing the same visual board square so tokens fan out neatly
   const squareOccupants = new Map<number, string[]>();
   for (const id of state.turnOrder) {
-    const sq = state.positions[id] ?? 0;
+    const sq = displayPositions[id] ?? 0;
     if (sq > 0) {
       const list = squareOccupants.get(sq) ?? [];
       list.push(id);
@@ -188,11 +239,24 @@ export default function UlarTanggaGame({ session }: GameComponentProps) {
     }
   }
 
+  const snakeShakeKey =
+    lastRoll?.event === "snake" && !isHopping ? lastRoll.seq : 0;
+  const isGlidingSlide =
+    Boolean(
+      lastRoll &&
+        hopPath &&
+        lastRoll.final !== lastRoll.landed &&
+        stepIndex === hopPath.length - 1
+    );
+
   return (
     <div className="h-full flex flex-col lg:flex-row max-w-6xl mx-auto w-full px-2.5 sm:px-4 py-2.5 gap-3">
       {/* Left/Main: 10x10 Tabletop Snakes & Ladders Board */}
       <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="touch-surface relative w-full max-w-[min(88vw,560px)] aspect-square rounded-2xl overflow-hidden border-2 border-white/14 bg-[#121820] shadow-xl">
+        <ShakeBox
+          triggerKey={snakeShakeKey}
+          className="touch-surface relative w-full max-w-[min(88vw,560px)] aspect-square rounded-2xl overflow-hidden border-2 border-white/14 bg-[#121820] shadow-xl"
+        >
           {/* 10x10 Numbered Tile Grid */}
           <div className="grid grid-cols-10 grid-rows-10 w-full h-full">
             {gridSquares.map((sq) => {
@@ -247,66 +311,89 @@ export default function UlarTanggaGame({ session }: GameComponentProps) {
             ))}
           </svg>
 
-          {/* Animated Spring Player Tokens */}
+          {/* GPU-Composited Tile-by-Tile Hopping Player Tokens */}
           <div className="absolute inset-0 pointer-events-none">
             {state.turnOrder.map((playerId) => {
               const player = playerMap.get(playerId);
-              const sq = state.positions[playerId] ?? 0;
+              const sq = displayPositions[playerId] ?? 0;
               if (!player || sq <= 0) return null;
 
               const { row, col } = squareToGridCoord(sq);
               const siblings = squareOccupants.get(sq) ?? [playerId];
               const subIdx = siblings.indexOf(playerId);
               const offsetAngle = (subIdx / Math.max(1, siblings.length)) * Math.PI * 2;
-              const spread = siblings.length > 1 ? 1.55 : 0;
-              const leftPct = col * 10 + 5 + Math.cos(offsetAngle) * spread;
-              const topPct = row * 10 + 5 + Math.sin(offsetAngle) * spread;
+              const spreadPct = siblings.length > 1 ? 16 : 0;
+              const xPct = col * 100 + Math.cos(offsetAngle) * spreadPct;
+              const yPct = row * 100 + Math.sin(offsetAngle) * spreadPct;
+
+              const isMovingThis = lastRoll?.playerId === playerId && isHopping;
               const isActive = playerId === activeId;
 
               return (
                 <motion.div
                   key={playerId}
-                  layoutId={`ut_token_${playerId}`}
                   animate={{
-                    left: `${leftPct}%`,
-                    top: `${topPct}%`,
-                    scale: isActive ? 1.12 : 1,
+                    x: `${xPct}%`,
+                    y: `${yPct}%`,
                   }}
                   transition={
-                    liteMode
-                      ? { duration: 0.14 }
-                      : { type: "spring", stiffness: 250, damping: 22 }
+                    isGlidingSlide && lastRoll?.playerId === playerId
+                      ? liteMode
+                        ? { duration: 0.16 }
+                        : { type: "spring", stiffness: 140, damping: 18 }
+                      : getSpring(liteMode, SPRING_HOP)
                   }
                   style={{
-                    backgroundColor: player.color,
-                    zIndex: isActive ? 20 : 10,
+                    zIndex: isMovingThis ? 30 : isActive ? 20 : 10,
                   }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 w-[7.2%] h-[7.2%] min-w-[22px] min-h-[22px] rounded-full border-2 border-[#0D1117] shadow-md flex items-center justify-center text-[11px] sm:text-xs"
-                  title={`${player.nickname} (Square ${sq})`}
+                  className="absolute top-0 left-0 w-[10%] h-[10%] flex items-center justify-center will-change-transform"
+                  title={`${player.nickname} (#${sq})`}
                 >
-                  <span>{getAvatarGlyph(player.isBot ? "bot" : player.avatar)}</span>
+                  <motion.div
+                    key={isMovingThis ? `hop_${lastRoll?.seq}_${stepIndex}` : "rest"}
+                    animate={
+                      isMovingThis && !liteMode
+                        ? { y: [0, -10, 0], scale: [1, 1.18, 1] }
+                        : { y: 0, scale: isActive ? 1.08 : 0.96 }
+                    }
+                    transition={
+                      isMovingThis && !liteMode
+                        ? { duration: 0.13, ease: "easeOut" }
+                        : getSpring(liteMode)
+                    }
+                    style={{ backgroundColor: player.color }}
+                    className={cn(
+                      "w-[74%] h-[74%] min-w-[22px] min-h-[22px] rounded-full border-2 border-[#0D1117] shadow-md flex items-center justify-center text-[11px] sm:text-xs",
+                      isActive && "ring-2 ring-brass/80"
+                    )}
+                  >
+                    <span>{getAvatarGlyph(player.isBot ? "bot" : player.avatar)}</span>
+                  </motion.div>
                 </motion.div>
               );
             })}
           </div>
-        </div>
+        </ShakeBox>
       </div>
 
       {/* Right/Bottom: Standings & Thumb-Friendly Dice Dock */}
       <div className="shrink-0 lg:w-80 flex flex-col gap-2.5 justify-between">
         {/* Player Positions Strip */}
         <div className="surface-card rounded-2xl p-3 space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-mono uppercase text-ink-muted">
-              Race Standings
+              {isId ? "Klasemen Balapan" : "Race Standings"}
             </span>
-            <span className="text-[11px] font-mono text-brass">GOAL: #100</span>
+            <div className="flex items-center gap-1.5">
+              <CountdownPill endsAt={state.turnEndsAt} />
+              <span className="text-[11px] font-mono text-brass">GOAL: #100</span>
+            </div>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
             {state.turnOrder.map((id) => {
               const p = playerMap.get(id);
               if (!p) return null;
-              const sq = state.positions[id] ?? 0;
+              const sq = displayPositions[id] ?? 0;
               const isTurn = id === activeId;
               return (
                 <div
@@ -324,6 +411,7 @@ export default function UlarTanggaGame({ session }: GameComponentProps) {
                       color={p.color}
                       size="xs"
                       isBot={p.isBot}
+                      isActiveTurn={isTurn}
                     />
                     <span className="text-xs font-semibold truncate">{p.nickname}</span>
                   </div>
@@ -356,7 +444,7 @@ export default function UlarTanggaGame({ session }: GameComponentProps) {
               {activePlayer?.isBot ? (
                 <span className="inline-flex items-center gap-1 text-teal font-medium">
                   <Bot className="w-3.5 h-3.5" />
-                  {activePlayer.nickname} is rolling...
+                  {activePlayer.nickname} {isId ? "sedang melempar..." : "is rolling..."}
                 </span>
               ) : (
                 `${activePlayer?.nickname ?? "Player"}'s Turn`
@@ -366,11 +454,27 @@ export default function UlarTanggaGame({ session }: GameComponentProps) {
               variant="primary"
               size="lg"
               disabled={!canRoll}
-              onClick={() => void session.dispatch({ type: "ROLL_DICE" })}
+              onClick={() => {
+                session.broadcastAnimationCue({
+                  type: "dice_roll",
+                  actorId: activeId,
+                });
+                void session.dispatch({ type: "ROLL_DICE" });
+              }}
               className="w-full mt-1.5"
             >
               <Dices className="w-5 h-5" />
-              {canRoll ? "Roll Dice" : activePlayer?.isBot ? "Bot Thinking..." : "Waiting..."}
+              {canRoll
+                ? isId
+                  ? "Lempar Dadu"
+                  : "Roll Dice"
+                : activePlayer?.isBot
+                  ? isId
+                    ? "Bot Berpikir..."
+                    : "Bot Thinking..."
+                  : isId
+                    ? "Menunggu..."
+                    : "Waiting..."}
             </Button>
           </div>
         </div>

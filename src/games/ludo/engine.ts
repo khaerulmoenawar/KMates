@@ -12,6 +12,15 @@ export interface LudoEventLog {
   text: string;
 }
 
+export interface LudoMoveDetail {
+  seq: number;
+  playerId: string;
+  tokenIndex: number;
+  fromPos: number;
+  toPos: number;
+  captured: Array<{ playerId: string; tokenIndex: number }>;
+}
+
 export interface LudoPublicState {
   turnOrder: string[];
   seats: Record<string, LudoSeatIndex>;
@@ -23,6 +32,7 @@ export interface LudoPublicState {
   consecutiveSixes: number;
   legalTokenIndices: number[];
   lastEvent: LudoEventLog;
+  lastMoveDetail: LudoMoveDetail | null;
   winnerId: string | null;
   turnEndsAt: number | null;
 }
@@ -90,6 +100,7 @@ function applyTokenMove(
   };
 
   let capturedNames: string[] = [];
+  const capturedTokens: Array<{ playerId: string; tokenIndex: number }> = [];
 
   // Check captures on outer track (0..50) when destination is NOT a safe square
   if (newPos >= 0 && newPos <= 50) {
@@ -108,6 +119,7 @@ function applyTokenMove(
             if (oppTrackIdx === destTrackIdx) {
               oppTokens[i] = -1;
               modified = true;
+              capturedTokens.push({ playerId: oppId, tokenIndex: i });
               const oppName = ctx.players.find((p) => p.id === oppId)?.nickname ?? "Opponent";
               capturedNames.push(oppName);
             }
@@ -125,6 +137,14 @@ function applyTokenMove(
   const finishedNow = newPos === 56;
   const allFinished = currentTokens.every((p) => p === 56);
   const seq = publicState.lastEvent.seq + 1;
+  const moveDetail: LudoMoveDetail = {
+    seq,
+    playerId: activeId,
+    tokenIndex,
+    fromPos: oldPos,
+    toPos: newPos,
+    captured: capturedTokens,
+  };
 
   if (allFinished) {
     const outcome: GameOutcome = {
@@ -142,6 +162,7 @@ function applyTokenMove(
         tokens: nextTokens,
         step: "roll",
         legalTokenIndices: [],
+        lastMoveDetail: moveDetail,
         winnerId: activeId,
         turnEndsAt: null,
         lastEvent: {
@@ -185,6 +206,7 @@ function applyTokenMove(
       legalTokenIndices: [],
       consecutiveSixes: dice === 6 ? publicState.consecutiveSixes : 0,
       lastEvent: { seq, type: eventType, text },
+      lastMoveDetail: moveDetail,
       turnEndsAt: computeDeadline(ctx),
     },
   };
@@ -223,6 +245,7 @@ export const ludoEngine: GameEngine<
           type: "roll",
           text: `${firstName} rolls first. Roll a 6 to deploy your first token!`,
         },
+        lastMoveDetail: null,
         winnerId: null,
         turnEndsAt: computeDeadline(ctx),
       },

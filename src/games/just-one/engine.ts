@@ -142,12 +142,14 @@ function finishGame(
   ctx: GameEngineContext
 ): JustOneBundle {
   const score = state.score;
+  const total = Math.max(1, state.totalRounds);
+  const ratio = score / total;
   const rank =
-    score >= TOTAL_CARDS
+    ratio >= 0.95
       ? "Telepathic Legends!"
-      : score >= 5
+      : ratio >= 0.7
         ? "Brilliant Minds!"
-        : score >= 3
+        : ratio >= 0.4
           ? "Solid Teamwork!"
           : "Better Luck Next Deck!";
 
@@ -158,12 +160,12 @@ function finishGame(
   }
 
   const outcome: GameOutcome = {
-    headline: `${rank} (${score}/${TOTAL_CARDS})`,
-    subheadline: `Your table solved ${score} out of ${TOTAL_CARDS} mystery words cooperatively.`,
+    headline: `${rank} (${score}/${total})`,
+    subheadline: `Your table solved ${score} out of ${total} mystery words cooperatively.`,
     winnerIds,
     scoreDeltas,
     highlights: [
-      { label: "Solved", value: `${score} / ${TOTAL_CARDS}` },
+      { label: "Solved", value: `${score} / ${total}` },
       {
         label: "Last Word",
         value: state.lastResult?.mysteryWord ?? secrets.mysteryWord,
@@ -196,13 +198,17 @@ export const justOneEngine: GameEngine<
     const mysteryWord = deck[0];
     const guesserId = guesserOrder[0];
     const clueGiverIds = guesserOrder.filter((id) => id !== guesserId);
+    const totalCards =
+      ctx.settings.winCondition === "target_score"
+        ? Math.max(3, Math.min(20, ctx.settings.targetScore || TOTAL_CARDS))
+        : Math.max(1, Math.min(20, ctx.settings.roundCount || TOTAL_CARDS));
 
     return {
       phase: "write_clues",
       publicState: {
         round: 1,
-        totalRounds: TOTAL_CARDS,
-        cardsRemaining: TOTAL_CARDS,
+        totalRounds: totalCards,
+        cardsRemaining: totalCards,
         score: 0,
         guesserOrder,
         guesserIndex: 0,

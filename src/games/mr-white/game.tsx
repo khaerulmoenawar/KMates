@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { motion } from "motion/react";
 import {
   Check,
-  Clock,
   Eye,
   EyeOff,
   MessageSquare,
@@ -18,10 +17,11 @@ import { PrivacyShield } from "@/components/session/privacy-shield";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
+import { ShakeBox } from "@/components/ui/phase-stage";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { cn, formatClock } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
 import type { MrWhitePrivateState, MrWhitePublicState } from "./engine";
 
@@ -36,10 +36,6 @@ export default function MrWhiteGame({ session }: GameComponentProps) {
   const [localVoteMode, setLocalVoteMode] = useState<"group" | "secret">("group");
   const [localSelectedTarget, setLocalSelectedTarget] = useState<string | null>(null);
   const [localSecretVoterReady, setLocalSecretVoterReady] = useState(false);
-
-  const { remainingSeconds, isUrgent } = useTurnTimer({
-    endsAt: state?.turnEndsAt,
-  });
 
   if (!state) return null;
 
@@ -296,6 +292,7 @@ export default function MrWhiteGame({ session }: GameComponentProps) {
                 avatar={activeSpeaker.avatar}
                 color={activeSpeaker.color}
                 size="md"
+                isActiveTurn
               />
             )}
             <div className="min-w-0">
@@ -310,17 +307,7 @@ export default function MrWhiteGame({ session }: GameComponentProps) {
             </div>
           </div>
 
-          {remainingSeconds !== null && (
-            <div
-              className={cn(
-                "px-3 py-1.5 rounded-xl font-mono text-sm font-bold flex items-center gap-1.5 shrink-0",
-                isUrgent ? "bg-crimson/20 text-crimson" : "bg-table-elevated text-ink-primary"
-              )}
-            >
-              <Clock className="w-4 h-4" />
-              {formatClock(remainingSeconds)}
-            </div>
-          )}
+          <CountdownPill endsAt={state.turnEndsAt} />
         </div>
 
         {/* Speaking Order Strip */}
@@ -342,7 +329,12 @@ export default function MrWhiteGame({ session }: GameComponentProps) {
                       : "bg-table-elevated/50 border-white/6 text-ink-muted"
                 )}
               >
-                <AvatarBadge avatar={p.avatar} color={p.color} size="xs" />
+                <AvatarBadge
+                  avatar={p.avatar}
+                  color={p.color}
+                  size="xs"
+                  isActiveTurn={isCurrent}
+                />
                 <span>{p.nickname}</span>
                 {isDone && <Check className="w-3.5 h-3.5 text-emerald" />}
               </div>
@@ -697,7 +689,10 @@ export default function MrWhiteGame({ session }: GameComponentProps) {
 
   return (
     <div className="h-full flex items-center justify-center px-4 py-6">
-      <div className="surface-card max-w-md w-full rounded-3xl p-6 text-center space-y-5">
+      <ShakeBox
+        triggerKey={Math.max(1, state.eliminated.length)}
+        className="surface-card max-w-md w-full rounded-3xl p-6 text-center space-y-5"
+      >
         <div className="w-14 h-14 mx-auto rounded-2xl bg-crimson/20 text-crimson flex items-center justify-center">
           <ShieldAlert className="w-7 h-7" />
         </div>
@@ -753,7 +748,7 @@ export default function MrWhiteGame({ session }: GameComponentProps) {
             to submit their guess...
           </div>
         )}
-      </div>
+      </ShakeBox>
     </div>
   );
 }

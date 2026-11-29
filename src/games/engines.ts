@@ -1,5 +1,7 @@
 import type { GameEngine } from "@/types/game";
+import { avalonEngine } from "./avalon/engine";
 import { blackjackEngine } from "./blackjack/engine";
+import { camelUpEngine } from "./camel-up/engine";
 import { chessEngine } from "./chess/engine";
 import { cockroachPokerEngine } from "./cockroach-poker/engine";
 import { codenamesEngine } from "./codenames/engine";
@@ -10,10 +12,12 @@ import { justOneEngine } from "./just-one/engine";
 import { liarsDiceEngine } from "./liars-dice/engine";
 import { loveLetterEngine } from "./love-letter/engine";
 import { ludoEngine } from "./ludo/engine";
+import { monikersEngine } from "./monikers/engine";
 import { mrWhiteEngine } from "./mr-white/engine";
 import { oneNightWerewolfEngine } from "./one-night-werewolf/engine";
 import { skullEngine } from "./skull/engine";
 import { spyfallEngine } from "./spyfall/engine";
+import { telestrationsEngine } from "./telestrations/engine";
 import { ularTanggaEngine } from "./ular-tangga/engine";
 import { wavelengthEngine } from "./wavelength/engine";
 
@@ -45,6 +49,11 @@ export const GAME_ENGINES: Record<string, GameEngine<any, any, any>> = {
   "herd-mentality": herdMentalityEngine,
   "cockroach-poker": cockroachPokerEngine,
   chess: chessEngine,
+  // Phase 5
+  "camel-up": camelUpEngine,
+  telestrations: telestrationsEngine,
+  monikers: monikersEngine,
+  avalon: avalonEngine,
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

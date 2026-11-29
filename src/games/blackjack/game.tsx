@@ -5,6 +5,9 @@ import { Bot, Coins, Hand, Layers, Plus, Sparkles } from "lucide-react";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
+import { DealtCard } from "@/components/ui/dealt-card";
+import { ShakeBox } from "@/components/ui/phase-stage";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
 import { cn } from "@/lib/utils";
@@ -21,58 +24,66 @@ const SUIT_SYMBOL: Record<PlayingCard["suit"], string> = {
 function PlayingCardView({
   card,
   faceDown = false,
+  index = 0,
   liteMode,
 }: {
   card?: PlayingCard;
   faceDown?: boolean;
+  index?: number;
   liteMode: boolean;
 }) {
   const isRed = card?.suit === "H" || card?.suit === "D";
   return (
-    <motion.div
-      initial={liteMode ? { opacity: 0.8 } : { y: -14, scale: 0.9, opacity: 0 }}
-      animate={{ y: 0, scale: 1, opacity: 1 }}
-      transition={liteMode ? { duration: 0.08 } : { type: "spring", stiffness: 320, damping: 24 }}
-      className={cn(
-        "w-12 h-[68px] sm:w-14 sm:h-20 rounded-xl border-2 flex flex-col items-center justify-between p-1.5 select-none shadow-md shrink-0",
-        faceDown
-          ? "bg-[#1B2636] border-brass/50"
-          : "bg-[#F7F4ED] border-white/90"
-      )}
-    >
-      {faceDown || !card ? (
-        <div className="w-full h-full rounded-md border border-dashed border-brass/40 flex items-center justify-center text-brass text-xs font-mono">
-          KM
+    <DealtCard index={index} className="perspective-1000 shrink-0">
+      <motion.div
+        animate={{ rotateY: faceDown ? 0 : 180 }}
+        initial={{ rotateY: 0 }}
+        transition={
+          liteMode
+            ? { duration: 0.08 }
+            : { type: "spring", stiffness: 280, damping: 24, delay: Math.min(0.2, index * 0.06) }
+        }
+        className="preserve-3d relative w-12 h-[68px] sm:w-14 sm:h-20 select-none will-change-transform"
+      >
+        {/* Card Back */}
+        <div className="backface-hidden absolute inset-0 rounded-xl border-2 bg-[#1B2636] border-brass/50 p-1.5 shadow-md">
+          <div className="w-full h-full rounded-md border border-dashed border-brass/40 flex items-center justify-center text-brass text-xs font-mono">
+            KM
+          </div>
         </div>
-      ) : (
-        <>
-          <span
-            className={cn(
-              "text-xs font-mono font-extrabold self-start leading-none",
-              isRed ? "text-[#C83737]" : "text-[#141A22]"
-            )}
-          >
-            {card.rank}
-          </span>
-          <span
-            className={cn(
-              "text-lg sm:text-xl leading-none",
-              isRed ? "text-[#C83737]" : "text-[#141A22]"
-            )}
-          >
-            {SUIT_SYMBOL[card.suit]}
-          </span>
-          <span
-            className={cn(
-              "text-xs font-mono font-extrabold self-end leading-none",
-              isRed ? "text-[#C83737]" : "text-[#141A22]"
-            )}
-          >
-            {card.rank}
-          </span>
-        </>
-      )}
-    </motion.div>
+        {/* Card Front */}
+        <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-xl border-2 bg-[#F7F4ED] border-white/90 flex flex-col items-center justify-between p-1.5 shadow-md">
+          {card && (
+            <>
+              <span
+                className={cn(
+                  "text-xs font-mono font-extrabold self-start leading-none",
+                  isRed ? "text-[#C83737]" : "text-[#141A22]"
+                )}
+              >
+                {card.rank}
+              </span>
+              <span
+                className={cn(
+                  "text-lg sm:text-xl leading-none",
+                  isRed ? "text-[#C83737]" : "text-[#141A22]"
+                )}
+              >
+                {SUIT_SYMBOL[card.suit]}
+              </span>
+              <span
+                className={cn(
+                  "text-xs font-mono font-extrabold self-end leading-none",
+                  isRed ? "text-[#C83737]" : "text-[#141A22]"
+                )}
+              >
+                {card.rank}
+              </span>
+            </>
+          )}
+        </div>
+      </motion.div>
+    </DealtCard>
   );
 }
 
@@ -123,15 +134,18 @@ export default function BlackjackGame({ session }: GameComponentProps) {
     <div className="h-full flex flex-col max-w-5xl mx-auto w-full px-3 sm:px-4 py-2.5 gap-2.5">
       {/* Top Felt Header & Automated Dealer Tray */}
       <div className="surface-card rounded-3xl p-4 flex flex-col items-center gap-3 shrink-0 bg-[#12201C]/90 border-emerald/25">
-        <div className="w-full flex items-center justify-between text-xs font-mono">
+        <div className="w-full flex items-center justify-between gap-2 text-xs font-mono">
           <span className="px-2.5 py-1 rounded-lg bg-emerald/15 text-emerald font-bold">
             {isId
               ? `RONDE ${state.handNumber} / ${state.maxHands}`
               : `HAND ${state.handNumber} / ${state.maxHands}`}
           </span>
-          <span className="text-ink-secondary">
-            {isId ? "BANDAR BERHENTI DI 17" : "DEALER STANDS ON 17"}
-          </span>
+          <div className="flex items-center gap-2">
+            <CountdownPill endsAt={state.turnEndsAt} />
+            <span className="text-ink-secondary hidden sm:inline">
+              {isId ? "BANDAR BERHENTI DI 17" : "DEALER STANDS ON 17"}
+            </span>
+          </div>
         </div>
 
         <div className="text-center space-y-2">
@@ -147,9 +161,21 @@ export default function BlackjackGame({ session }: GameComponentProps) {
             ) : (
               <>
                 {state.dealerVisibleCards.map((c, idx) => (
-                  <PlayingCardView key={idx} card={c} liteMode={liteMode} />
+                  <PlayingCardView
+                    key={`${state.handNumber}_d_${idx}`}
+                    card={c}
+                    index={idx}
+                    liteMode={liteMode}
+                  />
                 ))}
-                {state.dealerHoleHidden && <PlayingCardView faceDown liteMode={liteMode} />}
+                {state.dealerHoleHidden && (
+                  <PlayingCardView
+                    key={`${state.handNumber}_hole`}
+                    faceDown
+                    index={1}
+                    liteMode={liteMode}
+                  />
+                )}
               </>
             )}
           </div>
@@ -174,18 +200,28 @@ export default function BlackjackGame({ session }: GameComponentProps) {
             !p.isBot &&
             !seat.betLocked &&
             (session.mode === "local" || session.me?.id === pid);
+          const bustShakeKey =
+            seat.status === "busted" ? state.handNumber * 100 + seat.cards.length : 0;
 
           return (
-            <div
+            <ShakeBox
               key={pid}
+              triggerKey={bustShakeKey}
               className={cn(
                 "surface-card rounded-2xl p-3.5 flex flex-col justify-between gap-3",
-                isTurn && "ring-2 ring-brass"
+                isTurn && "ring-2 ring-brass",
+                seat.status === "busted" && "border-crimson/40"
               )}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <AvatarBadge avatar={p.avatar} color={p.color} size="xs" isBot={p.isBot} />
+                  <AvatarBadge
+                    avatar={p.avatar}
+                    color={p.color}
+                    size="xs"
+                    isBot={p.isBot}
+                    isActiveTurn={isTurn}
+                  />
                   <span className="text-sm font-semibold truncate">{p.nickname}</span>
                 </div>
                 <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-brass">
@@ -250,7 +286,12 @@ export default function BlackjackGame({ session }: GameComponentProps) {
                 <div className="space-y-2">
                   <div className="flex flex-wrap gap-1.5 min-h-[72px]">
                     {seat.cards.map((c, idx) => (
-                      <PlayingCardView key={idx} card={c} liteMode={liteMode} />
+                      <PlayingCardView
+                        key={`${state.handNumber}_${pid}_${idx}`}
+                        card={c}
+                        index={idx}
+                        liteMode={liteMode}
+                      />
                     ))}
                   </div>
                   <div className="flex items-center justify-between text-xs font-mono">
@@ -279,7 +320,7 @@ export default function BlackjackGame({ session }: GameComponentProps) {
                   )}
                 </div>
               )}
-            </div>
+            </ShakeBox>
           );
         })}
       </div>

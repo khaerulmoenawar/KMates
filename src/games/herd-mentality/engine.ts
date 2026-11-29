@@ -121,13 +121,21 @@ export const herdMentalityEngine: GameEngine<
     const scores: Record<string, number> = {};
     for (const id of playerOrder) scores[id] = 0;
     const deckIndices = shuffleArray(HERD_PROMPTS.map((_, i) => i));
+    const maxRounds =
+      ctx.settings.winCondition === "fixed_rounds"
+        ? Math.max(1, ctx.settings.roundCount)
+        : 20;
+    const targetScore =
+      ctx.settings.winCondition === "target_score"
+        ? Math.max(2, ctx.settings.targetScore)
+        : 999;
 
     return {
       phase: "answer",
       publicState: {
         round: 1,
-        maxRounds: 6,
-        targetScore: 5,
+        maxRounds,
+        targetScore,
         playerOrder,
         scores,
         pinkCowHolderId: null,

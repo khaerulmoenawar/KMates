@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "motion/react";
 import {
   Bot,
   Crown,
@@ -15,6 +14,8 @@ import {
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
+import { DealtCard } from "@/components/ui/dealt-card";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,7 @@ import {
 } from "./engine";
 
 export default function LoveLetterGame({ session }: GameComponentProps) {
-  const { liteMode, locale } = useSettings();
+  const { locale } = useSettings();
   const state = session.publicState as LoveLetterPublicState | null;
   const myOnlineSecret = session.myPrivateState as LoveLetterPrivateState | null;
 
@@ -37,7 +38,6 @@ export default function LoveLetterGame({ session }: GameComponentProps) {
   const [selectedCard, setSelectedCard] = useState<LoveLetterCardId | null>(null);
   const [selectedTarget, setSelectedTarget] = useState<string | null>(null);
   const [selectedGuessRank, setSelectedGuessRank] = useState<LoveLetterCardId>(8);
-  // Keyed to turn so Pass-the-Device screen automatically locks on every turn transition!
   const [unlockedTurnKey, setUnlockedTurnKey] = useState<string | null>(null);
 
   if (!state) return null;
@@ -189,6 +189,11 @@ export default function LoveLetterGame({ session }: GameComponentProps) {
   const handlePlay = () => {
     if (!selectedCard || !canPlaySelected) return;
     soundFx.play("cardFlip");
+    session.broadcastAnimationCue({
+      type: "card_flip",
+      actorId: activeId,
+      meta: { cardId: selectedCard },
+    });
     void session.dispatch({
       type: "PLAY_CARD",
       payload: {
@@ -215,11 +220,14 @@ export default function LoveLetterGame({ session }: GameComponentProps) {
             {state.deckCount} {isId ? "sisa" : "left"}
           </span>
         </div>
-        <span className="text-xs text-ink-secondary">
-          {isId
-            ? `Target: ${state.tokensToWin} Token Favor`
-            : `First to ${state.tokensToWin} Favor Tokens`}
-        </span>
+        <div className="flex items-center gap-2">
+          <CountdownPill endsAt={state.turnEndsAt} />
+          <span className="text-xs text-ink-secondary">
+            {isId
+              ? `Target: ${state.tokensToWin} Token Favor`
+              : `First to ${state.tokensToWin} Favor Tokens`}
+          </span>
+        </div>
       </div>
 
       {/* Court Seats Grid */}
@@ -243,7 +251,13 @@ export default function LoveLetterGame({ session }: GameComponentProps) {
             >
               <div className="flex items-center justify-between gap-1.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <AvatarBadge avatar={p.avatar} color={p.color} size="xs" isBot={p.isBot} />
+                  <AvatarBadge
+                    avatar={p.avatar}
+                    color={p.color}
+                    size="xs"
+                    isBot={p.isBot}
+                    isActiveTurn={isTurn}
+                  />
                   <span className="text-xs font-semibold text-ink-primary truncate">
                     {p.nickname}
                   </span>
@@ -292,7 +306,7 @@ export default function LoveLetterGame({ session }: GameComponentProps) {
         )}
       </div>
 
-      {/* Private Hand Cards */}
+      {/* Private Hand Cards with Staggered Deck Deal & Hover/Touch Fan Lift */}
       <div className="flex-1 min-h-0 flex flex-col justify-center gap-3 overflow-y-auto">
         {activePlayer?.isBot ? (
           <div className="surface-card rounded-2xl p-6 text-center space-y-2 max-w-sm mx-auto">
@@ -309,11 +323,12 @@ export default function LoveLetterGame({ session }: GameComponentProps) {
               const isSelected = selectedCard === cid;
 
               return (
-                <motion.button
-                  key={`${cid}_${idx}`}
-                  type="button"
+                <DealtCard
+                  key={`${turnKey}_${cid}_${idx}`}
+                  index={idx}
+                  interactive
+                  selected={isSelected}
                   disabled={!canActNow || lockedByCountess}
-                  whileTap={liteMode ? undefined : { scale: 0.98 }}
                   onClick={() => {
                     soundFx.play("tap");
                     setSelectedCard(cid);
@@ -324,7 +339,7 @@ export default function LoveLetterGame({ session }: GameComponentProps) {
                     isSelected && "ring-2 ring-brass bg-brass/10"
                   )}
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start justify-between gap-2 w-full">
                     <div>
                       <p className="font-display text-lg font-bold text-ink-primary">
                         {isId ? meta.nameId : meta.name}
@@ -345,7 +360,7 @@ export default function LoveLetterGame({ session }: GameComponentProps) {
                       {isId ? "Wajib mainkan Countess (7)" : "Must play Countess (7)"}
                     </span>
                   )}
-                </motion.button>
+                </DealtCard>
               );
             })}
           </div>

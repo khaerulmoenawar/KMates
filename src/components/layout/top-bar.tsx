@@ -21,6 +21,8 @@ interface TopBarProps {
   mode: SessionMode;
   roomCode?: string;
   gameName?: string;
+  /** Compact match progress pill shown during gameplay (e.g., "Round 2 / 5" or "Best of 3") */
+  seriesHudLabel?: string | null;
   connectionStatus: "connected" | "connecting" | "reconnecting" | "offline" | "local";
   canReturnToLobby?: boolean;
   onReturnToLobby?: () => void;
@@ -33,6 +35,7 @@ export function TopBar({
   mode,
   roomCode,
   gameName,
+  seriesHudLabel,
   connectionStatus,
   canReturnToLobby,
   onReturnToLobby,
@@ -78,13 +81,18 @@ export function TopBar({
         )}
       </div>
 
-      {/* Center: Room Code & Live Connection Status */}
-      <div className="flex items-center gap-2">
+      {/* Center: Match Series Progress HUD + Room Code */}
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        {seriesHudLabel && (
+          <span className="inline-flex items-center px-2.5 py-1.5 rounded-xl bg-brass/15 border border-brass/30 font-mono text-[11px] sm:text-xs font-bold text-brass truncate">
+            {seriesHudLabel}
+          </span>
+        )}
         {mode === "online" && roomCode ? (
           <button
             type="button"
             onClick={onOpenShare}
-            className="min-h-[44px] px-3 rounded-xl bg-table-elevated border border-white/10 hover:bg-table-hover flex items-center gap-2 transition-colors cursor-pointer"
+            className="min-h-[44px] px-3 rounded-xl bg-table-elevated border border-white/10 hover:bg-table-hover flex items-center gap-2 transition-colors cursor-pointer shrink-0"
             title={t("roomInviteCode")}
           >
             <span
@@ -105,16 +113,16 @@ export function TopBar({
               <Share2 className="w-3.5 h-3.5 text-ink-secondary" />
             )}
           </button>
-        ) : (
+        ) : !seriesHudLabel ? (
           <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-table-elevated/80 border border-white/8 text-xs font-medium text-ink-secondary">
             <Wifi className="w-3.5 h-3.5 text-emerald" />
             <span>{t("passAndPlay")}</span>
           </span>
-        )}
+        ) : null}
       </div>
 
       {/* Right: Quick EN/ID Toggle, Rules, Mute, Settings */}
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 shrink-0">
         {liteMode && (
           <span
             className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-brass/15 text-brass text-[11px] font-mono mr-0.5"

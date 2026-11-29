@@ -13,6 +13,21 @@ export type GameCategory =
 
 export type PlayModeTag = "Online" | "Pass & Play" | "Bots";
 
+export type WinConditionMode = "fixed_rounds" | "target_score" | "best_of";
+
+export type MatchFormatKind = "rounds_or_score" | "best_of";
+
+export interface MatchSettingsSchema {
+  kind: MatchFormatKind;
+  defaultWinCondition: WinConditionMode;
+  roundPresets?: number[];
+  defaultRounds?: number;
+  scorePresets?: number[];
+  defaultTargetScore?: number;
+  bestOfPresets?: number[];
+  defaultBestOf?: number;
+}
+
 export interface Player {
   id: string;
   userId: string;
@@ -28,6 +43,32 @@ export interface Player {
 
 export interface RoomSettings {
   roundTimerSeconds: number; // 0 = untimed
+  winCondition: WinConditionMode;
+  roundCount: number; // Used when winCondition === 'fixed_rounds'
+  targetScore: number; // Used when winCondition === 'target_score'
+  bestOf: number; // 1 or 3 when winCondition === 'best_of'
+}
+
+export interface MatchSeriesRoundRecord {
+  round: number;
+  headline: string;
+  winnerIds: string[];
+  scoreDeltas: ScoreDelta;
+}
+
+export interface MatchSeriesState {
+  currentRound: number;
+  winCondition: WinConditionMode;
+  roundCount: number;
+  targetScore: number;
+  bestOf: number;
+  seriesScores: Record<string, number>;
+  previousScores: Record<string, number>;
+  roundHistory: MatchSeriesRoundRecord[];
+  /** True when the entire multi-round / best-of / target-score match has concluded */
+  isSeriesComplete: boolean;
+  /** True when the active game handles round progression internally (e.g. Wavelength, Herd Mentality, Blackjack) */
+  managedInternally: boolean;
 }
 
 export interface RoomInfo {
@@ -80,6 +121,9 @@ export interface GameCatalogEntry {
     | "circle-dot";
   supportsHiddenRoles: boolean;
   supportsBots: boolean;
+  /** If true, the game engine internally runs multi-round scoring using settings.roundCount/targetScore */
+  internalMultiRound?: boolean;
+  matchSettings: MatchSettingsSchema;
   status: "playable" | "coming_soon";
   rules: GameRuleSection[];
 }
@@ -133,10 +177,6 @@ export interface GameEngine<
     actorId: string,
     ctx: GameEngineContext
   ) => EngineStateBundle<TPublic, TPrivate, TSecrets>;
-  /**
-   * Optional bot decision generator for games that support AI bots.
-   * Returns an action to execute for the given bot player, or null if no move is available.
-   */
   getBotAction?: (
     current: EngineStateBundle<TPublic, TPrivate, TSecrets>,
     botId: string,
@@ -145,8 +185,8 @@ export interface GameEngine<
 }
 
 export interface LiveStrokePoint {
-  x: number; // Normalized 0..1
-  y: number; // Normalized 0..1
+  x: number;
+  y: number;
 }
 
 export interface LiveStrokePacket {
@@ -156,6 +196,23 @@ export interface LiveStrokePacket {
   width: number;
   points: LiveStrokePoint[];
   isComplete: boolean;
+}
+
+export type AnimationCueType =
+  | "dice_roll"
+  | "piece_move"
+  | "piece_capture"
+  | "card_deal"
+  | "card_flip"
+  | "wrong_shake"
+  | "elimination";
+
+export interface AnimationCue {
+  id: string;
+  type: AnimationCueType;
+  actorId?: string;
+  meta?: Record<string, string | number | boolean>;
+  at: number;
 }
 
 export interface GameSessionView<
@@ -171,31 +228,33 @@ export interface GameSessionView<
   presentUserIds: string[];
   hostHandoffNotice: string | null;
   publicState: TPublic | null;
-  /**
-   * In Online Mode, this is ONLY the signed-in user's own RLS-isolated secret state.
-   * In Local Mode, games access a specific player's secret ONLY via `getLocalPrivateState(playerId)`
-   * inside the Hold-to-Reveal PrivacyShield.
-   */
   myPrivateState: TPrivate | null;
   getLocalPrivateState: (playerId: string) => TPrivate | null;
   phase: string;
   version: number;
   outcome: GameOutcome | null;
+  matchSeries: MatchSeriesState | null;
   error: string | null;
   isBusy: boolean;
   // Session mutations
   dispatch: (action: GameAction, actorIdOverride?: string) => Promise<void>;
-  startGame: (gameId?: string) => Promise<void>;
+  startGame: (gameId?: string, continueSeries?: boolean) => Promise<void>;
+  startNextSeriesRound: () => Promise<void>;
   returnToLobby: () => Promise<void>;
   switchGame: (gameId: string) => Promise<void>;
   updateSettings: (settings: Partial<RoomSettings>) => Promise<void>;
   // Local roster helpers
   addLocalPlayer: (nickname: string, avatar?: string, color?: string, isBot?: boolean) => void;
   removeLocalPlayer: (playerId: string) => void;
-  updateLocalPlayer: (playerId: string, patch: Partial<Pick<Player, "nickname" | "avatar" | "color">>) => void;
-  // Realtime live stroke streaming (e.g. Fake Artist)
+  updateLocalPlayer: (
+    playerId: string,
+    patch: Partial<Pick<Player, "nickname" | "avatar" | "color">>
+  ) => void;
+  // Realtime live stroke streaming & synchronized animation cues
   broadcastStroke: (packet: LiveStrokePacket) => void;
   onLiveStroke: (handler: (packet: LiveStrokePacket) => void) => () => void;
+  broadcastAnimationCue: (cue: Omit<AnimationCue, "id" | "at">) => void;
+  onAnimationCue: (handler: (cue: AnimationCue) => void) => () => void;
   clearError: () => void;
 }
 

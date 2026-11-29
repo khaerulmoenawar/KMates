@@ -2,14 +2,14 @@
 
 A polished, mobile-first tabletop and party game website that runs seamlessly **online across multiple devices** (via Supabase Anonymous Auth, Realtime Broadcast + Presence, and strict RLS anti-cheat isolation) and **locally on a single shared device** (zero login, offline Pass-and-Play with Hold-to-Reveal privacy shields and AI bots).
 
-## Playable Games (17 Dual-Mode Games Ready)
+## Playable Games (21 Dual-Mode Games Ready)
 
 ### Phase 1
 - **Mr. White** — Secret word distribution, Undercover roles for larger groups, turn-by-turn clue timeline, secret or table voting, Mr. White's dramatic final guess, and local Pass-and-Play peeks.
 - **Codenames** — Red/Blue agency setup, isolated Spymaster 5×5 keycard (RLS-protected online, Hold-to-Reveal peek locally), single-word clue validation, and 3D spring card flips.
 - **A Fake Artist Goes to New York** — DPR-clamped HTML5 Canvas (`touch-action: none` + Pointer Events), ~40ms throttled live stroke streaming over Supabase Realtime Broadcast, 2 rounds of single strokes, accusation voting, final guess, and PNG artwork export.
-- **Ular Tangga (Snakes & Ladders)** — Animated 10×10 tabletop board with custom SVG ladders & snakes, spring-animated dice, `layoutId` piece hops, exact-100 bounce-back, bonus-6 rolls, and optional AI bots.
-- **Ludo** — Authentic 15×15 cross-track board, 4 corner yards, safe star tiles, captures, triple-6 forfeit rule, home stretch columns, `layoutId` tokens, and tactical AI bots.
+- **Ular Tangga (Snakes & Ladders)** — Animated 10×10 tabletop board with custom SVG ladders & snakes, 3D tumbling dice, GPU tile-by-tile piece hops & snake/ladder glides, exact-100 bounce-back, bonus-6 rolls, and optional AI bots.
+- **Ludo** — Authentic 15×15 cross-track board, 4 corner yards, safe star tiles, tile-by-tile hopping tokens, capture knock-out animations, triple-6 forfeit rule, home stretch columns, and tactical AI bots.
 
 ### Phase 2
 - **Spyfall** — 28 public-safe locations with 7 thematic roles each, interactive strike-off location grid, interrogation tracker, emergency voting, and Spy final location deduction.
@@ -21,30 +21,37 @@ A polished, mobile-first tabletop and party game website that runs seamlessly **
 - **Love Letter** — Authentic 16-card court deduction with Countess enforcement, Priest private peeks, Baron comparisons, Handmaid shields, and court AI bots.
 - **Skull** — Hidden coaster-stacking bluff game with escalating bids, own-mat-first flipping, and permanent disc elimination.
 - **Liar's Dice** — Hidden dice cups with wild 1s, escalating bids, simultaneous cup reveals, and probability-aware bluffing bots.
-- **Blackjack** — Multi-seat tabletop 21 against an automated dealer (hole card isolated in `serverSecrets`), Hit/Stand/Double Down, 3:2 natural payouts, and basic-strategy bots.
+- **Blackjack** — Multi-seat tabletop 21 against an automated dealer (hole card isolated in `serverSecrets`), 3D card deals/flips, Hit/Stand/Double Down, 3:2 natural payouts, and basic-strategy bots.
 - **Auto Language Detection (`EN` / `ID`)** — Automatically picks Bahasa Indonesia or English from the device's browser locale (defaulting to English) with a 1-tap `EN / ID` toggle in the header and Settings modal.
 
 ### Phase 4
 - **One Night Ultimate Werewolf** — Guided sequential Night powers (Werewolf, Minion, Seer, Robber, Troublemaker, Drunk, Insomniac), 3 hidden Center Cards, Dawn voting, and Before → After swap debrief.
 - **Herd Mentality** — 60 bilingual EN/ID crowd prompts, secret answer grouping, interactive host synonym merging, and the Pink Cow outlier penalty.
-- **Cockroach Poker** — 6 original tabletop critters, private hands, TRUE/FALSE challenges, Peek & Pass onward chains, and 4-of-a-kind swarm elimination.
+- **Cockroach Poker** — 6 original tabletop critters, private hands with fan lift, TRUE/FALSE challenges, Peek & Pass onward chains, and 4-of-a-kind swarm elimination.
 - **Chess** — Full 8×8 tactical chess with castling, en passant, pawn promotion, check/checkmate/stalemate detection, Flip Board, and a depth-3 Alpha-Beta AI bot.
 
-Plus 7 additional curated catalog titles and `src/games/_template.tsx` ready for future batches.
+### Phase 5 + 60fps Motion & Match Series Upgrade
+- **Desert Derby (Camel Up)** — 16-space desert perimeter circuit with authentic camel stacking (bottom camel carries the entire stack!), GPU tile-by-tile stack hopping, Pyramid 3D dice shaker, Leg Bet tickets (5/3/2), Oasis (+1) & Mirage (-1) tiles, secret Overall Winner/Loser wagers, and smart AI bettor bots.
+- **Telestrations** — Bilingual secret prompts, DPR-clamped vector touch SketchPad, rotating draw-and-guess sketchbook chains, local Pass-the-Device privacy gates, and an interactive Gallery Showcase Carousel with favorite voting.
+- **Monikers** — 36 original bilingual cards played across 3 escalating rounds (**Describe → One Word → Charades**) using the exact same 20-card pool, timed turns, and big thumb-friendly Got It / Skip buttons.
+- **The Resistance: Avalon** — Hidden Merlin / Loyal Servants vs Assassin / Minions of Mordred roles (strict RLS isolation online + Hold-to-Reveal locally), 5 Quests, team voting with 5-reject deadlock rule, secret Success/Fail quest ballots, and the Assassin's dramatic final Merlin shot.
+- **60fps Motion Choreography & Dynamic Match Settings** — GPU-only (`transform`, `opacity`) tile-by-tile board hopping, central-deck `DealtCard` hand fans, 3D tumbling `TactileDie`, `AnimatePresence` phase transitions (`PhaseStage`), pulsing 5-second `CountdownPill`, turn spotlight avatar rings, per-game Lobby Match Format pickers (`3/5/7/10 Rounds` / `Target Score` vs `Best of 1/3` for board games), animated **Round Recap & Live Standings** between rounds, and 3-way Podium Replay (**Play Again**, **Change Round Count**, **Switch Game**).
+
+Plus 3 remaining curated catalog titles (*Jinxo*, *Deception: Case File*, *Clocktower Grimoire*) and `src/games/_template.tsx` ready for Phase 6.
 
 ---
 
 ## Architecture Highlights
 
-### Dual-Mode Session Engine (`useGameSession`)
+### Dual-Mode Session Engine (`GameSessionProvider` & `useGameSession`)
 Every game is written **once** as a pure split-state reducer (`src/games/<id>/engine.ts`) returning `{ publicState, privateStates, serverSecrets }` plus a lazy-loaded UI component (`src/games/<id>/game.tsx`):
-- **`LocalDeviceAdapter` (`src/lib/session/local-adapter.ts`)** — Executes game logic directly in the browser with `localStorage` roster persistence, Pass-the-Device `PrivacyShield`, and automatic bot pacing.
-- **`OnlineSupabaseAdapter` (`src/lib/session/online-adapter.ts`)** — Uses `@supabase/ssr` Anonymous Auth, authoritative Next.js API routes (`/api/online/*`), Realtime Broadcast (`state_sync` & ~40ms `live_stroke`), Realtime Presence connection dots, and automatic Postgres host handoff (`claim_host_if_vacant`).
+- **`LocalDeviceAdapter` (`src/lib/session/local-adapter.ts`)** — Executes game logic directly in the browser with `localStorage` roster persistence, multi-round `MatchSeriesState`, Pass-the-Device `PrivacyShield`, and automatic bot pacing.
+- **`OnlineSupabaseAdapter` (`src/lib/session/online-adapter.ts`)** — Uses `@supabase/ssr` Anonymous Auth, authoritative Next.js API routes (`/api/online/*`), Realtime Broadcast (`state_sync`, `anim_cue`, & ~40ms `live_stroke`), Realtime Presence connection dots, and automatic Postgres host handoff (`claim_host_if_vacant`).
 
 ### Anti-Cheat Security (Supabase RLS)
 - `public_game_state` holds only public board data readable by room members.
-- `private_player_states` enforces strict Row-Level Security (`auth.uid() = user_id`), so no online player can query or inspect another player's secret role, word, or Spymaster keycard in browser DevTools.
-- `game_server_secrets` has RLS enabled with **zero** client policies; only server-side Next.js routes verify secret word guesses and card reveals.
+- `private_player_states` enforces strict Row-Level Security (`auth.uid() = user_id`), so no online player can query or inspect another player's secret role, word, Merlin vision, or Spymaster keycard in browser DevTools.
+- `game_server_secrets` has RLS enabled with **zero** client policies; only server-side Next.js routes verify secret word guesses, quest ballots, overall wagers, and card reveals.
 
 ### Mobile Ergonomics & Low-Spec Performance
 - `100dvh` viewport shells prevent mobile browser bars from clipping boards or controls.

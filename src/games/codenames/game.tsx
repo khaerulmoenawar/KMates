@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from "react";
 import { motion } from "motion/react";
 import {
-  Clock,
   Crown,
   Eye,
   EyeOff,
@@ -18,10 +17,11 @@ import { PrivacyShield } from "@/components/session/privacy-shield";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
+import { ShakeBox } from "@/components/ui/phase-stage";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { cn, formatClock } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
 import type {
   CodenamesCardRole,
@@ -77,10 +77,6 @@ export default function CodenamesGame({ session }: GameComponentProps) {
   const [localSpyPeekOpen, setLocalSpyPeekOpen] = useState(false);
   const [clueWord, setClueWord] = useState("");
   const [clueCount, setClueCount] = useState<number>(2);
-
-  const { remainingSeconds, isUrgent } = useTurnTimer({
-    endsAt: state?.turnEndsAt,
-  });
 
   if (!state) return null;
 
@@ -444,17 +440,7 @@ export default function CodenamesGame({ session }: GameComponentProps) {
               <span>Keycard</span>
             </button>
           )}
-          {remainingSeconds !== null && (
-            <div
-              className={cn(
-                "px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold flex items-center gap-1",
-                isUrgent ? "bg-crimson/20 text-crimson" : "bg-table-elevated text-ink-primary"
-              )}
-            >
-              <Clock className="w-3.5 h-3.5" />
-              {formatClock(remainingSeconds)}
-            </div>
-          )}
+          <CountdownPill endsAt={state.turnEndsAt} />
         </div>
       </div>
 
@@ -465,9 +451,16 @@ export default function CodenamesGame({ session }: GameComponentProps) {
         </div>
       )}
 
-      {/* 5x5 Word Grid with GPU-Safe 3D Card Flips */}
+      {/* 5x5 Word Grid with GPU-Safe 3D Card Flips & Wrong-Guess Shake */}
       <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="w-full h-full max-h-[540px] grid grid-cols-5 grid-rows-5 gap-1.5 sm:gap-2.5">
+        <ShakeBox
+          triggerKey={
+            state.notice && /wrong|bystander|enemy|opponent|ended|assassin/i.test(state.notice)
+              ? state.cards.filter((c) => c.revealed).length
+              : 0
+          }
+          className="w-full h-full max-h-[540px] grid grid-cols-5 grid-rows-5 gap-1.5 sm:gap-2.5"
+        >
           {state.cards.map((card) => {
             const spyHintRole =
               isOnlineSpymaster && showOnlineSpyOverlay
@@ -484,6 +477,11 @@ export default function CodenamesGame({ session }: GameComponentProps) {
                 disabled={card.revealed || !canTapCards || session.isBusy}
                 onClick={() => {
                   soundFx.play("cardFlip");
+                  session.broadcastAnimationCue({
+                    type: "card_flip",
+                    actorId: session.me?.id,
+                    meta: { cardIndex: card.index },
+                  });
                   void session.dispatch({
                     type: "REVEAL_CARD",
                     payload: { cardIndex: card.index },
@@ -548,7 +546,7 @@ export default function CodenamesGame({ session }: GameComponentProps) {
               </button>
             );
           })}
-        </div>
+        </ShakeBox>
       </div>
 
       {/* Bottom Thumb-Friendly Action Dock */}

@@ -5,13 +5,23 @@ import { getGameEngine } from "@/games/engines";
 import { BOT_NAMES, PLAYER_AVATARS, PLAYER_COLORS } from "@/lib/constants";
 import { createId } from "@/lib/utils";
 import type {
+  AnimationCue,
   EngineStateBundle,
   GameAction,
   LiveStrokePacket,
+  MatchSeriesState,
   Player,
   RoomSettings,
 } from "@/types/game";
+import {
+  advanceSeriesOnRoundEnd,
+  createInitialMatchSeries,
+  getDefaultSettingsForGame,
+  normalizeRoomSettings,
+  prepareNextSeriesRound,
+} from "./match-settings";
 import type {
+  AnimationCueListener,
   GameSessionAdapter,
   LiveStrokeListener,
   SessionSnapshot,
@@ -69,10 +79,12 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
   private bundle: EngineStateBundle | null = null;
   private listeners = new Set<SnapshotListener>();
   private strokeListeners = new Set<LiveStrokeListener>();
+  private cueListeners = new Set<AnimationCueListener>();
   private botTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(initialGameId = "mr-white") {
     const players = loadSavedPlayers();
+    const initialCatalog = getCatalogGame(initialGameId);
     this.snapshot = {
       mode: "local",
       room: {
@@ -81,7 +93,7 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
         hostUserId: players[0]?.userId ?? "local-host",
         activeGameId: initialGameId,
         status: "lobby",
-        settings: { roundTimerSeconds: 60 },
+        settings: getDefaultSettingsForGame(initialCatalog, 60),
       },
       players,
       me: players[0] ?? null,
@@ -94,6 +106,7 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
       phase: "lobby",
       version: 1,
       outcome: null,
+      matchSeries: null,
       error: null,
       isBusy: false,
     };
@@ -166,7 +179,7 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
     };
   }
 
-  public async startGame(gameId?: string): Promise<void> {
+  public async startGame(gameId?: string, continueSeries = false): Promise<void> {
     this.clearBotTimer();
     const room = this.snapshot.room;
     if (!room) return;
@@ -193,9 +206,15 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
       return;
     }
 
+    const normalizedSettings = normalizeRoomSettings(room.settings, catalog);
+    const nextSeries: MatchSeriesState =
+      continueSeries && this.snapshot.matchSeries
+        ? prepareNextSeriesRound(this.snapshot.matchSeries)
+        : createInitialMatchSeries(this.snapshot.players, normalizedSettings, catalog);
+
     const bundle = engine.init({
       players: this.snapshot.players,
-      settings: room.settings,
+      settings: normalizedSettings,
       mode: "local",
       now: Date.now(),
     });
@@ -206,6 +225,7 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
       room: {
         ...room,
         activeGameId: targetGameId,
+        settings: normalizedSettings,
         status: "playing",
       },
       publicState: bundle.publicState,
@@ -214,10 +234,18 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
       phase: bundle.phase,
       version: this.snapshot.version + 1,
       outcome: bundle.outcome ?? null,
+      matchSeries: nextSeries,
       error: null,
     };
     this.emit();
+    this.broadcastAnimationCue({ type: "card_deal" });
     this.scheduleBotMoveIfNeeded();
+  }
+
+  public async startNextSeriesRound(): Promise<void> {
+    const room = this.snapshot.room;
+    if (!room) return;
+    await this.startGame(room.activeGameId, true);
   }
 
   public async dispatch(action: GameAction, actorIdOverride?: string): Promise<void> {
@@ -227,7 +255,8 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
     const engine = getGameEngine(room.activeGameId);
     if (!engine) return;
 
-    const actorId = actorIdOverride ?? this.snapshot.me?.id ?? this.snapshot.players[0]?.id ?? "";
+    const actorId =
+      actorIdOverride ?? this.snapshot.me?.id ?? this.snapshot.players[0]?.id ?? "";
     const prevPhase = this.bundle.phase;
     const nextBundle = engine.reduce(this.bundle, action, actorId, {
       players: this.snapshot.players,
@@ -240,6 +269,7 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
 
     let nextPlayers = this.snapshot.players;
     let nextStatus = room.status;
+    let nextSeries = this.snapshot.matchSeries;
 
     if (prevPhase !== "gameover" && nextBundle.phase === "gameover" && nextBundle.outcome) {
       nextStatus = "finished";
@@ -248,6 +278,10 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
         return delta !== 0 ? { ...p, score: p.score + delta } : p;
       });
       this.persistRoster(nextPlayers);
+
+      if (nextSeries) {
+        nextSeries = advanceSeriesOnRoundEnd(nextSeries, nextBundle.outcome);
+      }
     }
 
     this.snapshot = {
@@ -260,6 +294,7 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
       phase: nextBundle.phase,
       version: this.snapshot.version + 1,
       outcome: nextBundle.outcome ?? null,
+      matchSeries: nextSeries,
       error: null,
     };
     this.emit();
@@ -279,6 +314,7 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
       localPrivateStates: {},
       phase: "lobby",
       outcome: null,
+      matchSeries: null,
       error: null,
     };
     this.emit();
@@ -288,15 +324,22 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
     this.clearBotTimer();
     const room = this.snapshot.room;
     if (!room) return;
+    const nextCatalog = getCatalogGame(gameId);
     this.bundle = null;
     this.snapshot = {
       ...this.snapshot,
-      room: { ...room, activeGameId: gameId, status: "lobby" },
+      room: {
+        ...room,
+        activeGameId: gameId,
+        settings: getDefaultSettingsForGame(nextCatalog, room.settings.roundTimerSeconds),
+        status: "lobby",
+      },
       publicState: null,
       myPrivateState: null,
       localPrivateStates: {},
       phase: "lobby",
       outcome: null,
+      matchSeries: null,
       error: null,
     };
     this.emit();
@@ -305,11 +348,13 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
   public async updateSettings(settings: Partial<RoomSettings>): Promise<void> {
     const room = this.snapshot.room;
     if (!room) return;
+    const catalog = getCatalogGame(room.activeGameId);
+    const merged = normalizeRoomSettings({ ...room.settings, ...settings }, catalog);
     this.snapshot = {
       ...this.snapshot,
       room: {
         ...room,
-        settings: { ...room.settings, ...settings },
+        settings: merged,
       },
     };
     this.emit();
@@ -407,6 +452,24 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
     this.strokeListeners.add(handler);
     return () => {
       this.strokeListeners.delete(handler);
+    };
+  }
+
+  public broadcastAnimationCue(cue: Omit<AnimationCue, "id" | "at">): void {
+    const fullCue: AnimationCue = {
+      ...cue,
+      id: createId("cue"),
+      at: Date.now(),
+    };
+    for (const handler of this.cueListeners) {
+      handler(fullCue);
+    }
+  }
+
+  public onAnimationCue(handler: AnimationCueListener): () => void {
+    this.cueListeners.add(handler);
+    return () => {
+      this.cueListeners.delete(handler);
     };
   }
 

@@ -621,6 +621,83 @@ const ID_CATALOG_OVERRIDES: Record<
       },
     ],
   },
+  "camel-up": {
+    tagline:
+      "Bertaruh pada 5 unta balap yang saling bertumpuk mengelilingi lintasan piramida gurun.",
+    rules: [
+      {
+        title: "Unta Bertumpuk & Piramida Dadu",
+        points: [
+          "Tiap babak memiliki 5 dadu warna di dalam piramida (nilai 1–3). Saat unta di bawah melangkah, semua unta di atas punggungnya ikut terbawa!",
+          "Di giliranmu, pilih 1 aksi: Kocok Piramida (+1 koin), Ambil Tiket Taruhan Babak (5/3/2 koin), Pasang Petak Oasis (+1) / Mirage (-1), atau Taruhan Rahasia Juara 1 / Posisi Terakhir.",
+        ],
+      },
+      {
+        title: "Menang dengan Koin Terbanyak",
+        points: [
+          "Setelah 5 dadu keluar, semua tiket babak dibayar. Balapan langsung berakhir begitu ada unta melewati petak #16 — pemain dengan koin terbanyak menang!",
+        ],
+      },
+    ],
+  },
+  telestrations: {
+    tagline:
+      "Oper buku sketsa bergantian antara menggambar kalimat rahasia dan menebak gambar kocak temanmu.",
+    rules: [
+      {
+        title: "Rantai Gambar & Tebakan",
+        points: [
+          "Setiap pemain mulai dengan kalimat rahasia lalu menggambarnya di kanvas sentuh.",
+          "Buku sketsa dioper memutar: pemain berikutnya menebak gambarnya, lalu pemain selanjutnya menggambar tebakan tersebut!",
+        ],
+      },
+      {
+        title: "Galeri Reveal Bersama",
+        points: [
+          "Setelah semua langkah selesai, buka halaman demi halaman setiap buku sketsa bersama-sama dan pilih rantai paling kocak!",
+        ],
+      },
+    ],
+  },
+  monikers: {
+    tagline:
+      "Tiga ronde seru memakai dek kartu yang sama: Deskripsi Bebas, Satu Kata, lalu Pantomim!",
+    rules: [
+      {
+        title: "3 Ronde Semakin Menantang",
+        points: [
+          "Tim Merah & Tim Biru bergantian memberi petunjuk selama 60 detik dari 20 kartu yang sama.",
+          "Ronde 1: Jelaskan bebas tanpa menyebut judul kartu. Ronde 2: HANYA 1 kata! Ronde 3: Pantomim diam tanpa suara!",
+        ],
+      },
+      {
+        title: "Skor Akhir 3 Ronde",
+        points: [
+          "Karena 20 kartu yang sama diulang 3 kali, lelucon internal terbentuk dengan cepat. Tim dengan total poin tertinggi menang!",
+        ],
+      },
+    ],
+  },
+  avalon: {
+    tagline:
+      "Susun tim misi ksatria dan bongkar pengkhianat tersembunyi di balik lima misi menegangkan.",
+    rules: [
+      {
+        title: "Peran Rahasia Camelot",
+        points: [
+          "Pemain terbagi menjadi Ksatria Baik (termasuk Merlin yang diam-diam mengetahui semua agen Jahat) melawan Assassin dan Pengikut Mordred.",
+          "Di tiap misi, Pemimpin mengajukan tim ksatria lalu semua pemain voting Setuju/Tolak (5 penolakan beruntun = Jahat langsung menang!).",
+        ],
+      },
+      {
+        title: "Misi Rahasia & Tembakan Terakhir Assassin",
+        points: [
+          "Ksatria misi mengirim kartu Sukses atau Gagal secara rahasia. Jahat menang jika 3 misi gagal.",
+          "Jika Baik menyelesaikan 3 misi, Assassin mendapat 1 kesempatan terakhir menebak siapa Merlin untuk merebut kemenangan!",
+        ],
+      },
+    ],
+  },
 };
 
 export function localizeCatalogEntry(

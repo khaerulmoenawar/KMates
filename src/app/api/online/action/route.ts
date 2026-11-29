@@ -1,11 +1,24 @@
 import { NextResponse } from "next/server";
+import { getCatalogGame } from "@/games/catalog";
 import { getGameEngine } from "@/games/engines";
+import {
+  advanceSeriesOnRoundEnd,
+  createInitialMatchSeries,
+  normalizeRoomSettings,
+} from "@/lib/session/match-settings";
 import {
   createSupabaseAdminClient,
   getVerifiedRequestUser,
   isServerSupabaseConfigured,
 } from "@/lib/supabase/server";
-import type { EngineStateBundle, GameAction, GameOutcome, Player, RoomSettings } from "@/types/game";
+import type {
+  EngineStateBundle,
+  GameAction,
+  GameOutcome,
+  MatchSeriesState,
+  Player,
+  RoomSettings,
+} from "@/types/game";
 
 interface ActionRequestBody {
   roomCode: string;
@@ -62,10 +75,12 @@ export async function POST(request: Request) {
 
     const callerPlayer = players.find((p) => p.userId === user.id);
     if (!callerPlayer) {
-      return NextResponse.json({ error: "You are not a member of this room." }, { status: 403 });
+      return NextResponse.json(
+        { error: "You are not a member of this room." },
+        { status: 403 }
+      );
     }
 
-    // Only allow host to act on behalf of an AI bot
     let resolvedActorId = callerPlayer.id;
     if (body.actorIdOverride && body.actorIdOverride !== callerPlayer.id) {
       const targetBot = players.find((p) => p.id === body.actorIdOverride);
@@ -74,6 +89,7 @@ export async function POST(request: Request) {
       }
     }
 
+    const catalogGame = getCatalogGame(room.active_game_id);
     const engine = getGameEngine(room.active_game_id);
     if (!engine) {
       return NextResponse.json({ error: "Active game engine unavailable." }, { status: 400 });
@@ -91,7 +107,10 @@ export async function POST(request: Request) {
 
     const rawPublic = { ...(pubRow.state as Record<string, unknown>) };
     const prevOutcome = (rawPublic.__outcome as GameOutcome | null | undefined) ?? null;
+    let matchSeries =
+      (rawPublic.__series as MatchSeriesState | null | undefined) ?? null;
     delete rawPublic.__outcome;
+    delete rawPublic.__series;
 
     const privateStatesMap: Record<string, Record<string, unknown>> = {};
     for (const row of privRows ?? []) {
@@ -106,10 +125,10 @@ export async function POST(request: Request) {
       outcome: prevOutcome,
     };
 
-    const settings: RoomSettings = {
-      roundTimerSeconds:
-        (room.settings as RoomSettings | null)?.roundTimerSeconds ?? 60,
-    };
+    const settings = normalizeRoomSettings(
+      room.settings as Partial<RoomSettings> | null,
+      catalogGame
+    );
 
     const nextBundle = engine.reduce(currentBundle, body.action, resolvedActorId, {
       players,
@@ -117,6 +136,16 @@ export async function POST(request: Request) {
       mode: "online",
       now: Date.now(),
     });
+
+    if (
+      pubRow.phase !== "gameover" &&
+      nextBundle.phase === "gameover" &&
+      nextBundle.outcome
+    ) {
+      const baseSeries =
+        matchSeries ?? createInitialMatchSeries(players, settings, catalogGame);
+      matchSeries = advanceSeriesOnRoundEnd(baseSeries, nextBundle.outcome);
+    }
 
     const nextVersion = (pubRow.version ?? 1) + 1;
 
@@ -128,10 +157,10 @@ export async function POST(request: Request) {
       state: {
         ...nextBundle.publicState,
         __outcome: nextBundle.outcome ?? null,
+        __series: matchSeries,
       },
     });
 
-    // Sync updated per-player private states (e.g. when Codenames Spymasters are reassigned)
     if (Object.keys(nextBundle.privateStates).length > 0) {
       const upserts = players.map((p) => ({
         room_id: room.id,
@@ -153,7 +182,6 @@ export async function POST(request: Request) {
       secrets: nextBundle.serverSecrets ?? {},
     });
 
-    // Award scoreboard points once on transition into gameover
     if (
       pubRow.phase !== "gameover" &&
       nextBundle.phase === "gameover" &&
@@ -181,6 +209,7 @@ export async function POST(request: Request) {
         privateStatesMap[callerPlayer.id] ??
         null,
       outcome: nextBundle.outcome ?? null,
+      matchSeries,
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Action execution failed.";

@@ -277,7 +277,16 @@ export const wavelengthEngine: GameEngine<
     const psychicId = playerOrder[0];
     const targetAngle = rollTargetAngle();
     const activeTeam = teams[psychicId] ?? "amber";
-    const maxRounds = variant === "coop" ? 6 : 10;
+    const maxRounds =
+      ctx.settings.winCondition === "fixed_rounds"
+        ? Math.max(1, ctx.settings.roundCount)
+        : variant === "coop"
+          ? Math.max(4, ctx.settings.roundCount)
+          : 20;
+    const targetScore =
+      ctx.settings.winCondition === "target_score"
+        ? Math.max(2, ctx.settings.targetScore)
+        : 999;
 
     return {
       phase: "psychic_clue",
@@ -286,7 +295,7 @@ export const wavelengthEngine: GameEngine<
         teams,
         teamScores: { amber: 0, teal: 0 },
         coopScore: 0,
-        targetScore: 10,
+        targetScore,
         round: 1,
         maxRounds,
         psychicOrder: playerOrder,

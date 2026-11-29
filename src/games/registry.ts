@@ -83,6 +83,23 @@ const DYNAMIC_GAME_COMPONENTS: Record<string, ComponentType<GameComponentProps>>
     ssr: false,
     loading: GameModuleLoading,
   }),
+  // Phase 5
+  "camel-up": dynamic(() => import("./camel-up/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  telestrations: dynamic(() => import("./telestrations/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  monikers: dynamic(() => import("./monikers/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  avalon: dynamic(() => import("./avalon/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
 };
 
 export function getGamePlugin(gameId: string): GamePlugin | null {

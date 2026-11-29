@@ -1,0 +1,43 @@
+export interface TelestrationsPrompt {
+  en: string;
+  id: string;
+}
+
+export const TELESTRATIONS_PROMPTS: TelestrationsPrompt[] = [
+  { en: "Cat riding a skateboard", id: "Kucing naik skateboard" },
+  { en: "Alien eating noodles", id: "Alien makan mi ayam" },
+  { en: "Penguin in a tuxedo", id: "Penguin pakai jas tuksedo" },
+  { en: "Volcano erupting pizza", id: "Gunung meletus mengeluarkan pizza" },
+  { en: "Pirate brushing teeth", id: "Bajak laut sedang sikat gigi" },
+  { en: "Robot walking a dog", id: "Robot mengajak anjing jalan-jalan" },
+  { en: "Dinosaur drinking boba", id: "Dinosaurus minum es boba" },
+  { en: "Ghost afraid of a spider", id: "Hantu takut sama laba-laba" },
+  { en: "Ninja slicing a watermelon", id: "Ninja membelah semangka" },
+  { en: "Shark wearing sunglasses", id: "Hiu memakai kacamata hitam" },
+  { en: "Astronaut grilling satay", id: "Astronot membakar sate" },
+  { en: "Frog playing guitar", id: "Katak bermain gitar" },
+  { en: "Grandma lifting weights", id: "Nenek mengangkat barbel" },
+  { en: "Octopus juggling balls", id: "Gurita bermain juggling bola" },
+  { en: "Bear riding a scooter", id: "Beruang naik skuter" },
+  { en: "Cowboy lassoing the moon", id: "Koboi menjerat bulan" },
+  { en: "Wizard cooking fried rice", id: "Penyihir memasak nasi goreng" },
+  { en: "Snail winning a trophy", id: "Siput memenangkan piala" },
+  { en: "Cactus hugging a balloon", id: "Kaktus memeluk balon" },
+  { en: "Chicken driving a bus", id: "Ayam menyetir bus" },
+  { en: "Vampire at the beach", id: "Vampir berjemur di pantai" },
+  { en: "Snowman drinking hot coffee", id: "Manusia salju minum kopi panas" },
+  { en: "Monkey taking a selfie", id: "Monyet sedang selfie" },
+  { en: "Duck wearing rain boots", id: "Bebek memakai sepatu bot hujan" },
+  { en: "Elephant hiding behind a tree", id: "Gajah bersembunyi di balik pohon" },
+  { en: "Mermaid riding a bicycle", id: "Putri duyung naik sepeda" },
+  { en: "Toast jumping out of a toaster", id: "Roti melompat dari pemanggang" },
+  { en: "Owl reading a newspaper", id: "Burung hantu membaca koran" },
+  { en: "Giraffe wearing a necktie", id: "Jerapah memakai dasi" },
+  { en: "Knight fighting a giant crab", id: "Ksatria melawan kepiting raksasa" },
+  { en: "Turtle with a jetpack", id: "Kura-kura memakai jetpack" },
+  { en: "Sloth drinking espresso", id: "Kungkang minum kopi espresso" },
+  { en: "Mummy tangled in headphones", id: "Mumi terlilit kabel headset" },
+  { en: "Superhero stuck in traffic", id: "Superhero terjebak macet" },
+  { en: "Bee delivering a package", id: "Lebah mengantar paket" },
+  { en: "Dragon roasting marshmallows", id: "Naga memanggang marshmallow" },
+];

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { getCatalogGame } from "@/games/catalog";
 import { BOT_NAMES, PLAYER_AVATARS, PLAYER_COLORS } from "@/lib/constants";
+import { getDefaultSettingsForGame, normalizeRoomSettings } from "@/lib/session/match-settings";
 import {
   createSupabaseAdminClient,
   getVerifiedRequestUser,
@@ -44,6 +46,7 @@ export async function POST(request: Request) {
       const avatar = body.avatar || PLAYER_AVATARS[0].id;
       const color = body.color || PLAYER_COLORS[0];
       const activeGameId = body.activeGameId || "mr-white";
+      const initialSettings = getDefaultSettingsForGame(getCatalogGame(activeGameId), 60);
 
       let roomRow: { id: string; code: string } | null = null;
       for (let attempt = 0; attempt < 8; attempt++) {
@@ -55,7 +58,7 @@ export async function POST(request: Request) {
             host_user_id: user.id,
             active_game_id: activeGameId,
             status: "lobby",
-            settings: { roundTimerSeconds: 60 },
+            settings: initialSettings,
           })
           .select("id, code")
           .single();
@@ -237,13 +240,20 @@ export async function POST(request: Request) {
     }
 
     if (body.intent === "update-room") {
-      const nextSettings: RoomSettings = {
-        roundTimerSeconds:
-          body.settings?.roundTimerSeconds ??
-          (room.settings as RoomSettings | null)?.roundTimerSeconds ??
-          60,
-      };
       const nextGameId = body.activeGameId || room.active_game_id;
+      const switchingGame = nextGameId !== room.active_game_id;
+      const catalog = getCatalogGame(nextGameId);
+      const prevSettings = (room.settings as Partial<RoomSettings> | null) ?? {};
+      const baseSettings = switchingGame
+        ? getDefaultSettingsForGame(catalog, prevSettings.roundTimerSeconds ?? 60)
+        : prevSettings;
+      const nextSettings = normalizeRoomSettings(
+        {
+          ...baseSettings,
+          ...body.settings,
+        },
+        catalog
+      );
 
       await admin
         .from("rooms")

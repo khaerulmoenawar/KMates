@@ -356,18 +356,20 @@ function setupBettingPhase(
     };
   }
 
+  const maxHands = Math.max(1, Math.min(20, ctx.settings.roundCount || 5));
+
   return {
     phase: "betting",
     publicState: {
       handNumber,
-      maxHands: 5,
+      maxHands,
       playerOrder,
       seats,
       activeSeatIndex: 0,
       dealerVisibleCards: [],
       dealerHoleHidden: true,
       dealerTotal: 0,
-      notice: `Hand ${handNumber} of 5 — place your chip bets and tap Deal!`,
+      notice: `Hand ${handNumber} of ${maxHands} — place your chip bets and tap Deal!`,
       turnEndsAt: null,
     },
     privateStates: {},

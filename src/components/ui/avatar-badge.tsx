@@ -1,5 +1,7 @@
 "use client";
 
+import { motion } from "motion/react";
+import { useSettings } from "@/context/settings-context";
 import { getAvatarGlyph } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +12,8 @@ interface AvatarBadgeProps {
   isConnected?: boolean;
   showPresence?: boolean;
   isBot?: boolean;
+  /** Highlights the active player with a smooth GPU-safe spotlight halo */
+  isActiveTurn?: boolean;
   className?: string;
 }
 
@@ -27,13 +31,33 @@ export function AvatarBadge({
   isConnected = true,
   showPresence = false,
   isBot = false,
+  isActiveTurn = false,
   className,
 }: AvatarBadgeProps) {
+  const { liteMode } = useSettings();
+
   return (
     <div className={cn("relative inline-flex shrink-0", className)}>
+      {isActiveTurn && (
+        <motion.span
+          aria-hidden="true"
+          animate={
+            liteMode
+              ? { opacity: 0.75, scale: 1.12 }
+              : { opacity: [0.35, 0.85, 0.35], scale: [1.06, 1.22, 1.06] }
+          }
+          transition={
+            liteMode
+              ? { duration: 0.1 }
+              : { duration: 1.6, repeat: Infinity, ease: "easeInOut" }
+          }
+          style={{ borderColor: color }}
+          className="absolute inset-0 rounded-full border-2 pointer-events-none"
+        />
+      )}
       <div
         className={cn(
-          "rounded-full flex items-center justify-center border-2 select-none shadow-sm",
+          "relative rounded-full flex items-center justify-center border-2 select-none shadow-sm",
           SIZES[size]
         )}
         style={{

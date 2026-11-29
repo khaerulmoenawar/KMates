@@ -1,14 +1,19 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
 import { motion } from "motion/react";
-import { Crown, LayoutGrid, RotateCcw, Trophy } from "lucide-react";
+import { Crown, LayoutGrid, RotateCcw, SlidersHorizontal, Trophy } from "lucide-react";
+import { MatchSettingsPanel } from "@/components/session/match-settings-panel";
+import { RoundRecapOverlay } from "@/components/session/round-recap-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
+import { useOptionalGameSession } from "@/context/game-session-context";
 import { useSettings } from "@/context/settings-context";
+import { getCatalogGame } from "@/games/catalog";
 import { soundFx } from "@/lib/engines/audio";
-import type { GameOutcome, Player } from "@/types/game";
+import type { GameOutcome, Player, RoomSettings } from "@/types/game";
 
 interface ScoreboardOverlayProps {
   outcome: GameOutcome;
@@ -27,27 +32,85 @@ export function ScoreboardOverlay({
   onReturnToLobby,
   extraContent,
 }: ScoreboardOverlayProps) {
-  const { liteMode, prefersReducedMotion, t } = useSettings();
+  const { liteMode, prefersReducedMotion, locale, t } = useSettings();
+  const session = useOptionalGameSession();
+  const isId = locale === "id";
+
+  const [changeRoundsOpen, setChangeRoundsOpen] = useState(false);
+
+  const matchSeries = session?.matchSeries ?? null;
+  const isBetweenRounds = Boolean(matchSeries && !matchSeries.isSeriesComplete);
+  const activeGame = session?.room
+    ? getCatalogGame(session.room.activeGameId)
+    : undefined;
 
   useEffect(() => {
+    if (isBetweenRounds) return;
     soundFx.play("winFanfare");
 
     if (liteMode || prefersReducedMotion) return;
 
     const timer = window.setTimeout(() => {
       void confetti({
-        particleCount: 70,
-        spread: 68,
-        origin: { y: 0.62 },
+        particleCount: 75,
+        spread: 72,
+        origin: { y: 0.6 },
         colors: ["#E5A93C", "#38B27A", "#E05252", "#4A90E2", "#F5F2EB"],
       });
     }, 180);
 
     return () => window.clearTimeout(timer);
-  }, [liteMode, prefersReducedMotion]);
+  }, [isBetweenRounds, liteMode, prefersReducedMotion]);
 
-  const sortedPlayers = [...players].sort((a, b) => b.score - a.score);
-  const winners = players.filter((p) => outcome.winnerIds.includes(p.id));
+  // If this match is multi-round / Best-of-3 and NOT finished yet, show animated Between-Round Recap!
+  if (isBetweenRounds && matchSeries && session) {
+    return (
+      <RoundRecapOverlay
+        outcome={outcome}
+        series={matchSeries}
+        players={players}
+        isHost={isHost}
+        isBusy={session.isBusy}
+        onNextRound={() => void session.startNextSeriesRound()}
+        onReturnToLobby={onReturnToLobby}
+        extraContent={extraContent}
+      />
+    );
+  }
+
+  // Final Podium View (determines overall series champion if multi-round!)
+  const useSeriesStandings = Boolean(
+    matchSeries && !matchSeries.managedInternally && matchSeries.roundHistory.length > 1
+  );
+
+  const sortedPlayers = [...players].sort((a, b) =>
+    useSeriesStandings
+      ? (matchSeries?.seriesScores[b.id] ?? 0) - (matchSeries?.seriesScores[a.id] ?? 0)
+      : b.score - a.score
+  );
+
+  const topSeriesScore = useSeriesStandings
+    ? Math.max(0, ...players.map((p) => matchSeries?.seriesScores[p.id] ?? 0))
+    : 0;
+
+  const winners = useSeriesStandings
+    ? players.filter((p) => (matchSeries?.seriesScores[p.id] ?? 0) === topSeriesScore)
+    : players.filter((p) => outcome.winnerIds.includes(p.id));
+
+  const podiumHeadline = useSeriesStandings
+    ? `${winners.map((w) => w.nickname).join(" & ")} ${isId ? "Juara Seri!" : "Wins the Series!"}`
+    : outcome.headline;
+
+  const podiumSubheadline = useSeriesStandings
+    ? isId
+      ? `Selesai setelah ${matchSeries?.roundHistory.length} ronde (${outcome.headline}).`
+      : `Crowned overall champion after ${matchSeries?.roundHistory.length} rounds (${outcome.headline}).`
+    : outcome.subheadline;
+
+  const handleUpdateAndReplay = async (patch: Partial<RoomSettings>) => {
+    if (!session) return;
+    await session.updateSettings(patch);
+  };
 
   return (
     <motion.div
@@ -65,10 +128,10 @@ export function ScoreboardOverlay({
         </div>
         <div className="space-y-1">
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-ink-primary">
-            {outcome.headline}
+            {podiumHeadline}
           </h2>
           <p className="text-sm text-ink-secondary max-w-md mx-auto">
-            {outcome.subheadline}
+            {podiumSubheadline}
           </p>
         </div>
 
@@ -80,7 +143,13 @@ export function ScoreboardOverlay({
                 key={w.id}
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-table-elevated border border-white/10"
               >
-                <AvatarBadge avatar={w.avatar} color={w.color} size="xs" isBot={w.isBot} />
+                <AvatarBadge
+                  avatar={w.avatar}
+                  color={w.color}
+                  size="xs"
+                  isBot={w.isBot}
+                  isActiveTurn
+                />
                 <span className="text-sm font-semibold text-ink-primary">{w.nickname}</span>
                 {(outcome.scoreDeltas[w.id] ?? 0) > 0 && (
                   <span className="font-mono text-xs font-bold text-emerald">
@@ -118,11 +187,18 @@ export function ScoreboardOverlay({
           <h3 className="font-display text-sm font-semibold uppercase tracking-wider text-ink-secondary">
             {t("tabletopStandings")}
           </h3>
-          <span className="text-xs text-ink-muted font-mono">{t("cumulativePts")}</span>
+          <span className="text-xs text-ink-muted font-mono">
+            {useSeriesStandings
+              ? isId
+                ? "POIN SERI / TOTAL"
+                : "SERIES / TOTAL"
+              : t("cumulativePts")}
+          </span>
         </div>
         <div className="space-y-2">
           {sortedPlayers.map((player, index) => {
             const delta = outcome.scoreDeltas[player.id] ?? 0;
+            const seriesPts = matchSeries?.seriesScores[player.id] ?? 0;
             return (
               <div
                 key={player.id}
@@ -152,8 +228,8 @@ export function ScoreboardOverlay({
                       +{delta}
                     </span>
                   )}
-                  <span className="font-mono text-sm font-bold text-ink-primary min-w-[36px] text-right">
-                    {player.score}
+                  <span className="font-mono text-sm font-bold text-ink-primary min-w-[44px] text-right">
+                    {useSeriesStandings ? `${seriesPts} (${player.score})` : player.score}
                   </span>
                 </div>
               </div>
@@ -162,25 +238,73 @@ export function ScoreboardOverlay({
         </div>
       </div>
 
-      {/* Bottom Controls */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-4">
+      {/* Frictionless 3-Action Replay Bar */}
+      <div className="space-y-2.5 pb-4">
         {isHost ? (
           <>
-            <Button variant="primary" size="lg" onClick={onPlayAgain}>
+            <Button variant="primary" size="lg" onClick={onPlayAgain} className="w-full">
               <RotateCcw className="w-4 h-4" />
-              {t("playAgain")}
+              {isId ? "Main Lagi (Setelan Sama)" : "Play Again (Same Settings)"}
             </Button>
-            <Button variant="secondary" size="lg" onClick={onReturnToLobby}>
-              <LayoutGrid className="w-4 h-4" />
-              {t("switchGameLobby")}
-            </Button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {session && activeGame && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => setChangeRoundsOpen(true)}
+                >
+                  <SlidersHorizontal className="w-4 h-4 text-brass" />
+                  {isId ? "Ubah Jumlah Ronde" : "Change Round Count"}
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={onReturnToLobby}
+                className={!session || !activeGame ? "sm:col-span-2" : undefined}
+              >
+                <LayoutGrid className="w-4 h-4" />
+                {t("switchGameLobby")}
+              </Button>
+            </div>
           </>
         ) : (
-          <div className="sm:col-span-2 text-center py-3 text-sm text-ink-secondary surface-inset rounded-2xl">
+          <div className="text-center py-3 text-sm text-ink-secondary surface-inset rounded-2xl">
             {t("waitingForHostNext")}
           </div>
         )}
       </div>
+
+      {/* Inline "Change Round Count" Modal */}
+      {session && activeGame && session.room && (
+        <Modal
+          open={changeRoundsOpen}
+          onClose={() => setChangeRoundsOpen(false)}
+          title={isId ? "Ubah Format & Jumlah Ronde" : "Change Match Format & Rounds"}
+          subtitle={activeGame.name}
+        >
+          <div className="space-y-4">
+            <MatchSettingsPanel
+              game={activeGame}
+              settings={session.room.settings}
+              editable
+              onChange={(patch) => void handleUpdateAndReplay(patch)}
+            />
+            <Button
+              variant="primary"
+              size="lg"
+              className="w-full"
+              onClick={() => {
+                setChangeRoundsOpen(false);
+                onPlayAgain();
+              }}
+            >
+              <RotateCcw className="w-4 h-4" />
+              {isId ? "Mulai Ulang dengan Setelan Baru" : "Start Match with New Settings"}
+            </Button>
+          </div>
+        </Modal>
+      )}
     </motion.div>
   );
 }

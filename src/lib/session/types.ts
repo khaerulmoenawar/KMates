@@ -1,7 +1,9 @@
 import type {
+  AnimationCue,
   GameAction,
   GameOutcome,
   LiveStrokePacket,
+  MatchSeriesState,
   Player,
   RoomInfo,
   RoomSettings,
@@ -22,12 +24,14 @@ export interface SessionSnapshot {
   phase: string;
   version: number;
   outcome: GameOutcome | null;
+  matchSeries: MatchSeriesState | null;
   error: string | null;
   isBusy: boolean;
 }
 
 export type SnapshotListener = (snapshot: SessionSnapshot) => void;
 export type LiveStrokeListener = (packet: LiveStrokePacket) => void;
+export type AnimationCueListener = (cue: AnimationCue) => void;
 
 export interface GameSessionAdapter {
   connect: () => Promise<void>;
@@ -35,7 +39,8 @@ export interface GameSessionAdapter {
   getSnapshot: () => SessionSnapshot;
   subscribe: (listener: SnapshotListener) => () => void;
   dispatch: (action: GameAction, actorIdOverride?: string) => Promise<void>;
-  startGame: (gameId?: string) => Promise<void>;
+  startGame: (gameId?: string, continueSeries?: boolean) => Promise<void>;
+  startNextSeriesRound: () => Promise<void>;
   returnToLobby: () => Promise<void>;
   switchGame: (gameId: string) => Promise<void>;
   updateSettings: (settings: Partial<RoomSettings>) => Promise<void>;
@@ -47,5 +52,7 @@ export interface GameSessionAdapter {
   ) => void;
   broadcastStroke: (packet: LiveStrokePacket) => void;
   onLiveStroke: (handler: LiveStrokeListener) => () => void;
+  broadcastAnimationCue: (cue: Omit<AnimationCue, "id" | "at">) => void;
+  onAnimationCue: (handler: AnimationCueListener) => () => void;
   clearError: () => void;
 }

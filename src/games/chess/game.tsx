@@ -2,14 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
-import { Bot, Clock, Flag, RotateCw } from "lucide-react";
+import { Bot, Flag, RotateCw } from "lucide-react";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
+import { CountdownPill } from "@/components/ui/countdown-pill";
+import { ShakeBox } from "@/components/ui/phase-stage";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
-import { useTurnTimer } from "@/lib/engines/timer";
-import { cn, formatClock } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
 import {
   getLegalChessMoves,
@@ -39,17 +40,14 @@ export default function ChessGame({ session }: GameComponentProps) {
   const [manualFlip, setManualFlip] = useState(false);
   const lastMoveSeqRef = useRef(0);
 
-  const { remainingSeconds, isUrgent } = useTurnTimer({
-    endsAt: state?.turnEndsAt,
-  });
-
   useEffect(() => {
     const seq = state?.lastMove?.seq ?? 0;
     if (seq > lastMoveSeqRef.current) {
       lastMoveSeqRef.current = seq;
-      soundFx.play(state?.inCheck ? "capture" : "tap");
+      const isCapture = Boolean(state?.lastMove?.notation.includes("x"));
+      soundFx.play(state?.inCheck || isCapture ? "capture" : "tap");
     }
-  }, [state?.lastMove?.seq, state?.inCheck]);
+  }, [state?.lastMove?.seq, state?.inCheck, state?.lastMove?.notation]);
 
   const legalMoves = useMemo(() => {
     if (!state) return [];
@@ -113,6 +111,11 @@ export default function ChessGame({ session }: GameComponentProps) {
           setPendingPromo({ from: selectedSq, to: { r, c } });
           return;
         }
+        const isCaptureMove = Boolean(state.board[r][c]);
+        session.broadcastAnimationCue({
+          type: isCaptureMove ? "piece_capture" : "piece_move",
+          actorId: activeId,
+        });
         void session.dispatch({
           type: "MAKE_MOVE",
           payload: {
@@ -139,12 +142,19 @@ export default function ChessGame({ session }: GameComponentProps) {
 
   const renderRows = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
   const renderCols = flipped ? [7, 6, 5, 4, 3, 2, 1, 0] : [0, 1, 2, 3, 4, 5, 6, 7];
+  const impactShakeKey =
+    state.inCheck || state.lastMove?.notation.includes("x")
+      ? state.lastMove?.seq ?? 0
+      : 0;
 
   return (
     <div className="h-full flex flex-col lg:flex-row max-w-6xl mx-auto w-full px-2.5 sm:px-4 py-2.5 gap-3">
       {/* Main 8x8 Chessboard */}
       <div className="flex-1 min-h-0 flex items-center justify-center">
-        <div className="touch-surface relative w-full max-w-[min(92vw,560px)] aspect-square rounded-2xl overflow-hidden border-2 border-white/15 shadow-2xl grid grid-cols-8 grid-rows-8">
+        <ShakeBox
+          triggerKey={impactShakeKey}
+          className="touch-surface relative w-full max-w-[min(92vw,560px)] aspect-square rounded-2xl overflow-hidden border-2 border-white/15 shadow-2xl grid grid-cols-8 grid-rows-8"
+        >
           {renderRows.map((r) =>
             renderCols.map((c) => {
               const piece = state.board[r][c];
@@ -205,7 +215,7 @@ export default function ChessGame({ session }: GameComponentProps) {
                           : { type: "spring", stiffness: 320, damping: 26 }
                       }
                       className={cn(
-                        "text-2xl sm:text-4xl leading-none drop-shadow-sm pointer-events-none",
+                        "text-2xl sm:text-4xl leading-none drop-shadow-sm pointer-events-none will-change-transform",
                         piece.color === "w" ? "text-[#F8F5EE]" : "text-[#E5A93C]"
                       )}
                     >
@@ -216,7 +226,7 @@ export default function ChessGame({ session }: GameComponentProps) {
               );
             })
           )}
-        </div>
+        </ShakeBox>
       </div>
 
       {/* Right / Bottom Match Panel */}
@@ -247,6 +257,7 @@ export default function ChessGame({ session }: GameComponentProps) {
                       color={color === "w" ? "#F5F2EB" : "#E5A93C"}
                       size="xs"
                       isBot={player.isBot}
+                      isActiveTurn={isTurn}
                     />
                     <span className="text-xs font-semibold truncate">
                       {player.nickname} ({color === "w" ? (isId ? "Putih" : "White") : isId ? "Hitam" : "Black"})
@@ -324,17 +335,7 @@ export default function ChessGame({ session }: GameComponentProps) {
               )}
             </div>
 
-            {remainingSeconds !== null && (
-              <span
-                className={cn(
-                  "px-2.5 py-1 rounded-lg font-mono text-xs font-bold inline-flex items-center gap-1",
-                  isUrgent ? "bg-crimson/20 text-crimson" : "bg-table-elevated text-ink-primary"
-                )}
-              >
-                <Clock className="w-3.5 h-3.5" />
-                {formatClock(remainingSeconds)}
-              </span>
-            )}
+            <CountdownPill endsAt={state.turnEndsAt} />
           </div>
 
           <div className="grid grid-cols-2 gap-2">
