@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --color-table-base: #0d1117;
+  --color-table-surface: #141a22;
+  --color-table-elevated: #1b232e;
+  --color-table-hover: #222c3a;
+  --color-table-border: #283342;
+
+  --color-ink-primary: #f5f2eb;
+  --color-ink-secondary: #9aa6b2;
+  --color-ink-muted: #6c7987;
+
+  --color-brass: #e5a93c;
+  --color-brass-bright: #f0bc58;
+  --color-crimson: #e05252;
+  --color-emerald: #38b27a;
+  --color-cobalt: #4a90e2;
+  --color-teal: #26b5b0;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #0d1117;
+  color: #f5f2eb;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Tactile dark tabletop felt warmth (subtle radial depth, zero grid clichés) */
+.tabletop-bg {
+  background-color: #0d1117;
+  background-image:
+    radial-gradient(120% 70% at 50% -10%, rgba(229, 169, 60, 0.08), transparent 60%),
+    radial-gradient(80% 60% at 85% 100%, rgba(56, 178, 122, 0.05), transparent 55%);
+}
+
+html[data-lite-mode="true"] .tabletop-bg {
+  background-image: none;
+}
+
+/* Tactile card surface with subtle top rim light & depth */
+.surface-card {
+  background: linear-gradient(180deg, #18202a 0%, #131921 100%);
+  border: 1px solid rgba(245, 242, 235, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 242, 235, 0.06),
+    0 12px 32px -12px rgba(0, 0, 0, 0.6);
+}
+
+html[data-lite-mode="true"] .surface-card {
+  background: #141a22;
+  box-shadow: none;
+}
+
+.surface-inset {
+  background-color: #0f141c;
+  border: 1px solid rgba(245, 242, 235, 0.07);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+html[data-lite-mode="true"] .surface-inset {
+  box-shadow: none;
+}
+
+/* Touch & interactive canvas ergonomics */
+.touch-surface {
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 3D card flip helpers (GPU composited transform only) */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Safe viewport height for mobile browser address bars */
+.h-dvh-safe {
+  height: 100dvh;
+}
+
+.min-h-dvh-safe {
+  min-height: 100dvh;
+}
+
+/* Crisp custom scrollbars for dark tabletop trays */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0d1117;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #283342;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #38465a;
+}

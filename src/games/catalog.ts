@@ -1,0 +1,670 @@
+import type { GameCatalogEntry } from "@/types/game";
+
+/**
+ * Curated, mobile-friendly, public-safe tabletop & party game catalog.
+ * Phase 1 includes 5 fully playable games across social deduction, word/clue,
+ * drawing, and classic board genres; additional games plug cleanly into
+ * `src/games/registry.ts` using `src/games/_template.tsx`.
+ */
+export const GAME_CATALOG: GameCatalogEntry[] = [
+  // ======================== PLAYABLE IN PHASE 1 ========================
+  {
+    id: "mr-white",
+    name: "Mr. White",
+    tagline: "Everyone gets the same secret word—except the bluffers trying to fit in.",
+    category: "social-deduction",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 3,
+    maxPlayers: 16,
+    durationLabel: "10–15 min",
+    accentHex: "#E5A93C",
+    iconName: "mask",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "playable",
+    rules: [
+      {
+        title: "Secret Word Distribution",
+        points: [
+          "Most players are Civilians and receive the exact same secret word.",
+          "1–2 players are Mr. White and receive NO word at all (larger rooms also include an Undercover agent with a closely related word).",
+          "In Local mode, pass the device around and hold the card to peek privately.",
+        ],
+      },
+      {
+        title: "Clues & Elimination",
+        points: [
+          "Starting with a Civilian, players take turns giving a single-word clue describing their word without giving it away.",
+          "After everyone gives a clue, discuss and vote out the player you suspect most.",
+        ],
+      },
+      {
+        title: "Winning the Round",
+        points: [
+          "If Mr. White is voted out, they get ONE dramatic final guess at the Civilians' secret word to steal the victory!",
+          "Civilians win by eliminating every impostor without letting Mr. White guess the word.",
+          "Impostors win if they survive until only 2 players remain (or if Mr. White guesses correctly).",
+        ],
+      },
+    ],
+  },
+  {
+    id: "codenames",
+    name: "Codenames",
+    tagline: "Link multiple board words with one clever Spymaster clue—avoid the Assassin.",
+    category: "word-clue",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 2,
+    maxPlayers: 16,
+    durationLabel: "15–20 min",
+    accentHex: "#E05252",
+    iconName: "grid",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "playable",
+    rules: [
+      {
+        title: "Teams & Spymasters",
+        points: [
+          "Split into Red and Blue teams, each choosing 1 Spymaster.",
+          "Only Spymasters can inspect the secret 5×5 color keycard showing which words belong to Red, Blue, Bystanders, or the Assassin.",
+        ],
+      },
+      {
+        title: "Giving Clues",
+        points: [
+          "On your team's turn, the Spymaster submits a ONE-WORD clue plus a number indicating how many of your team's words connect to it.",
+          "Your clue cannot contain or match any unrevealed word currently on the board.",
+        ],
+      },
+      {
+        title: "Guessing & Victory",
+        points: [
+          "Operatives tap cards to reveal them. You may make up to (clue number + 1) guesses.",
+          "Revealing a Bystander or enemy card ends your turn immediately. Revealing the Assassin loses the game on the spot!",
+          "First team to uncover all of their agents wins.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "fake-artist",
+    name: "A Fake Artist Goes to New York",
+    tagline: "Collaborate on a single-stroke drawing while one artist fakes knowing the prompt.",
+    category: "drawing",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 3,
+    maxPlayers: 12,
+    durationLabel: "10–15 min",
+    accentHex: "#26B5B0",
+    iconName: "palette",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "playable",
+    rules: [
+      {
+        title: "The Prompt & The Faker",
+        points: [
+          "Every Real Artist privately sees both the broad Category and the exact Secret Word to draw.",
+          "One player is the Fake Artist—they see ONLY the Category and must bluff their way through!",
+        ],
+      },
+      {
+        title: "Two Rounds of Single Strokes",
+        points: [
+          "Players take turns adding exactly ONE continuous brush stroke in their own color on the shared canvas.",
+          "Draw clearly enough so teammates trust you, yet subtly enough so the Fake Artist cannot deduce the prompt.",
+        ],
+      },
+      {
+        title: "Accusation & Final Guess",
+        points: [
+          "After 2 full rounds, everyone votes on who the Fake Artist is.",
+          "If the group fails to catch the Fake Artist, the Fake Artist wins immediately.",
+          "If caught, the Fake Artist gets one final guess at the secret word to steal the victory!",
+        ],
+      },
+    ],
+  },
+  {
+    id: "ular-tangga",
+    name: "Ular Tangga",
+    tagline: "Classic 100-square race up brass ladders and away from coiled snakes.",
+    category: "board-card",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 6,
+    durationLabel: "10–15 min",
+    accentHex: "#38B27A",
+    iconName: "ladder",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    status: "playable",
+    rules: [
+      {
+        title: "Climbing to 100",
+        points: [
+          "All players start off the board and roll a 6-sided die to advance from square 1 toward square 100.",
+          "Land at the bottom of a ladder to climb straight to its top!",
+          "Land on a snake's head and slide all the way down to its tail.",
+        ],
+      },
+      {
+        title: "Bonus Rolls & Exact Finish",
+        points: [
+          "Rolling a 6 earns an immediate bonus roll.",
+          "You must land on square 100 exactly—overshooting bounces your piece backward by the extra steps.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "ludo",
+    name: "Ludo",
+    tagline: "Race all 4 tokens around the cross-track, dodge ambushes, and claim the crown.",
+    category: "board-card",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 4,
+    durationLabel: "15–25 min",
+    accentHex: "#4A90E2",
+    iconName: "dice",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    status: "playable",
+    rules: [
+      {
+        title: "Leaving the Yard",
+        points: [
+          "Each player commands 4 tokens starting in their corner yard.",
+          "Roll a 6 to bring a token onto your colored starting square and earn a bonus roll (rolling three 6s in a row forfeits the turn).",
+        ],
+      },
+      {
+        title: "Captures & Safe Stars",
+        points: [
+          "Landing on an opponent's token on a non-safe tile captures it, sending it back to their yard and granting you a bonus roll!",
+          "Colored starting squares and star squares protect all tokens from capture.",
+        ],
+      },
+      {
+        title: "Home Stretch Victory",
+        points: [
+          "After circling the outer track, tokens enter their private colored home column.",
+          "Roll the exact number needed to enter the center crown. First player to bring all 4 tokens home wins!",
+        ],
+      },
+    ],
+  },
+
+  // ======================== CURATED EXPANDABLE CATALOG ========================
+  {
+    id: "jinxo",
+    name: "Jinxo",
+    tagline: "Secretly match a grid word with your partner before the rival team intercepts.",
+    category: "word-clue",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 4,
+    maxPlayers: 12,
+    durationLabel: "10–15 min",
+    accentHex: "#EA7A47",
+    iconName: "sparkles",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Two clue-givers see a secret coordinate on a shared word grid and give simultaneous subtle hints.",
+          "Teammates race to lock onto the exact shared word before opponents deduce it.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "wavelength",
+    name: "Wavelength",
+    tagline: "Tune the dial along a two-sided spectrum using one intuitive clue.",
+    category: "word-clue",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 2,
+    maxPlayers: 12,
+    durationLabel: "15–20 min",
+    accentHex: "#54B4E8",
+    iconName: "waves",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "The Psychic sees a hidden target slice on a spectrum (e.g. Hot ↔ Cold) and gives a single clue.",
+          "The team rotates the dial to match the Psychic's wavelength for 2–4 points.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "just-one",
+    name: "Just One",
+    tagline: "Write secret one-word clues cooperatively—duplicate clues cancel out!",
+    category: "word-clue",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 3,
+    maxPlayers: 10,
+    durationLabel: "15 min",
+    accentHex: "#84C341",
+    iconName: "message",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Everyone except the active guesser writes one secret clue for the mystery word.",
+          "Identical clues are deleted before the guesser sees what remains.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "one-night-werewolf",
+    name: "One Night Ultimate Werewolf",
+    tagline: "One chaotic night of secret role swaps followed by a single high-stakes vote.",
+    category: "social-deduction",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 3,
+    maxPlayers: 10,
+    durationLabel: "10 min",
+    accentHex: "#E05252",
+    iconName: "moon",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "During the guided Night phase, Seers, Robbers, Troublemakers, and Werewolves perform secret actions.",
+          "At Dawn, debate who switched cards and cast one final vote.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "avalon",
+    name: "The Resistance: Avalon",
+    tagline: "Build quest teams and expose hidden saboteurs across five tense missions.",
+    category: "social-deduction",
+    tags: ["Online"],
+    minPlayers: 5,
+    maxPlayers: 10,
+    durationLabel: "25–35 min",
+    accentHex: "#4A90E2",
+    iconName: "shield",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Loyal knights propose quest teams and vote publicly while spies secretly sabotage missions.",
+          "Merlin knows the spies—but if revealed to the Assassin at the end, evil steals victory.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "blood-on-the-clocktower",
+    name: "Clocktower Grimoire",
+    tagline: "Guided social deduction with unique townsfolk powers and dramatic ghost votes.",
+    category: "social-deduction",
+    tags: ["Online"],
+    minPlayers: 6,
+    maxPlayers: 15,
+    durationLabel: "45 min",
+    accentHex: "#D96B90",
+    iconName: "clock",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "One Storyteller orchestrates night info while every player holds a distinct role ability.",
+          "Eliminated players stay in the discussion and retain one final dead vote.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "deception-hong-kong",
+    name: "Deception: Case File",
+    tagline: "A silent Forensic Scientist points to abstract scene tiles to expose the culprit.",
+    category: "social-deduction",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 4,
+    maxPlayers: 12,
+    durationLabel: "20 min",
+    accentHex: "#CF8B50",
+    iconName: "search",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "The culprit secretly picks a Method and Evidence card from their display.",
+          "Investigators decipher the Forensic Scientist's non-verbal scene clues to solve the case.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "spyfall",
+    name: "Spyfall",
+    tagline: "Ask sharp questions about a secret location while the Spy tries to figure out where they are.",
+    category: "social-deduction",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 3,
+    maxPlayers: 12,
+    durationLabel: "8–10 min",
+    accentHex: "#E5A93C",
+    iconName: "eye",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Everyone receives the same secret Location and a unique role except the Spy.",
+          "Take turns asking probing questions—stay specific enough to prove innocence without handing the location to the Spy.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "telestrations",
+    name: "Telestrations",
+    tagline: "Pass sketchbooks around alternating between drawing prompts and hilarious guesses.",
+    category: "drawing",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 4,
+    maxPlayers: 12,
+    durationLabel: "15–20 min",
+    accentHex: "#F0C84B",
+    iconName: "pencil",
+    supportsHiddenRoles: false,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Draw your secret word, pass your book, and guess what the previous player sketched.",
+          "Review every chaotic chain reaction together at the end of the round.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "monikers",
+    name: "Monikers",
+    tagline: "Three escalating rounds using the same deck: Describe, One Word, then Charades.",
+    category: "word-clue",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 4,
+    maxPlayers: 16,
+    durationLabel: "25 min",
+    accentHex: "#EA7A47",
+    iconName: "theater",
+    supportsHiddenRoles: false,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Round 1: Say anything except the name. Round 2: One single word only. Round 3: Pure gestures!",
+          "Because the same pool of cards repeats each round, inside jokes build fast.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "herd-mentality",
+    name: "Herd Mentality",
+    tagline: "Think like the crowd—match the majority answer to score, or hold the Lone Cow.",
+    category: "word-clue",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 4,
+    maxPlayers: 16,
+    durationLabel: "15 min",
+    accentHex: "#68C49E",
+    iconName: "users",
+    supportsHiddenRoles: false,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Everyone secretly submits an answer to a fun everyday question.",
+          "Players in the largest matching group score 1 point; a solo outlier takes the penalty token.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "cockroach-poker",
+    name: "Cockroach Poker",
+    tagline: "Pass face-down critter cards with bold bluffs—call out lies or pass the trouble along.",
+    category: "bluffing",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 2,
+    maxPlayers: 6,
+    durationLabel: "15–20 min",
+    accentHex: "#CF8B50",
+    iconName: "bug",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Slide a card face-down to an opponent and declare a critter type—truthfully or as a bluff.",
+          "They must call True/False or peek and pass it onward. Collect 4 of the same critter and you lose.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "love-letter",
+    name: "Love Letter",
+    tagline: "Micro-card deduction with just 1 card in hand: draw one, play one, outwit the court.",
+    category: "bluffing",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 6,
+    durationLabel: "10–15 min",
+    accentHex: "#D96B90",
+    iconName: "heart",
+    supportsHiddenRoles: true,
+    supportsBots: true,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Draw a second card and play one of your two cards to trigger Guards, Spies, Barons, or the Princess.",
+          "Eliminate rivals or hold the highest rank when the deck runs empty.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "skull",
+    name: "Skull",
+    tagline: "Stack hidden flowers and skulls, then bid how many discs you dare flip safely.",
+    category: "bluffing",
+    tags: ["Online", "Pass & Play"],
+    minPlayers: 3,
+    maxPlayers: 6,
+    durationLabel: "15–20 min",
+    accentHex: "#E86F68",
+    iconName: "skull",
+    supportsHiddenRoles: true,
+    supportsBots: false,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Place a flower or your single skull face-down, or challenge the table with a flip bid.",
+          "Flip your own stack first—hit a single skull and lose a disc permanently.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "liars-dice",
+    name: "Liar's Dice",
+    tagline: "Shake hidden cups, raise escalating dice bids, and slam the table to call a bluff.",
+    category: "bluffing",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 8,
+    durationLabel: "15 min",
+    accentHex: "#F0C84B",
+    iconName: "dice",
+    supportsHiddenRoles: true,
+    supportsBots: true,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Everyone rolls 5 dice under a private cup and bids on the combined dice across all players.",
+          "Either raise the quantity/face value or call Liar! The loser drops one die.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "camel-up",
+    name: "Desert Derby",
+    tagline: "Wager on chaotic stacking racers tumbling around a pyramid circuit.",
+    category: "board-card",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 8,
+    durationLabel: "25–30 min",
+    accentHex: "#E5A93C",
+    iconName: "trophy",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Racers land on top of each other and carry the entire stack forward when the bottom racer moves.",
+          "Time your leg bets and overall winner wagers to finish with the richest purse.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "chess",
+    name: "Chess",
+    tagline: "Timeless 8×8 tactical duel with move highlights, clocks, and bot practice.",
+    category: "board-card",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 2,
+    durationLabel: "10–30 min",
+    accentHex: "#9AA6B2",
+    iconName: "crown",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Outmaneuver your opponent's army across the 64-square board to deliver checkmate.",
+          "Supports optional turn clocks and offline bot sparring.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "blackjack",
+    name: "Blackjack",
+    tagline: "Crisp tabletop 21 with chip bets, splits, double-downs, and automated dealer.",
+    category: "board-card",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 1,
+    maxPlayers: 7,
+    durationLabel: "5–15 min",
+    accentHex: "#38B27A",
+    iconName: "cards",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Hit, Stand, or Double Down to get closer to 21 than the dealer without busting.",
+          "Track bankroll leaderboards across rounds with friends or solo.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "connect-4",
+    name: "Connect 4",
+    tagline: "Drop spring-animated discs into a vertical 7×6 grid to link four in a row.",
+    category: "board-card",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 2,
+    durationLabel: "5 min",
+    accentHex: "#4A90E2",
+    iconName: "circle-dot",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    status: "coming_soon",
+    rules: [
+      {
+        title: "How It Plays",
+        points: [
+          "Alternate dropping colored discs down any of the 7 columns.",
+          "First player to connect 4 horizontally, vertically, or diagonally wins.",
+        ],
+      },
+    ],
+  },
+];
+
+export function getCatalogGame(gameId: string): GameCatalogEntry | undefined {
+  return GAME_CATALOG.find((g) => g.id === gameId);
+}
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  all: "All Games",
+  "social-deduction": "Social Deduction",
+  "word-clue": "Word & Clue",
+  drawing: "Drawing",
+  bluffing: "Bluffing",
+  "board-card": "Board & Card",
+};

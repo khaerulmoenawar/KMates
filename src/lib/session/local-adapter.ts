@@ -1,0 +1,417 @@
+"use client";
+
+import { getCatalogGame } from "@/games/catalog";
+import { getGameEngine } from "@/games/engines";
+import { BOT_NAMES, PLAYER_AVATARS, PLAYER_COLORS } from "@/lib/constants";
+import { createId } from "@/lib/utils";
+import type {
+  EngineStateBundle,
+  GameAction,
+  LiveStrokePacket,
+  Player,
+  RoomSettings,
+} from "@/types/game";
+import type {
+  GameSessionAdapter,
+  LiveStrokeListener,
+  SessionSnapshot,
+  SnapshotListener,
+} from "./types";
+
+const LOCAL_ROSTER_KEY = "kmates_local_roster_v1";
+
+function createStarterPlayers(): Player[] {
+  const defaults = [
+    { name: "Player 1", avatar: "fox", color: PLAYER_COLORS[0] },
+    { name: "Player 2", avatar: "owl", color: PLAYER_COLORS[1] },
+    { name: "Player 3", avatar: "wolf", color: PLAYER_COLORS[2] },
+    { name: "Player 4", avatar: "bear", color: PLAYER_COLORS[3] },
+  ];
+  return defaults.map((d, idx) => {
+    const id = createId("local");
+    return {
+      id,
+      userId: id,
+      nickname: d.name,
+      avatar: d.avatar,
+      color: d.color,
+      isHost: idx === 0,
+      isBot: false,
+      isConnected: true,
+      score: 0,
+      seatOrder: idx,
+    };
+  });
+}
+
+function loadSavedPlayers(): Player[] {
+  if (typeof window === "undefined") return createStarterPlayers();
+  try {
+    const raw = window.localStorage.getItem(LOCAL_ROSTER_KEY);
+    if (!raw) return createStarterPlayers();
+    const parsed = JSON.parse(raw) as Player[];
+    if (Array.isArray(parsed) && parsed.length >= 2) {
+      return parsed.slice(0, 16).map((p, idx) => ({
+        ...p,
+        isHost: idx === 0,
+        isConnected: true,
+        seatOrder: idx,
+      }));
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return createStarterPlayers();
+}
+
+export class LocalDeviceAdapter implements GameSessionAdapter {
+  private snapshot: SessionSnapshot;
+  private bundle: EngineStateBundle | null = null;
+  private listeners = new Set<SnapshotListener>();
+  private strokeListeners = new Set<LiveStrokeListener>();
+  private botTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(initialGameId = "mr-white") {
+    const players = loadSavedPlayers();
+    this.snapshot = {
+      mode: "local",
+      room: {
+        id: "local-table",
+        code: "LOCL",
+        hostUserId: players[0]?.userId ?? "local-host",
+        activeGameId: initialGameId,
+        status: "lobby",
+        settings: { roundTimerSeconds: 60 },
+      },
+      players,
+      me: players[0] ?? null,
+      connectionStatus: "local",
+      presentUserIds: players.map((p) => p.userId),
+      hostHandoffNotice: null,
+      publicState: null,
+      myPrivateState: null,
+      localPrivateStates: {},
+      phase: "lobby",
+      version: 1,
+      outcome: null,
+      error: null,
+      isBusy: false,
+    };
+  }
+
+  private emit(): void {
+    for (const listener of this.listeners) {
+      listener(this.snapshot);
+    }
+  }
+
+  private persistRoster(players: Player[]): void {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(LOCAL_ROSTER_KEY, JSON.stringify(players));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  private clearBotTimer(): void {
+    if (this.botTimer) {
+      clearTimeout(this.botTimer);
+      this.botTimer = null;
+    }
+  }
+
+  private scheduleBotMoveIfNeeded(): void {
+    this.clearBotTimer();
+    const room = this.snapshot.room;
+    if (!room || room.status !== "playing" || !this.bundle) return;
+
+    const engine = getGameEngine(room.activeGameId);
+    if (!engine?.getBotAction) return;
+
+    const bots = this.snapshot.players.filter((p) => p.isBot);
+    for (const bot of bots) {
+      const botAction = engine.getBotAction(this.bundle, bot.id, {
+        players: this.snapshot.players,
+        settings: room.settings,
+        mode: "local",
+        now: Date.now(),
+      });
+      if (botAction) {
+        this.botTimer = setTimeout(() => {
+          void this.dispatch(botAction, bot.id);
+        }, 720);
+        return;
+      }
+    }
+  }
+
+  public async connect(): Promise<void> {
+    this.emit();
+  }
+
+  public disconnect(): void {
+    this.clearBotTimer();
+  }
+
+  public getSnapshot(): SessionSnapshot {
+    return this.snapshot;
+  }
+
+  public subscribe(listener: SnapshotListener): () => void {
+    this.listeners.add(listener);
+    listener(this.snapshot);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  public async startGame(gameId?: string): Promise<void> {
+    this.clearBotTimer();
+    const room = this.snapshot.room;
+    if (!room) return;
+
+    const targetGameId = gameId || room.activeGameId;
+    const catalog = getCatalogGame(targetGameId);
+    const engine = getGameEngine(targetGameId);
+
+    if (!catalog || !engine) {
+      this.snapshot = {
+        ...this.snapshot,
+        error: "This game is scheduled for an upcoming expansion batch.",
+      };
+      this.emit();
+      return;
+    }
+
+    if (this.snapshot.players.length < catalog.minPlayers) {
+      this.snapshot = {
+        ...this.snapshot,
+        error: `${catalog.name} requires at least ${catalog.minPlayers} players (add ${catalog.minPlayers - this.snapshot.players.length} more).`,
+      };
+      this.emit();
+      return;
+    }
+
+    const bundle = engine.init({
+      players: this.snapshot.players,
+      settings: room.settings,
+      mode: "local",
+      now: Date.now(),
+    });
+
+    this.bundle = bundle;
+    this.snapshot = {
+      ...this.snapshot,
+      room: {
+        ...room,
+        activeGameId: targetGameId,
+        status: "playing",
+      },
+      publicState: bundle.publicState,
+      myPrivateState: null,
+      localPrivateStates: bundle.privateStates,
+      phase: bundle.phase,
+      version: this.snapshot.version + 1,
+      outcome: bundle.outcome ?? null,
+      error: null,
+    };
+    this.emit();
+    this.scheduleBotMoveIfNeeded();
+  }
+
+  public async dispatch(action: GameAction, actorIdOverride?: string): Promise<void> {
+    const room = this.snapshot.room;
+    if (!room || !this.bundle) return;
+
+    const engine = getGameEngine(room.activeGameId);
+    if (!engine) return;
+
+    const actorId = actorIdOverride ?? this.snapshot.me?.id ?? this.snapshot.players[0]?.id ?? "";
+    const prevPhase = this.bundle.phase;
+    const nextBundle = engine.reduce(this.bundle, action, actorId, {
+      players: this.snapshot.players,
+      settings: room.settings,
+      mode: "local",
+      now: Date.now(),
+    });
+
+    this.bundle = nextBundle;
+
+    let nextPlayers = this.snapshot.players;
+    let nextStatus = room.status;
+
+    if (prevPhase !== "gameover" && nextBundle.phase === "gameover" && nextBundle.outcome) {
+      nextStatus = "finished";
+      nextPlayers = this.snapshot.players.map((p) => {
+        const delta = nextBundle.outcome?.scoreDeltas[p.id] ?? 0;
+        return delta !== 0 ? { ...p, score: p.score + delta } : p;
+      });
+      this.persistRoster(nextPlayers);
+    }
+
+    this.snapshot = {
+      ...this.snapshot,
+      room: { ...room, status: nextStatus },
+      players: nextPlayers,
+      me: nextPlayers[0] ?? null,
+      publicState: nextBundle.publicState,
+      localPrivateStates: nextBundle.privateStates,
+      phase: nextBundle.phase,
+      version: this.snapshot.version + 1,
+      outcome: nextBundle.outcome ?? null,
+      error: null,
+    };
+    this.emit();
+    this.scheduleBotMoveIfNeeded();
+  }
+
+  public async returnToLobby(): Promise<void> {
+    this.clearBotTimer();
+    const room = this.snapshot.room;
+    if (!room) return;
+    this.bundle = null;
+    this.snapshot = {
+      ...this.snapshot,
+      room: { ...room, status: "lobby" },
+      publicState: null,
+      myPrivateState: null,
+      localPrivateStates: {},
+      phase: "lobby",
+      outcome: null,
+      error: null,
+    };
+    this.emit();
+  }
+
+  public async switchGame(gameId: string): Promise<void> {
+    this.clearBotTimer();
+    const room = this.snapshot.room;
+    if (!room) return;
+    this.bundle = null;
+    this.snapshot = {
+      ...this.snapshot,
+      room: { ...room, activeGameId: gameId, status: "lobby" },
+      publicState: null,
+      myPrivateState: null,
+      localPrivateStates: {},
+      phase: "lobby",
+      outcome: null,
+      error: null,
+    };
+    this.emit();
+  }
+
+  public async updateSettings(settings: Partial<RoomSettings>): Promise<void> {
+    const room = this.snapshot.room;
+    if (!room) return;
+    this.snapshot = {
+      ...this.snapshot,
+      room: {
+        ...room,
+        settings: { ...room.settings, ...settings },
+      },
+    };
+    this.emit();
+  }
+
+  public addLocalPlayer(
+    nickname: string,
+    avatar?: string,
+    color?: string,
+    isBot = false
+  ): void {
+    if (this.snapshot.players.length >= 16) return;
+    const usedColors = new Set(this.snapshot.players.map((p) => p.color));
+    const botCount = this.snapshot.players.filter((p) => p.isBot).length;
+    const id = createId(isBot ? "bot" : "local");
+
+    const resolvedName =
+      nickname.trim().slice(0, 24) ||
+      (isBot
+        ? BOT_NAMES[botCount % BOT_NAMES.length]
+        : `Player ${this.snapshot.players.length + 1}`);
+    const resolvedAvatar =
+      avatar ||
+      (isBot
+        ? "bot"
+        : PLAYER_AVATARS[this.snapshot.players.length % (PLAYER_AVATARS.length - 1)].id);
+    const resolvedColor =
+      color ||
+      PLAYER_COLORS.find((c) => !usedColors.has(c)) ||
+      PLAYER_COLORS[this.snapshot.players.length % PLAYER_COLORS.length];
+
+    const newPlayer: Player = {
+      id,
+      userId: id,
+      nickname: resolvedName,
+      avatar: resolvedAvatar,
+      color: resolvedColor,
+      isHost: this.snapshot.players.length === 0,
+      isBot,
+      isConnected: true,
+      score: 0,
+      seatOrder: this.snapshot.players.length,
+    };
+
+    const players = [...this.snapshot.players, newPlayer];
+    this.persistRoster(players);
+    this.snapshot = {
+      ...this.snapshot,
+      players,
+      me: players[0] ?? null,
+      presentUserIds: players.map((p) => p.userId),
+      error: null,
+    };
+    this.emit();
+  }
+
+  public removeLocalPlayer(playerId: string): void {
+    if (this.snapshot.players.length <= 2) return;
+    const remaining = this.snapshot.players
+      .filter((p) => p.id !== playerId)
+      .map((p, idx) => ({ ...p, isHost: idx === 0, seatOrder: idx }));
+    this.persistRoster(remaining);
+    this.snapshot = {
+      ...this.snapshot,
+      players: remaining,
+      me: remaining[0] ?? null,
+      presentUserIds: remaining.map((p) => p.userId),
+    };
+    this.emit();
+  }
+
+  public updateLocalPlayer(
+    playerId: string,
+    patch: Partial<Pick<Player, "nickname" | "avatar" | "color">>
+  ): void {
+    const updated = this.snapshot.players.map((p) =>
+      p.id === playerId ? { ...p, ...patch } : p
+    );
+    this.persistRoster(updated);
+    this.snapshot = {
+      ...this.snapshot,
+      players: updated,
+      me: updated[0] ?? null,
+    };
+    this.emit();
+  }
+
+  public broadcastStroke(packet: LiveStrokePacket): void {
+    for (const handler of this.strokeListeners) {
+      handler(packet);
+    }
+  }
+
+  public onLiveStroke(handler: LiveStrokeListener): () => void {
+    this.strokeListeners.add(handler);
+    return () => {
+      this.strokeListeners.delete(handler);
+    };
+  }
+
+  public clearError(): void {
+    this.snapshot = { ...this.snapshot, error: null };
+    this.emit();
+  }
+}

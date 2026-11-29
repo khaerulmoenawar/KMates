@@ -1,0 +1,41 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+import { GameModuleLoading } from "@/components/session/game-loading";
+import type { GameComponentProps, GamePlugin } from "@/types/game";
+import { getCatalogGame } from "./catalog";
+
+/**
+ * Code-split dynamic module registry.
+ * Mobile devices only download JavaScript for the active game rather than the whole catalog.
+ */
+const DYNAMIC_GAME_COMPONENTS: Record<string, ComponentType<GameComponentProps>> = {
+  "mr-white": dynamic(() => import("./mr-white/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  codenames: dynamic(() => import("./codenames/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "fake-artist": dynamic(() => import("./fake-artist/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "ular-tangga": dynamic(() => import("./ular-tangga/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  ludo: dynamic(() => import("./ludo/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+};
+
+export function getGamePlugin(gameId: string): GamePlugin | null {
+  const meta = getCatalogGame(gameId);
+  const Component = DYNAMIC_GAME_COMPONENTS[gameId];
+  if (!meta || !Component) return null;
+  return { meta, Component };
+}

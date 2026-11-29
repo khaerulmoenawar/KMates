@@ -1,0 +1,79 @@
+# KMates — Dual-Mode Multiplayer Party & Board Game Platform
+
+A polished, mobile-first tabletop and party game website that runs seamlessly **online across multiple devices** (via Supabase Anonymous Auth, Realtime Broadcast + Presence, and strict RLS anti-cheat isolation) and **locally on a single shared device** (zero login, offline Pass-and-Play with Hold-to-Reveal privacy shields and AI bots).
+
+## Phase 1 Playable Games
+- **Mr. White** — Secret word distribution, Undercover roles for larger groups, turn-by-turn clue timeline, secret or table voting, Mr. White's dramatic final guess, and local Pass-and-Play peeks.
+- **Codenames** — Red/Blue agency setup, isolated Spymaster 5×5 keycard (RLS-protected online, Hold-to-Reveal peek locally), single-word clue validation, and 3D spring card flips.
+- **A Fake Artist Goes to New York** — DPR-clamped HTML5 Canvas (`touch-action: none` + Pointer Events), ~40ms throttled live stroke streaming over Supabase Realtime Broadcast, 2 rounds of single strokes, accusation voting, final guess, and PNG artwork export.
+- **Ular Tangga (Snakes & Ladders)** — Animated 10×10 tabletop board with custom SVG ladders & snakes, spring-animated dice, `layoutId` piece hops, exact-100 bounce-back, bonus-6 rolls, and optional AI bots.
+- **Ludo** — Authentic 15×15 cross-track board, 4 corner yards, safe star tiles, captures, triple-6 forfeit rule, home stretch columns, `layoutId` tokens, and tactical AI bots.
+
+Plus a curated 24-game catalog and `src/games/_template.tsx` plugin blueprint ready for rapid expansion.
+
+---
+
+## Architecture Highlights
+
+### Dual-Mode Session Engine (`useGameSession`)
+Every game is written **once** as a pure split-state reducer (`src/games/<id>/engine.ts`) returning `{ publicState, privateStates, serverSecrets }` plus a lazy-loaded UI component (`src/games/<id>/game.tsx`):
+- **`LocalDeviceAdapter` (`src/lib/session/local-adapter.ts`)** — Executes game logic directly in the browser with `localStorage` roster persistence, Pass-the-Device `PrivacyShield`, and automatic bot pacing.
+- **`OnlineSupabaseAdapter` (`src/lib/session/online-adapter.ts`)** — Uses `@supabase/ssr` Anonymous Auth, authoritative Next.js API routes (`/api/online/*`), Realtime Broadcast (`state_sync` & ~40ms `live_stroke`), Realtime Presence connection dots, and automatic Postgres host handoff (`claim_host_if_vacant`).
+
+### Anti-Cheat Security (Supabase RLS)
+- `public_game_state` holds only public board data readable by room members.
+- `private_player_states` enforces strict Row-Level Security (`auth.uid() = user_id`), so no online player can query or inspect another player's secret role, word, or Spymaster keycard in browser DevTools.
+- `game_server_secrets` has RLS enabled with **zero** client policies; only server-side Next.js routes verify secret word guesses and card reveals.
+
+### Mobile Ergonomics & Low-Spec Performance
+- `100dvh` viewport shells prevent mobile browser bars from clipping boards or controls.
+- 44×44px minimum thumb targets, `touch-action: none` on canvases/boards, and `Math.min(devicePixelRatio, 2)` canvas clamping (`1` in Lite Mode).
+- Code splitting via `next/dynamic` inside `src/games/registry.ts`.
+- Smart Lite Mode respecting `prefers-reduced-motion`, low-memory/low-core detection, and manual settings toggle.
+- Lightweight procedural Web Audio API sound effects with mute toggle.
+
+---
+
+## Local Development
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Open `http://localhost:3000`. **Local Pass & Play mode works immediately without configuring Supabase.**
+
+---
+
+## Supabase Setup (For Online Multiplayer)
+
+1. Create a new project on [Supabase](https://supabase.com).
+2. Enable **Anonymous Sign-Ins**:
+   - Go to **Authentication → Providers → Anonymous Sign-Ins** and toggle it **On**.
+3. Run the database schema:
+   - Open **SQL Editor**, paste the entire contents of `supabase/schema.sql`, and click **Run**.
+4. Copy your project credentials from **Settings → API** into `.env.local`:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-public-key
+   SUPABASE_SERVICE_ROLE_KEY=your-service-role-secret-key
+   ```
+
+---
+
+## Deploying to Vercel
+
+1. Push this repository to GitHub.
+2. Import the repository in [Vercel](https://vercel.com).
+3. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` under **Project Settings → Environment Variables**.
+4. Deploy!
+
+---
+
+## Adding More Games from the Catalog
+
+See `src/games/_template.tsx` for a complete annotated example:
+1. Create `src/games/<slug>/engine.ts` and register it in `src/games/engines.ts`.
+2. Create `src/games/<slug>/game.tsx` consuming `session` from `useGameSession()`.
+3. Add a `next/dynamic` entry in `src/games/registry.ts` and flip `status: "playable"` in `src/games/catalog.ts`.
