@@ -53,14 +53,17 @@ Every game is written **once** as a pure split-state reducer (`src/games/<id>/en
 - **`LocalDeviceAdapter` (`src/lib/session/local-adapter.ts`)** — Executes game logic directly in the browser with `localStorage` roster persistence, multi-round `MatchSeriesState`, Pass-the-Device `PrivacyShield`, and automatic bot pacing.
 - **`OnlineSupabaseAdapter` (`src/lib/session/online-adapter.ts`)** — Uses `@supabase/ssr` Anonymous Auth, authoritative Next.js API routes (`/api/online/*`), Realtime Broadcast (`state_sync`, `anim_cue`, & ~40ms `live_stroke`), Realtime Presence connection dots, and automatic Postgres host handoff (`claim_host_if_vacant`).
 
-### Anti-Cheat Security (Supabase RLS)
+### Anti-Cheat Security (Supabase RLS & Server-Only Leaderboard Payouts)
 - `public_game_state` holds only public board data readable by room members.
 - `private_player_states` enforces strict Row-Level Security (`auth.uid() = user_id`), so no online player can query or inspect another player's secret role, word, Merlin vision, or Spymaster keycard in browser DevTools.
 - `game_server_secrets` has RLS enabled with **zero** client policies; only server-side Next.js routes verify secret word guesses, quest ballots, overall wagers, and card reveals.
+- **Username & Password Accounts (Zero Email / No Google):** Players can register with just a unique Username (3–20 characters) + Password (6+ characters) + custom SVG avatar & color, or play immediately as a temporary guest via Anonymous Auth.
+- **Online-Only Competitive Leaderboard:** `player_stats` and `online_match_records` enforce **zero client INSERT/UPDATE/DELETE** policies. Trophies (+25 1st, +10 2nd in 3+, +4 3rd in 5+, -10 last, scaled by lobby size) are credited exclusively server-side through the `service_role`-locked Postgres `record_online_match_results` RPC when an official online room with at least 2 human players finishes. Local Pass-and-Play and solo-bot matches never affect rankings.
 
 ### Mobile Ergonomics & Low-Spec Performance
 - `100dvh` viewport shells prevent mobile browser bars from clipping boards or controls.
 - 44×44px minimum thumb targets, `touch-action: none` on canvases/boards, and `Math.min(devicePixelRatio, 2)` canvas clamping (`1` in Lite Mode).
+- Strictly vector/SVG iconography (`AvatarSvg`, `lucide-react`, custom geometric game pieces) with zero Unicode emojis.
 - Code splitting via `next/dynamic` inside `src/games/registry.ts`.
 - Smart Lite Mode respecting `prefers-reduced-motion`, low-memory/low-core detection, and manual settings toggle.
 - Lightweight procedural Web Audio API sound effects with mute toggle.
@@ -79,11 +82,12 @@ Open `http://localhost:3000`. **Local Pass & Play mode works immediately without
 
 ---
 
-## Supabase Setup (For Online Multiplayer)
+## Supabase Setup (For Online Multiplayer, Accounts & Leaderboard)
 
 1. Create a new project on [Supabase](https://supabase.com).
-2. Enable **Anonymous Sign-Ins**:
+2. Enable **Email** (used internally for username-only accounts) and **Anonymous Sign-Ins** (for instant guests):
    - Go to **Authentication → Providers → Anonymous Sign-Ins** and toggle it **On**.
+   - Ensure **Authentication → Providers → Email** is enabled (KMates maps usernames internally to `<username>@kmates.local` with automatic confirmation via `SUPABASE_SERVICE_ROLE_KEY`, so players never see or enter an email).
 3. Run the database schema:
    - Open **SQL Editor**, paste the entire contents of `supabase/schema.sql`, and click **Run**.
 4. Copy your project credentials from **Settings → API** into `.env.local`:
