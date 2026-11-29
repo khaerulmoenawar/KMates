@@ -1,13 +1,17 @@
 import type { GameEngine } from "@/types/game";
 import { blackjackEngine } from "./blackjack/engine";
+import { chessEngine } from "./chess/engine";
+import { cockroachPokerEngine } from "./cockroach-poker/engine";
 import { codenamesEngine } from "./codenames/engine";
 import { connect4Engine } from "./connect-4/engine";
 import { fakeArtistEngine } from "./fake-artist/engine";
+import { herdMentalityEngine } from "./herd-mentality/engine";
 import { justOneEngine } from "./just-one/engine";
 import { liarsDiceEngine } from "./liars-dice/engine";
 import { loveLetterEngine } from "./love-letter/engine";
 import { ludoEngine } from "./ludo/engine";
 import { mrWhiteEngine } from "./mr-white/engine";
+import { oneNightWerewolfEngine } from "./one-night-werewolf/engine";
 import { skullEngine } from "./skull/engine";
 import { spyfallEngine } from "./spyfall/engine";
 import { ularTanggaEngine } from "./ular-tangga/engine";
@@ -36,6 +40,11 @@ export const GAME_ENGINES: Record<string, GameEngine<any, any, any>> = {
   skull: skullEngine,
   "liars-dice": liarsDiceEngine,
   blackjack: blackjackEngine,
+  // Phase 4
+  "one-night-werewolf": oneNightWerewolfEngine,
+  "herd-mentality": herdMentalityEngine,
+  "cockroach-poker": cockroachPokerEngine,
+  chess: chessEngine,
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

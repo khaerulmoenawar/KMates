@@ -310,13 +310,20 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "moon",
     supportsHiddenRoles: true,
     supportsBots: false,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "One Secret Night (+3 Center Cards)",
         points: [
-          "During the guided Night phase, Seers, Robbers, Troublemakers, and Werewolves perform secret actions.",
-          "At Dawn, debate who switched cards and cast one final vote.",
+          "Every player receives a starting role, with 3 extra cards placed face-down in the Center.",
+          "Players wake sequentially in secret: Werewolves spot each other (or peek 1 Center card if alone), Seer peeks, Robber steals a role, Troublemaker swaps two other players, Drunk swaps with Center, and Insomniac checks their final card.",
+        ],
+      },
+      {
+        title: "Dawn Debate & Single Vote",
+        points: [
+          "At Dawn, compare stories to figure out whose cards were swapped—you might not even be on the team you started on!",
+          "Village wins if at least one Werewolf is voted out (or if nobody dies when all Werewolves are in the Center).",
         ],
       },
     ],
@@ -492,13 +499,20 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "users",
     supportsHiddenRoles: false,
     supportsBots: false,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Match the Majority",
         points: [
-          "Everyone secretly submits an answer to a fun everyday question.",
-          "Players in the largest matching group score 1 point; a solo outlier takes the penalty token.",
+          "Every round poses a fun everyday question (available in English & Bahasa Indonesia!).",
+          "Everyone secretly submits the answer they think MOST people will pick. Players in the strictly largest matching group score +1 point!",
+          "Before locking points, the host can tap any two synonym cards to merge them.",
+        ],
+      },
+      {
+        title: "Avoid the Pink Cow",
+        points: [
+          "If exactly ONE player gives a unique solo answer, they receive the Pink Cow token—you cannot win the game while holding it!",
         ],
       },
     ],
@@ -516,13 +530,19 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "bug",
     supportsHiddenRoles: true,
     supportsBots: false,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Bluff or Tell the Truth",
         points: [
-          "Slide a card face-down to an opponent and declare a critter type—truthfully or as a bluff.",
-          "They must call True/False or peek and pass it onward. Collect 4 of the same critter and you lose.",
+          "Slide 1 critter card face-down from your hand to an opponent and declare a critter type—truthfully or as a bluff.",
+          "The target either guesses TRUE / FALSE, or chooses Peek & Pass Onward to secretly inspect the card and slide it to another unvisited player!",
+        ],
+      },
+      {
+        title: "Don't Collect 4 of a Kind",
+        points: [
+          "Whoever guesses wrong keeps the card face-up in front of them. Collect 4 of the SAME critter and you lose!",
         ],
       },
     ],
@@ -657,13 +677,19 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
     iconName: "crown",
     supportsHiddenRoles: false,
     supportsBots: true,
-    status: "coming_soon",
+    status: "playable",
     rules: [
       {
-        title: "How It Plays",
+        title: "Full Classic Rules",
         points: [
-          "Outmaneuver your opponent's army across the 64-square board to deliver checkmate.",
-          "Supports optional turn clocks and offline bot sparring.",
+          "Tap any of your pieces to reveal all legal destinations (green dots) and capture targets (crimson rings).",
+          "Includes Castling, En Passant, Pawn Promotion (Queen, Rook, Bishop, Knight), Check, Checkmate, and Stalemate detection.",
+        ],
+      },
+      {
+        title: "Flip Board & AI Sparring",
+        points: [
+          "Use Flip Board anytime in local play, or add an AI Bot to spar against the built-in tactical Alpha-Beta chess engine!",
         ],
       },
     ],

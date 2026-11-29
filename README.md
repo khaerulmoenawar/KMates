@@ -2,7 +2,7 @@
 
 A polished, mobile-first tabletop and party game website that runs seamlessly **online across multiple devices** (via Supabase Anonymous Auth, Realtime Broadcast + Presence, and strict RLS anti-cheat isolation) and **locally on a single shared device** (zero login, offline Pass-and-Play with Hold-to-Reveal privacy shields and AI bots).
 
-## Playable Games (13 Dual-Mode Games Ready)
+## Playable Games (17 Dual-Mode Games Ready)
 
 ### Phase 1
 - **Mr. White** — Secret word distribution, Undercover roles for larger groups, turn-by-turn clue timeline, secret or table voting, Mr. White's dramatic final guess, and local Pass-and-Play peeks.
@@ -24,7 +24,13 @@ A polished, mobile-first tabletop and party game website that runs seamlessly **
 - **Blackjack** — Multi-seat tabletop 21 against an automated dealer (hole card isolated in `serverSecrets`), Hit/Stand/Double Down, 3:2 natural payouts, and basic-strategy bots.
 - **Auto Language Detection (`EN` / `ID`)** — Automatically picks Bahasa Indonesia or English from the device's browser locale (defaulting to English) with a 1-tap `EN / ID` toggle in the header and Settings modal.
 
-Plus 11 additional curated catalog titles and `src/games/_template.tsx` ready for future batches.
+### Phase 4
+- **One Night Ultimate Werewolf** — Guided sequential Night powers (Werewolf, Minion, Seer, Robber, Troublemaker, Drunk, Insomniac), 3 hidden Center Cards, Dawn voting, and Before → After swap debrief.
+- **Herd Mentality** — 60 bilingual EN/ID crowd prompts, secret answer grouping, interactive host synonym merging, and the Pink Cow outlier penalty.
+- **Cockroach Poker** — 6 original tabletop critters, private hands, TRUE/FALSE challenges, Peek & Pass onward chains, and 4-of-a-kind swarm elimination.
+- **Chess** — Full 8×8 tactical chess with castling, en passant, pawn promotion, check/checkmate/stalemate detection, Flip Board, and a depth-3 Alpha-Beta AI bot.
+
+Plus 7 additional curated catalog titles and `src/games/_template.tsx` ready for future batches.
 
 ---
 

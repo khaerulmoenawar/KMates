@@ -66,6 +66,23 @@ const DYNAMIC_GAME_COMPONENTS: Record<string, ComponentType<GameComponentProps>>
     ssr: false,
     loading: GameModuleLoading,
   }),
+  // Phase 4
+  "one-night-werewolf": dynamic(() => import("./one-night-werewolf/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "herd-mentality": dynamic(() => import("./herd-mentality/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "cockroach-poker": dynamic(() => import("./cockroach-poker/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  chess: dynamic(() => import("./chess/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
 };
 
 export function getGamePlugin(gameId: string): GamePlugin | null {

@@ -550,6 +550,77 @@ const ID_CATALOG_OVERRIDES: Record<
       },
     ],
   },
+  "one-night-werewolf": {
+    tagline:
+      "Satu malam penuh pertukaran peran rahasia, diikuti satu voting pagi yang menentukan segalanya.",
+    rules: [
+      {
+        title: "Fase Malam & 3 Kartu Tengah",
+        points: [
+          "Setiap pemain bangun bergiliran di malam hari untuk menggunakan kemampuan rahasia: Serigala, Peramal, Pencuri, Pengacau, Pemabuk, atau Insomnia.",
+          "Peranmu bisa saja diam-diam ditukar sebelum pagi tiba!",
+        ],
+      },
+      {
+        title: "Debat Fajar & Voting Tunggal",
+        points: [
+          "Berdiskusilah saat pagi untuk melacak siapa yang ditukar, lalu lakukan SATU voting akhir.",
+          "Tim Desa menang jika minimal 1 Serigala tereliminasi (atau seri damai jika semua Serigala berada di 3 Kartu Tengah).",
+        ],
+      },
+    ],
+  },
+  "herd-mentality": {
+    tagline:
+      "Berpikir seperti mayoritas—samakan jawaban dengan kelompok terbanyak dan hindari Sapi Pink!",
+    rules: [
+      {
+        title: "Ikuti Kelompok Mayoritas",
+        points: [
+          "Semua pemain menjawab pertanyaan ringan secara rahasia. Kelompok jawaban terbanyak mendapat +1 poin!",
+          "Host dapat mengetuk 2 kartu jawaban sinonim untuk menggabungkannya sebelum mengunci poin.",
+        ],
+      },
+      {
+        title: "Hindari Sapi Pink",
+        points: [
+          "Jika hanya ada SATU orang dengan jawaban unik sendirian, ia mendapat Sapi Pink—kamu tak bisa menang selama masih memegangnya!",
+        ],
+      },
+    ],
+  },
+  "cockroach-poker": {
+    tagline:
+      "Geser kartu hewan tertutup dengan gertakan berani—tebak Benar/Bohong atau intip lalu oper!",
+    rules: [
+      {
+        title: "Jujur atau Gertak",
+        points: [
+          "Geser 1 kartu dari tanganmu secara tertutup ke lawan sambil menyebutkan jenis hewannya (boleh jujur atau bohong).",
+          "Penerima menebak BENAR/BOHONG, atau memilih Intip & Oper ke pemain lain yang belum melihat kartu itu!",
+        ],
+      },
+      {
+        title: "Jangan Kena 4 Jenis Sama",
+        points: [
+          "Yang salah menebak menyimpan kartu itu terbuka di mejanya. Pemain pertama yang mengumpulkan 4 hewan sejenis langsung kalah!",
+        ],
+      },
+    ],
+  },
+  chess: {
+    tagline:
+      "Duel taktis 8×8 klasik lengkap dengan rokade, en passant, promosi pion, dan bot AI.",
+    rules: [
+      {
+        title: "Aturan Catur Klasik",
+        points: [
+          "Ketuk bidakmu untuk melihat semua langkah legal (titik hijau & cincin merah tangkapan).",
+          "Mendukung Rokade, En Passant, Promosi Pion, Putar Papan, dan Bot AI taktis!",
+        ],
+      },
+    ],
+  },
 };
 
 export function localizeCatalogEntry(
