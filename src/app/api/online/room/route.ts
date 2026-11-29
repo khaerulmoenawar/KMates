@@ -49,8 +49,10 @@ export async function POST(request: Request) {
       const initialSettings = getDefaultSettingsForGame(getCatalogGame(activeGameId), 60);
 
       let roomRow: { id: string; code: string } | null = null;
+      let lastError: string | null = null;
+
       for (let attempt = 0; attempt < 8; attempt++) {
-        const candidate = generateRoomCode(4);
+        const candidate = generateRoomCode(4).trim().toUpperCase();
         const { data, error } = await admin
           .from("rooms")
           .insert({
@@ -63,43 +65,58 @@ export async function POST(request: Request) {
           .select("id, code")
           .single();
 
-        if (!error && data) {
-          roomRow = data;
+        if (!error && data?.id && data?.code) {
+          roomRow = { id: data.id, code: data.code.trim().toUpperCase() };
           break;
         }
+        lastError = error?.message ?? "Failed to create room.";
+        if (error?.code && error.code !== "23505") break;
       }
 
       if (!roomRow) {
         return NextResponse.json(
-          { error: "Could not allocate a unique 4-letter room code. Please retry." },
+          { error: lastError ?? "Could not allocate a unique 4-letter room code. Please retry." },
           { status: 500 }
         );
       }
 
-      const { error: playerErr } = await admin.from("players").insert({
-        room_id: roomRow.id,
-        user_id: user.id,
-        nickname,
-        avatar,
-        color,
-        is_host: true,
-        is_bot: false,
-        is_connected: true,
-        score: 0,
-        seat_order: 0,
-      });
+      const { data: hostRow, error: playerErr } = await admin
+        .from("players")
+        .insert({
+          room_id: roomRow.id,
+          user_id: user.id,
+          nickname,
+          avatar,
+          color,
+          is_host: true,
+          is_bot: false,
+          is_connected: true,
+          score: 0,
+          seat_order: 0,
+        })
+        .select("id")
+        .single();
 
-      if (playerErr) {
-        return NextResponse.json({ error: playerErr.message }, { status: 500 });
+      if (playerErr || !hostRow?.id) {
+        await admin.from("rooms").delete().eq("id", roomRow.id);
+        return NextResponse.json(
+          { error: playerErr?.message ?? "Could not create host seat." },
+          { status: 500 }
+        );
       }
 
-      await admin.from("public_game_state").upsert({
+      const { error: pubErr } = await admin.from("public_game_state").upsert({
         room_id: roomRow.id,
         game_id: activeGameId,
         phase: "lobby",
         version: 1,
         state: {},
       });
+
+      if (pubErr) {
+        await admin.from("rooms").delete().eq("id", roomRow.id);
+        return NextResponse.json({ error: pubErr.message }, { status: 500 });
+      }
 
       return NextResponse.json({ roomId: roomRow.id, code: roomRow.code });
     }

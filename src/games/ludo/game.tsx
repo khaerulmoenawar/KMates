@@ -389,7 +389,10 @@ export default function LudoGame({ session }: GameComponentProps) {
             </span>
             <div className="flex items-center gap-1.5">
               <CountdownPill endsAt={state.turnEndsAt} />
-              <span className="text-[11px] font-mono text-brass">4 ★</span>
+              <span className="inline-flex items-center gap-0.5 text-[11px] font-mono text-brass">
+                4
+                <Star className="w-3 h-3 fill-brass" />
+              </span>
             </div>
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-1 gap-1.5">
@@ -422,10 +425,11 @@ export default function LudoGame({ session }: GameComponentProps) {
                     <span className="text-xs font-semibold truncate">{p.nickname}</span>
                   </div>
                   <span
-                    className="font-mono text-xs font-bold shrink-0"
+                    className="inline-flex items-center gap-0.5 font-mono text-xs font-bold shrink-0"
                     style={{ color: theme.hex }}
                   >
-                    {finishedCount}/4 ★
+                    {finishedCount}/4
+                    <Star className="w-3 h-3 fill-current" />
                   </span>
                 </div>
               );

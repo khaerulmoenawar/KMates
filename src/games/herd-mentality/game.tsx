@@ -2,7 +2,15 @@
 
 import { useState, type FormEvent } from "react";
 import { motion } from "motion/react";
-import { Check, Merge, Send, ShieldCheck, Sparkles, Users } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  Merge,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Users,
+} from "lucide-react";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
@@ -232,7 +240,15 @@ export default function HerdMentalityGame({ session }: GameComponentProps) {
               >
                 <span>{p.nickname}</span>
                 <span className="font-mono font-bold text-brass">{state.scores[pid] ?? 0}</span>
-                {hasCow && <span title="Pink Cow">🐄</span>}
+                {hasCow && (
+                  <span
+                    title="Pink Cow"
+                    className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-crimson"
+                  >
+                    <AlertTriangle className="w-3 h-3" />
+                    COW
+                  </span>
+                )}
               </span>
             );
           })}
@@ -346,11 +362,13 @@ export default function HerdMentalityGame({ session }: GameComponentProps) {
                 </p>
               )}
               {isLoneCow && (
-                <p className="text-xs font-semibold text-crimson">
-                  🐄{" "}
-                  {isId
-                    ? "Jawaban Tunggal! Menerima Sapi Pink (tak bisa menang sambil memegangnya)"
-                    : "Lone Outlier! Takes the Pink Cow penalty token"}
+                <p className="text-xs font-semibold text-crimson flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>
+                    {isId
+                      ? "Jawaban Tunggal! Menerima Sapi Pink (tak bisa menang sambil memegangnya)"
+                      : "Lone Outlier! Takes the Pink Cow penalty token"}
+                  </span>
                 </p>
               )}
             </motion.button>

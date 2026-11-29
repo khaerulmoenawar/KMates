@@ -142,6 +142,8 @@ export interface GameOutcome {
   subheadline: string;
   winnerIds: string[];
   scoreDeltas: ScoreDelta;
+  /** Server-verified online trophy deltas keyed by userId (present only on completed ranked online matches) */
+  trophyDeltas?: Record<string, number>;
   highlights?: Array<{ label: string; value: string }>;
 }
 

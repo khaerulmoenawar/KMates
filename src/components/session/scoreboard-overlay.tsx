@@ -10,11 +10,12 @@ import { RoundRecapOverlay } from "@/components/session/round-recap-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import { useAuth } from "@/context/auth-context";
 import { useOptionalGameSession } from "@/context/game-session-context";
 import { useSettings } from "@/context/settings-context";
 import { getCatalogGame } from "@/games/catalog";
 import { soundFx } from "@/lib/engines/audio";
-import { layoutPositionTransition, phaseTransition } from "@/lib/motion";
+import { layoutPositionTransition, phaseTransition, tactileSpring } from "@/lib/motion";
 import type { GameOutcome, Player, RoomSettings } from "@/types/game";
 
 interface ScoreboardOverlayProps {
@@ -35,6 +36,7 @@ export function ScoreboardOverlay({
   extraContent,
 }: ScoreboardOverlayProps) {
   const { liteMode, prefersReducedMotion, locale, t } = useSettings();
+  const { account, openLeaderboardModal, openProfileModal, refreshAccount } = useAuth();
   const session = useOptionalGameSession();
   const isId = locale === "id";
 
@@ -45,10 +47,20 @@ export function ScoreboardOverlay({
   const activeGame = session?.room
     ? getCatalogGame(session.room.activeGameId)
     : undefined;
+  const isOnlineMatch = session?.mode === "online";
+  const trophyDeltas = outcome.trophyDeltas ?? {};
+  const myTrophyDelta =
+    isOnlineMatch && account.profile
+      ? trophyDeltas[account.profile.id]
+      : undefined;
 
   useEffect(() => {
     if (isBetweenRounds) return;
     soundFx.play("winFanfare");
+
+    if (isOnlineMatch) {
+      void refreshAccount();
+    }
 
     if (liteMode || prefersReducedMotion) return;
 
@@ -62,7 +74,7 @@ export function ScoreboardOverlay({
     }, 180);
 
     return () => window.clearTimeout(timer);
-  }, [isBetweenRounds, liteMode, prefersReducedMotion]);
+  }, [isBetweenRounds, isOnlineMatch, liteMode, prefersReducedMotion, refreshAccount]);
 
   // If this match is multi-round / Best-of-3 and NOT finished yet, show animated Between-Round Recap!
   if (isBetweenRounds && matchSeries && session) {
@@ -135,29 +147,70 @@ export function ScoreboardOverlay({
           </p>
         </div>
 
+        {/* Animated Personal Online Trophy Payout Badge */}
+        {typeof myTrophyDelta === "number" && (
+          <motion.div
+            initial={liteMode ? { opacity: 0 } : { opacity: 0, scale: 0.72, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={liteMode ? { duration: 0.1 } : tactileSpring}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl border bg-table-elevated/90"
+            style={{
+              borderColor:
+                myTrophyDelta > 0
+                  ? "rgba(56, 178, 122, 0.45)"
+                  : myTrophyDelta < 0
+                    ? "rgba(224, 82, 82, 0.45)"
+                    : "rgba(255, 255, 255, 0.12)",
+            }}
+          >
+            <Trophy className="w-4 h-4 text-brass" />
+            <span
+              className={
+                myTrophyDelta > 0
+                  ? "font-mono text-sm font-bold text-emerald"
+                  : myTrophyDelta < 0
+                    ? "font-mono text-sm font-bold text-crimson"
+                    : "font-mono text-sm font-bold text-ink-secondary"
+              }
+            >
+              {myTrophyDelta > 0 ? `+${myTrophyDelta}` : myTrophyDelta}{" "}
+              {isId ? "Trofi Online" : "Online Trophies"}
+            </span>
+          </motion.div>
+        )}
+
         {/* Winner Avatars */}
         {winners.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            {winners.map((w) => (
-              <div
-                key={w.id}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-table-elevated border border-white/10"
-              >
-                <AvatarBadge
-                  avatar={w.avatar}
-                  color={w.color}
-                  size="xs"
-                  isBot={w.isBot}
-                  isActiveTurn
-                />
-                <span className="text-sm font-semibold text-ink-primary">{w.nickname}</span>
-                {(outcome.scoreDeltas[w.id] ?? 0) > 0 && (
-                  <span className="font-mono text-xs font-bold text-emerald">
-                    +{outcome.scoreDeltas[w.id]}
-                  </span>
-                )}
-              </div>
-            ))}
+            {winners.map((w) => {
+              const tDelta = isOnlineMatch ? trophyDeltas[w.userId] : undefined;
+              return (
+                <div
+                  key={w.id}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-table-elevated border border-white/10"
+                >
+                  <AvatarBadge
+                    avatar={w.avatar}
+                    color={w.color}
+                    size="xs"
+                    isBot={w.isBot}
+                    isActiveTurn
+                  />
+                  <span className="text-sm font-semibold text-ink-primary">{w.nickname}</span>
+                  {(outcome.scoreDeltas[w.id] ?? 0) > 0 && (
+                    <span className="font-mono text-xs font-bold text-emerald">
+                      +{outcome.scoreDeltas[w.id]}
+                    </span>
+                  )}
+                  {typeof tDelta === "number" && tDelta !== 0 && (
+                    <span className="inline-flex items-center gap-0.5 font-mono text-xs font-bold text-brass">
+                      <Trophy className="w-3 h-3" />
+                      {tDelta > 0 ? `+${tDelta}` : tDelta}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
 
@@ -199,12 +252,22 @@ export function ScoreboardOverlay({
           {sortedPlayers.map((player, index) => {
             const delta = outcome.scoreDeltas[player.id] ?? 0;
             const seriesPts = matchSeries?.seriesScores[player.id] ?? 0;
+            const tDelta = isOnlineMatch ? trophyDeltas[player.userId] : undefined;
+            const canViewProfile = isOnlineMatch && !player.isBot && typeof tDelta === "number";
+
             return (
               <motion.div
                 key={player.id}
                 layout="position"
                 transition={layoutPositionTransition(liteMode)}
-                className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-table-elevated/60 border border-white/10"
+                onClick={
+                  canViewProfile ? () => openProfileModal(player.userId) : undefined
+                }
+                className={
+                  canViewProfile
+                    ? "flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-table-elevated/60 border border-white/10 hover:border-brass/40 transition-colors cursor-pointer"
+                    : "flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-table-elevated/60 border border-white/10"
+                }
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="w-6 text-center font-mono text-xs font-bold text-ink-muted">
@@ -225,6 +288,23 @@ export function ScoreboardOverlay({
                   </span>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
+                  {typeof tDelta === "number" && (
+                    <motion.span
+                      initial={liteMode ? false : { opacity: 0, y: 6, scale: 0.85 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={tactileSpring}
+                      className={
+                        tDelta > 0
+                          ? "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald/15 text-emerald font-mono text-xs font-bold"
+                          : tDelta < 0
+                            ? "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-crimson/15 text-crimson font-mono text-xs font-bold"
+                            : "inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/6 text-ink-muted font-mono text-xs font-bold"
+                      }
+                    >
+                      <Trophy className="w-3 h-3 text-brass" />
+                      {tDelta > 0 ? `+${tDelta}` : tDelta}
+                    </motion.span>
+                  )}
                   {delta > 0 && (
                     <span className="font-mono text-xs font-semibold text-emerald">
                       +{delta}
@@ -242,7 +322,7 @@ export function ScoreboardOverlay({
 
       {session && <ReactionBar onSend={session.broadcastReaction} />}
 
-      {/* Frictionless 3-Action Replay Bar */}
+      {/* Frictionless Replay & Leaderboard Bar */}
       <div className="space-y-2.5 pb-4">
         {isHost ? (
           <>
@@ -250,7 +330,7 @@ export function ScoreboardOverlay({
               <RotateCcw className="w-4 h-4" />
               {isId ? "Main Lagi (Setelan Sama)" : "Play Again (Same Settings)"}
             </Button>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {session && activeGame && (
                 <Button
                   variant="secondary"
@@ -258,9 +338,17 @@ export function ScoreboardOverlay({
                   onClick={() => setChangeRoundsOpen(true)}
                 >
                   <SlidersHorizontal className="w-4 h-4 text-brass" />
-                  {isId ? "Ubah Jumlah Ronde" : "Change Round Count"}
+                  {isId ? "Ubah Ronde" : "Rounds"}
                 </Button>
               )}
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => openLeaderboardModal(activeGame?.id)}
+              >
+                <Trophy className="w-4 h-4 text-brass" />
+                {isId ? "Peringkat" : "View Leaderboard"}
+              </Button>
               <Button
                 variant="secondary"
                 size="md"
@@ -273,8 +361,19 @@ export function ScoreboardOverlay({
             </div>
           </>
         ) : (
-          <div className="text-center py-3 text-sm text-ink-secondary surface-inset rounded-2xl">
-            {t("waitingForHostNext")}
+          <div className="space-y-2.5">
+            <Button
+              variant="secondary"
+              size="lg"
+              className="w-full"
+              onClick={() => openLeaderboardModal(activeGame?.id)}
+            >
+              <Trophy className="w-4 h-4 text-brass" />
+              {isId ? "Lihat Papan Peringkat" : "View Leaderboard"}
+            </Button>
+            <div className="text-center py-3 text-sm text-ink-secondary surface-inset rounded-2xl">
+              {t("waitingForHostNext")}
+            </div>
           </div>
         )}
       </div>

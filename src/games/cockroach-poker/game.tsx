@@ -14,6 +14,7 @@ import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
 import { DealtCard } from "@/components/ui/dealt-card";
+import { CritterSvg } from "@/components/ui/game-vector-glyph";
 import { ShakeBox } from "@/components/ui/phase-stage";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
@@ -182,7 +183,11 @@ export default function CockroachPokerGame({ session }: GameComponentProps) {
                             : "bg-table-elevated border-white/10 text-ink-primary"
                         )}
                       >
-                        <span>{CRITTERS[critter].glyph}</span>
+                        <CritterSvg
+                          critter={critter}
+                          color={CRITTERS[critter].color}
+                          className="w-3.5 h-3.5"
+                        />
                         <span>{cnt}/4</span>
                       </span>
                     )
@@ -219,13 +224,13 @@ export default function CockroachPokerGame({ session }: GameComponentProps) {
                           setSelectedCard(c);
                         }}
                         className={cn(
-                          "min-h-[58px] px-2.5 py-2 rounded-xl border flex flex-col items-center justify-center gap-0.5 cursor-pointer disabled:opacity-30",
+                          "min-h-[58px] px-2.5 py-2 rounded-xl border flex flex-col items-center justify-center gap-1 cursor-pointer disabled:opacity-30",
                           chosen
                             ? "bg-brass/20 border-brass text-ink-primary"
                             : "bg-table-elevated border-white/10 text-ink-secondary"
                         )}
                       >
-                        <span className="text-lg">{CRITTERS[c].glyph}</span>
+                        <CritterSvg critter={c} color={CRITTERS[c].color} className="w-5 h-5" />
                         <span className="text-[11px] font-semibold">
                           {critterLabel(c)} ({count})
                         </span>
@@ -256,7 +261,7 @@ export default function CockroachPokerGame({ session }: GameComponentProps) {
                           className={cn(
                             "min-h-[40px] px-3 rounded-xl text-xs font-semibold border cursor-pointer",
                             selectedTarget === id
-                              ? "bg-brass text-[#12161D] border-brass"
+                              ? "bg-brass text-[#0D0F14] border-brass"
                               : "bg-table-elevated text-ink-primary border-white/10"
                           )}
                         >
@@ -278,13 +283,18 @@ export default function CockroachPokerGame({ session }: GameComponentProps) {
                       type="button"
                       onClick={() => setSelectedClaim(c)}
                       className={cn(
-                        "min-h-[38px] px-2.5 rounded-xl text-xs font-semibold border cursor-pointer",
+                        "min-h-[38px] px-2.5 rounded-xl text-xs font-semibold border cursor-pointer inline-flex items-center gap-1.5",
                         selectedClaim === c
-                          ? "bg-emerald text-[#0b1712] border-emerald"
-                          : "bg-table-elevated text-ink-secondary border-white/8"
+                          ? "bg-emerald text-[#091510] border-emerald"
+                          : "bg-table-elevated text-ink-secondary border-white/10"
                       )}
                     >
-                      {CRITTERS[c].glyph} {critterLabel(c)}
+                      <CritterSvg
+                        critter={c}
+                        color={selectedClaim === c ? "#091510" : CRITTERS[c].color}
+                        className="w-4 h-4"
+                      />
+                      <span>{critterLabel(c)}</span>
                     </button>
                   ))}
                 </div>
@@ -332,10 +342,20 @@ export default function CockroachPokerGame({ session }: GameComponentProps) {
               {playerMap.get(state.inTransit.fromId)?.nickname} →{" "}
               {playerMap.get(state.inTransit.toId)?.nickname}
             </p>
-            <div className="py-2 space-y-1">
-              <span className="text-5xl block">
-                {CRITTERS[state.inTransit.claimedCritter].glyph}
-              </span>
+            <div className="py-2 space-y-2">
+              <div
+                className="w-16 h-16 mx-auto rounded-2xl border flex items-center justify-center"
+                style={{
+                  backgroundColor: `${CRITTERS[state.inTransit.claimedCritter].color}1F`,
+                  borderColor: `${CRITTERS[state.inTransit.claimedCritter].color}55`,
+                }}
+              >
+                <CritterSvg
+                  critter={state.inTransit.claimedCritter}
+                  color={CRITTERS[state.inTransit.claimedCritter].color}
+                  className="w-10 h-10"
+                />
+              </div>
               <h2 className="font-display text-2xl font-bold">
                 &ldquo;
                 {isId
@@ -352,10 +372,19 @@ export default function CockroachPokerGame({ session }: GameComponentProps) {
                     <p className="text-[11px] font-mono uppercase text-brass">
                       {isId ? "Kartu Aslinya Adalah:" : "True Card Under the Table:"}
                     </p>
-                    <p className="font-display text-2xl font-bold mt-1">
-                      {mySecret?.peekedTransitCritter
-                        ? `${CRITTERS[mySecret.peekedTransitCritter].glyph} ${critterLabel(mySecret.peekedTransitCritter)}`
-                        : "—"}
+                    <p className="font-display text-2xl font-bold mt-1 inline-flex items-center justify-center gap-2">
+                      {mySecret?.peekedTransitCritter ? (
+                        <>
+                          <CritterSvg
+                            critter={mySecret.peekedTransitCritter}
+                            color={CRITTERS[mySecret.peekedTransitCritter].color}
+                            className="w-6 h-6"
+                          />
+                          <span>{critterLabel(mySecret.peekedTransitCritter)}</span>
+                        </>
+                      ) : (
+                        "—"
+                      )}
                     </p>
                   </div>
 
@@ -372,7 +401,7 @@ export default function CockroachPokerGame({ session }: GameComponentProps) {
                           className={cn(
                             "min-h-[40px] px-3 rounded-xl text-xs font-semibold border cursor-pointer",
                             selectedTarget === id
-                              ? "bg-brass text-[#12161D] border-brass"
+                              ? "bg-brass text-[#0D0F14] border-brass"
                               : "bg-table-elevated text-ink-primary border-white/10"
                           )}
                         >
@@ -393,13 +422,18 @@ export default function CockroachPokerGame({ session }: GameComponentProps) {
                           type="button"
                           onClick={() => setSelectedClaim(c)}
                           className={cn(
-                            "min-h-[38px] px-2.5 rounded-xl text-xs font-semibold border cursor-pointer",
+                            "min-h-[38px] px-2.5 rounded-xl text-xs font-semibold border cursor-pointer inline-flex items-center gap-1.5",
                             selectedClaim === c
-                              ? "bg-emerald text-[#0b1712] border-emerald"
-                              : "bg-table-elevated text-ink-secondary border-white/8"
+                              ? "bg-emerald text-[#091510] border-emerald"
+                              : "bg-table-elevated text-ink-secondary border-white/10"
                           )}
                         >
-                          {CRITTERS[c].glyph} {critterLabel(c)}
+                          <CritterSvg
+                            critter={c}
+                            color={selectedClaim === c ? "#091510" : CRITTERS[c].color}
+                            className="w-4 h-4"
+                          />
+                          <span>{critterLabel(c)}</span>
                         </button>
                       ))}
                     </div>

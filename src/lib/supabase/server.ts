@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
-function normalizeSupabaseUrl(raw: string | undefined): string {
+export function normalizeSupabaseUrl(raw: string | undefined): string {
   if (!raw) return "";
   return raw
     .trim()
@@ -10,11 +10,16 @@ function normalizeSupabaseUrl(raw: string | undefined): string {
     .replace(/\/+$/, "");
 }
 
-export function isServerSupabaseConfigured(): boolean {
+export function isPublicSupabaseConfigured(): boolean {
   return Boolean(
     normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL) &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
+  );
+}
+
+export function isServerSupabaseConfigured(): boolean {
+  return Boolean(
+    isPublicSupabaseConfigured() && process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()
   );
 }
 
@@ -47,14 +52,35 @@ export async function createSupabaseServerClient(): Promise<SupabaseClient> {
 }
 
 /**
- * Authoritative secret/service-role client used ONLY in server route handlers
- * to deal isolated per-player private states and validate hidden guesses.
- * Supports both modern `sb_secret_...` keys and legacy `service_role` JWTs.
+ * Creates a request-scoped Supabase client authenticated with an explicit user JWT.
+ * Useful right after anonymous sign-in before browser cookies propagate.
+ */
+export function createSupabaseTokenClient(accessToken: string): SupabaseClient {
+  return createClient(
+    normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL),
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!.trim(),
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+      global: {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      },
+    }
+  );
+}
+
+/**
+ * Authoritative secret/service-role client used ONLY in trusted server handlers
+ * to deal isolated per-player private states, confirm username accounts, and record match trophies.
  */
 export function createSupabaseAdminClient(): SupabaseClient {
   if (!isServerSupabaseConfigured()) {
     throw new Error(
-      "Server Supabase Secret Key missing. Set SUPABASE_SERVICE_ROLE_KEY (your sb_secret_... or service_role key) in .env.local or Vercel Environment Variables."
+      "Server Supabase Secret Key missing. Set SUPABASE_SERVICE_ROLE_KEY in .env.local or Vercel Environment Variables."
     );
   }
   return createClient(
@@ -70,19 +96,21 @@ export function createSupabaseAdminClient(): SupabaseClient {
 }
 
 /**
- * Verifies the authenticated Supabase user from SSR cookies OR Authorization Bearer header.
- * Supporting both prevents first-request race conditions immediately after anonymous sign-in.
+ * Verifies the authenticated Supabase user from an explicit Bearer token or SSR cookies.
  */
-export async function getVerifiedRequestUser(request: Request): Promise<User | null> {
-  const authHeader = request.headers.get("authorization");
-  if (authHeader?.toLowerCase().startsWith("bearer ")) {
-    const token = authHeader.slice(7).trim();
-    if (token) {
-      const admin = createSupabaseAdminClient();
-      const { data, error } = await admin.auth.getUser(token);
-      if (!error && data.user) {
-        return data.user;
-      }
+export async function getVerifiedUserFromTokenOrCookies(
+  accessToken?: string | null
+): Promise<User | null> {
+  if (!isPublicSupabaseConfigured()) return null;
+
+  const trimmed = accessToken?.trim();
+  if (trimmed) {
+    const client = isServerSupabaseConfigured()
+      ? createSupabaseAdminClient()
+      : createSupabaseTokenClient(trimmed);
+    const { data, error } = await client.auth.getUser(trimmed);
+    if (!error && data.user) {
+      return data.user;
     }
   }
 
@@ -90,4 +118,15 @@ export async function getVerifiedRequestUser(request: Request): Promise<User | n
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
   return data.user;
+}
+
+/**
+ * Verifies the authenticated Supabase user from SSR cookies OR Authorization Bearer header.
+ */
+export async function getVerifiedRequestUser(request: Request): Promise<User | null> {
+  const authHeader = request.headers.get("authorization");
+  const token = authHeader?.toLowerCase().startsWith("bearer ")
+    ? authHeader.slice(7).trim()
+    : null;
+  return getVerifiedUserFromTokenOrCookies(token);
 }

@@ -20,10 +20,12 @@ import { GameBrowser } from "@/components/catalog/game-browser";
 import { ReactionBar } from "@/components/session/floating-reactions";
 import { MatchSettingsPanel } from "@/components/session/match-settings-panel";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
+import { AvatarSvg } from "@/components/ui/avatar-svg";
 import { Button } from "@/components/ui/button";
 import { GameIcon } from "@/components/ui/game-icon";
 import { Modal } from "@/components/ui/modal";
 import { QrCode } from "@/components/ui/qr-code";
+import { useAuth } from "@/context/auth-context";
 import { useSettings } from "@/context/settings-context";
 import { getCatalogGame } from "@/games/catalog";
 import { PLAYER_AVATARS, PLAYER_COLORS } from "@/lib/constants";
@@ -40,6 +42,7 @@ interface LobbyViewProps {
 
 export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
   const { liteMode, locale, t } = useSettings();
+  const { openProfileModal } = useAuth();
   const [gamePickerOpen, setGamePickerOpen] = useState(false);
   const [newPlayerName, setNewPlayerName] = useState("");
   const [newPlayerAvatar, setNewPlayerAvatar] = useState(PLAYER_AVATARS[4].id);
@@ -53,11 +56,11 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
     getCatalogGame("mr-white")!;
   const activeGame = localizeCatalogEntry(rawActiveGame, locale);
 
-  const roomCode = session.room?.code ?? "LOCL";
+  const roomCode = (session.room?.code ?? "LOCL").trim().toUpperCase();
   const shareUrl =
     typeof window !== "undefined"
-      ? `${window.location.origin}/play/${roomCode}`
-      : `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/play/${roomCode}`;
+      ? `${window.location.origin}/room/${roomCode}`
+      : `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/room/${roomCode}`;
 
   const playerCount = session.players.length;
   const needsMorePlayers = playerCount < activeGame.minPlayers;
@@ -232,9 +235,19 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                       />
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <p className="text-sm font-semibold text-ink-primary truncate">
-                            {player.nickname}
-                          </p>
+                          {session.mode === "online" && !player.isBot ? (
+                            <button
+                              type="button"
+                              onClick={() => openProfileModal(player.userId)}
+                              className="text-sm font-semibold text-ink-primary hover:text-brass truncate transition-colors cursor-pointer text-left"
+                            >
+                              {player.nickname}
+                            </button>
+                          ) : (
+                            <p className="text-sm font-semibold text-ink-primary truncate">
+                              {player.nickname}
+                            </p>
+                          )}
                           {player.isHost && (
                             <Crown className="w-3.5 h-3.5 text-brass shrink-0" />
                           )}
@@ -271,7 +284,7 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                           }}
                           className="min-h-[38px] min-w-[38px] rounded-lg text-xs text-ink-secondary hover:text-ink-primary hover:bg-white/6 cursor-pointer"
                         >
-                          ↻
+                          Next
                         </button>
                       )}
                       {((session.mode === "local" && playerCount > 2) ||
@@ -294,7 +307,7 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
               })}
             </div>
 
-            {/* Live Tabletop Emoji Reactions in Lobby */}
+            {/* Live Tabletop Vector Reactions in Lobby */}
             <ReactionBar onSend={session.broadcastReaction} />
 
             {/* Add Local Player Form (Local Mode Only) */}
@@ -326,24 +339,28 @@ export function LobbyView({ session, onOpenRules }: LobbyViewProps) {
                   </Button>
                 </div>
 
-                {/* Compact Avatar & Color Strip */}
+                {/* Compact Vector Avatar & Color Strip */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                   <div className="flex items-center gap-1 overflow-x-auto">
-                    {PLAYER_AVATARS.slice(0, 10).map((av) => (
-                      <button
-                        key={av.id}
-                        type="button"
-                        onClick={() => setNewPlayerAvatar(av.id)}
-                        className={cn(
-                          "w-9 h-9 rounded-lg flex items-center justify-center text-base cursor-pointer border transition-colors",
-                          newPlayerAvatar === av.id
-                            ? "bg-brass/20 border-brass"
-                            : "bg-table-elevated/50 border-white/6"
-                        )}
-                      >
-                        {av.glyph}
-                      </button>
-                    ))}
+                    {PLAYER_AVATARS.filter((a) => a.id !== "bot")
+                      .slice(0, 10)
+                      .map((av) => (
+                        <button
+                          key={av.id}
+                          type="button"
+                          aria-label={av.label}
+                          title={av.label}
+                          onClick={() => setNewPlayerAvatar(av.id)}
+                          className={cn(
+                            "w-9 h-9 p-1.5 rounded-lg flex items-center justify-center cursor-pointer border transition-colors",
+                            newPlayerAvatar === av.id
+                              ? "bg-brass/20 border-brass"
+                              : "bg-table-elevated/50 border-white/10"
+                          )}
+                        >
+                          <AvatarSvg avatarId={av.id} color={newPlayerColor} />
+                        </button>
+                      ))}
                   </div>
                   <div className="flex items-center gap-1.5">
                     {PLAYER_COLORS.slice(0, 8).map((hex) => (

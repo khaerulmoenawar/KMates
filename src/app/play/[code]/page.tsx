@@ -6,6 +6,7 @@ interface OnlineRoomPageProps {
 
 export default async function OnlineRoomPage({ params }: OnlineRoomPageProps) {
   const { code } = await params;
+  const normalizedCode = decodeURIComponent(code).trim().toUpperCase();
 
-  return <GameSessionShell mode="online" roomCode={code.toUpperCase()} />;
+  return <GameSessionShell mode="online" roomCode={normalizedCode} />;
 }

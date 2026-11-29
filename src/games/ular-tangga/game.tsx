@@ -5,12 +5,12 @@ import { motion } from "motion/react";
 import { Bot, Crown, Dices, Sparkles } from "lucide-react";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
+import { AvatarSvg } from "@/components/ui/avatar-svg";
 import { Button } from "@/components/ui/button";
 import { CountdownPill } from "@/components/ui/countdown-pill";
 import { ShakeBox } from "@/components/ui/phase-stage";
 import { TactileDie } from "@/components/ui/tactile-die";
 import { useSettings } from "@/context/settings-context";
-import { getAvatarGlyph } from "@/lib/constants";
 import { soundFx } from "@/lib/engines/audio";
 import {
   getUlarTanggaGridSquares,
@@ -363,11 +363,15 @@ export default function UlarTanggaGame({ session }: GameComponentProps) {
                     }
                     style={{ backgroundColor: player.color }}
                     className={cn(
-                      "w-[74%] h-[74%] min-w-[22px] min-h-[22px] rounded-full border-2 border-[#0D1117] shadow-md flex items-center justify-center text-[11px] sm:text-xs",
+                      "w-[74%] h-[74%] min-w-[22px] min-h-[22px] p-0.5 rounded-full border-2 border-[#0D0F14] shadow-md flex items-center justify-center",
                       isActive && "ring-2 ring-brass/80"
                     )}
                   >
-                    <span>{getAvatarGlyph(player.isBot ? "bot" : player.avatar)}</span>
+                    <AvatarSvg
+                      avatarId={player.isBot ? "bot" : player.avatar}
+                      color="#0D0F14"
+                      className="w-full h-full"
+                    />
                   </motion.div>
                 </motion.div>
               );

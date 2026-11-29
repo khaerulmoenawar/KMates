@@ -1,25 +1,19 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Bot, Coins, Hand, Layers, Plus, Sparkles } from "lucide-react";
+import { Bot, Check, Coins, Hand, Layers, Plus, Sparkles } from "lucide-react";
 import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
 import { CountdownPill } from "@/components/ui/countdown-pill";
 import { DealtCard } from "@/components/ui/dealt-card";
+import { CardSuitSvg } from "@/components/ui/game-vector-glyph";
 import { ShakeBox } from "@/components/ui/phase-stage";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
 import { cn } from "@/lib/utils";
 import type { GameComponentProps } from "@/types/game";
 import type { BlackjackPublicState, PlayingCard } from "./engine";
-
-const SUIT_SYMBOL: Record<PlayingCard["suit"], string> = {
-  S: "♠",
-  H: "♥",
-  D: "♦",
-  C: "♣",
-};
 
 function PlayingCardView({
   card,
@@ -65,11 +59,11 @@ function PlayingCardView({
               </span>
               <span
                 className={cn(
-                  "text-lg sm:text-xl leading-none",
+                  "inline-flex items-center justify-center leading-none",
                   isRed ? "text-[#C83737]" : "text-[#141A22]"
                 )}
               >
-                {SUIT_SYMBOL[card.suit]}
+                <CardSuitSvg suit={card.suit} className="w-4 h-4 sm:w-5 sm:h-5" />
               </span>
               <span
                 className={cn(
@@ -277,8 +271,9 @@ export default function BlackjackGame({ session }: GameComponentProps) {
                     </Button>
                   )}
                   {seat.betLocked && (
-                    <p className="text-[11px] font-mono text-emerald text-center">
-                      ✓ {isId ? "Taruhan Terkunci" : "Bet Locked"}
+                    <p className="inline-flex w-full items-center justify-center gap-1 text-[11px] font-mono text-emerald">
+                      <Check className="w-3.5 h-3.5" />
+                      {isId ? "Taruhan Terkunci" : "Bet Locked"}
                     </p>
                   )}
                 </div>

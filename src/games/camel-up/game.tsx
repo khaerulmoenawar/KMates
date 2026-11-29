@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
   Bot,
+  Check,
   Coins,
   Dices,
   Flag,
@@ -17,6 +18,7 @@ import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
 import { CountdownPill } from "@/components/ui/countdown-pill";
+import { CamelTokenSvg } from "@/components/ui/game-vector-glyph";
 import { ShakeBox } from "@/components/ui/phase-stage";
 import { TactileDie } from "@/components/ui/tactile-die";
 import { useSettings } from "@/context/settings-context";
@@ -205,8 +207,9 @@ export default function CamelUpGame({ session }: GameComponentProps) {
                     >
                       {delta > 0 ? `+${delta}` : delta}
                     </span>
-                    <span className="text-brass font-bold">
-                      {state.coins[pid] ?? 0} 🪙
+                    <span className="text-brass font-bold inline-flex items-center gap-1">
+                      <Coins className="w-3.5 h-3.5" />
+                      {state.coins[pid] ?? 0}
                     </span>
                   </div>
                 </div>
@@ -410,10 +413,10 @@ export default function CamelUpGame({ session }: GameComponentProps) {
                         : getSpring(liteMode)
                     }
                     style={{ backgroundColor: CAMEL_META[camel].hex }}
-                    className="w-8 h-6 sm:w-10 sm:h-7 rounded-lg border-2 border-[#0D1117] shadow-md flex items-center justify-center text-xs sm:text-sm"
+                    className="w-8 h-6 sm:w-10 sm:h-7 rounded-lg border-2 border-[#0D0F14] shadow-md flex items-center justify-center"
                     title={`${CAMEL_META[camel].name} (#${space})`}
                   >
-                    <span className="drop-shadow-sm">{CAMEL_META[camel].glyph}</span>
+                    <CamelTokenSvg color="#0D0F14" className="w-4 h-4 sm:w-5 sm:h-5" />
                   </motion.div>
                 </motion.div>
               );
@@ -568,12 +571,19 @@ export default function CamelUpGame({ session }: GameComponentProps) {
                         }}
                         className="min-h-[54px] rounded-xl border-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer disabled:opacity-30"
                       >
-                        <span className="text-sm">{CAMEL_META[c].glyph}</span>
+                        <CamelTokenSvg color={CAMEL_META[c].hex} className="w-4 h-4" />
                         <span
-                          className="font-mono text-xs font-extrabold"
+                          className="inline-flex items-center gap-0.5 font-mono text-xs font-extrabold"
                           style={{ color: CAMEL_META[c].hex }}
                         >
-                          {topVal ? `${topVal}🪙` : "—"}
+                          {topVal ? (
+                            <>
+                              {topVal}
+                              <Coins className="w-3 h-3" />
+                            </>
+                          ) : (
+                            "—"
+                          )}
                         </span>
                       </button>
                     );
@@ -645,11 +655,17 @@ export default function CamelUpGame({ session }: GameComponentProps) {
                             });
                           }}
                           style={{ borderColor: CAMEL_META[c].hex }}
-                          className="min-h-[46px] rounded-xl border-2 bg-table-elevated flex flex-col items-center justify-center cursor-pointer disabled:opacity-25"
+                          className="min-h-[46px] rounded-xl border-2 bg-table-elevated flex flex-col items-center justify-center gap-0.5 cursor-pointer disabled:opacity-25"
                         >
-                          <span className="text-sm">{CAMEL_META[c].glyph}</span>
-                          <span className="text-[9px] font-mono text-ink-secondary">
-                            {used ? "✓" : isId ? CAMEL_META[c].nameId.slice(0, 3) : CAMEL_META[c].name.slice(0, 3)}
+                          <CamelTokenSvg color={CAMEL_META[c].hex} className="w-4 h-4" />
+                          <span className="inline-flex items-center justify-center text-[9px] font-mono text-ink-secondary">
+                            {used ? (
+                              <Check className="w-3 h-3 text-emerald" />
+                            ) : isId ? (
+                              CAMEL_META[c].nameId.slice(0, 3)
+                            ) : (
+                              CAMEL_META[c].name.slice(0, 3)
+                            )}
                           </span>
                         </button>
                       );

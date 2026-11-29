@@ -335,10 +335,22 @@ export default function CodenamesGame({ session }: GameComponentProps) {
                 })}
               </div>
               <div className="flex items-center justify-center gap-3 text-[10px] font-mono text-ink-secondary">
-                <span className="text-crimson">■ Red</span>
-                <span className="text-cobalt">■ Blue</span>
-                <span className="text-ink-muted">■ Neutral</span>
-                <span className="text-brass">☠ Assassin</span>
+                <span className="inline-flex items-center gap-1 text-crimson">
+                  <span className="w-2 h-2 rounded-xs bg-crimson inline-block" />
+                  Red
+                </span>
+                <span className="inline-flex items-center gap-1 text-cobalt">
+                  <span className="w-2 h-2 rounded-xs bg-cobalt inline-block" />
+                  Blue
+                </span>
+                <span className="inline-flex items-center gap-1 text-ink-muted">
+                  <span className="w-2 h-2 rounded-xs bg-ink-muted inline-block" />
+                  Neutral
+                </span>
+                <span className="inline-flex items-center gap-1 text-brass">
+                  <Skull className="w-3 h-3" />
+                  Assassin
+                </span>
               </div>
             </div>
           )}

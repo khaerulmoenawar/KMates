@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCatalogGame } from "@/games/catalog";
 import { getGameEngine } from "@/games/engines";
+import { recordOnlineMatchResultsServer } from "@/lib/leaderboard/server-payout";
 import {
   advanceSeriesOnRoundEnd,
   createInitialMatchSeries,
@@ -148,6 +149,42 @@ export async function POST(request: Request) {
     }
 
     const nextVersion = (pubRow.version ?? 1) + 1;
+    let finalOutcome = nextBundle.outcome ?? null;
+
+    const justFinishedRound =
+      pubRow.phase !== "gameover" &&
+      nextBundle.phase === "gameover" &&
+      Boolean(finalOutcome);
+
+    if (justFinishedRound && finalOutcome) {
+      await admin.from("rooms").update({ status: "finished" }).eq("id", room.id);
+
+      for (const [playerId, delta] of Object.entries(finalOutcome.scoreDeltas)) {
+        const existing = players.find((p) => p.id === playerId);
+        if (existing && delta !== 0) {
+          await admin
+            .from("players")
+            .update({ score: existing.score + delta })
+            .eq("id", playerId);
+        }
+      }
+
+      // Only pay out ranked online trophies when the full series/match completes!
+      const isFinalMatchComplete = !matchSeries || matchSeries.isSeriesComplete;
+      if (isFinalMatchComplete) {
+        const trophyDeltas = await recordOnlineMatchResultsServer({
+          roomId: room.id,
+          matchVersion: nextVersion,
+          gameId: room.active_game_id,
+          players,
+          outcome: finalOutcome,
+          series: matchSeries,
+        });
+        if (Object.keys(trophyDeltas).length > 0) {
+          finalOutcome = { ...finalOutcome, trophyDeltas };
+        }
+      }
+    }
 
     await admin.from("public_game_state").upsert({
       room_id: room.id,
@@ -156,7 +193,7 @@ export async function POST(request: Request) {
       version: nextVersion,
       state: {
         ...nextBundle.publicState,
-        __outcome: nextBundle.outcome ?? null,
+        __outcome: finalOutcome,
         __series: matchSeries,
       },
     });
@@ -182,24 +219,6 @@ export async function POST(request: Request) {
       secrets: nextBundle.serverSecrets ?? {},
     });
 
-    if (
-      pubRow.phase !== "gameover" &&
-      nextBundle.phase === "gameover" &&
-      nextBundle.outcome
-    ) {
-      await admin.from("rooms").update({ status: "finished" }).eq("id", room.id);
-
-      for (const [playerId, delta] of Object.entries(nextBundle.outcome.scoreDeltas)) {
-        const existing = players.find((p) => p.id === playerId);
-        if (existing && delta !== 0) {
-          await admin
-            .from("players")
-            .update({ score: existing.score + delta })
-            .eq("id", playerId);
-        }
-      }
-    }
-
     return NextResponse.json({
       version: nextVersion,
       phase: nextBundle.phase,
@@ -208,7 +227,7 @@ export async function POST(request: Request) {
         nextBundle.privateStates[callerPlayer.id] ??
         privateStatesMap[callerPlayer.id] ??
         null,
-      outcome: nextBundle.outcome ?? null,
+      outcome: finalOutcome,
       matchSeries,
     });
   } catch (err) {

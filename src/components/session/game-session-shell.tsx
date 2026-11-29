@@ -3,16 +3,19 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { AlertCircle, Check, Copy, Crown, Loader2, LogIn, X } from "lucide-react";
+import { joinOnlineRoomAction } from "@/app/actions/rooms";
 import { SettingsModal } from "@/components/layout/settings-modal";
 import { TopBar } from "@/components/layout/top-bar";
 import { ActionHintBar } from "@/components/session/action-hint-bar";
 import { FloatingReactions } from "@/components/session/floating-reactions";
 import { LobbyView } from "@/components/session/lobby-view";
 import { RulesModal } from "@/components/session/rules-modal";
+import { AvatarSvg } from "@/components/ui/avatar-svg";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { PhaseStage } from "@/components/ui/phase-stage";
 import { QrCode } from "@/components/ui/qr-code";
+import { useAuth } from "@/context/auth-context";
 import {
   GameSessionProvider,
   useActiveGameSession,
@@ -23,7 +26,7 @@ import { getGamePlugin } from "@/games/registry";
 import { PLAYER_AVATARS, PLAYER_COLORS } from "@/lib/constants";
 import { soundFx } from "@/lib/engines/audio";
 import { formatSeriesHudLabel } from "@/lib/session/match-settings";
-import { ensureAnonymousSession } from "@/lib/supabase/auth";
+import { ensureAuthSession } from "@/lib/supabase/auth";
 import { cn } from "@/lib/utils";
 import type { GameCatalogEntry, SessionMode } from "@/types/game";
 
@@ -39,6 +42,7 @@ function SessionShellContent({
   initialGameId = "mr-white",
 }: GameSessionShellProps) {
   const { locale, t } = useSettings();
+  const { account } = useAuth();
   const session = useActiveGameSession();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -46,11 +50,15 @@ function SessionShellContent({
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  const [joinName, setJoinName] = useState("");
-  const [joinAvatar, setJoinAvatar] = useState(PLAYER_AVATARS[1].id);
-  const [joinColor, setJoinColor] = useState(PLAYER_COLORS[1]);
+  const [joinNameInput, setJoinNameInput] = useState<string | null>(null);
+  const [joinAvatarChoice, setJoinAvatarChoice] = useState<string | null>(null);
+  const [joinColorChoice, setJoinColorChoice] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
   const [joinError, setJoinError] = useState<string | null>(null);
+
+  const joinName = joinNameInput ?? account.profile?.displayName ?? "";
+  const joinAvatar = joinAvatarChoice ?? account.profile?.avatarId ?? PLAYER_AVATARS[1].id;
+  const joinColor = joinColorChoice ?? account.profile?.accentColor ?? PLAYER_COLORS[1];
 
   const activeGameId = session.room?.activeGameId ?? initialGameId;
   const activeCatalogGame = getCatalogGame(activeGameId) ?? getCatalogGame("mr-white")!;
@@ -74,7 +82,7 @@ function SessionShellContent({
 
   const shareUrl =
     typeof window !== "undefined" && session.room
-      ? `${window.location.origin}/play/${session.room.code}`
+      ? `${window.location.origin}/room/${session.room.code.trim().toUpperCase()}`
       : "";
 
   const handleDirectJoin = async (e: FormEvent) => {
@@ -83,23 +91,15 @@ function SessionShellContent({
     setJoining(true);
     setJoinError(null);
     try {
-      const auth = await ensureAnonymousSession();
-      const res = await fetch("/api/online/room", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${auth.accessToken}`,
-        },
-        body: JSON.stringify({
-          intent: "join",
-          code: roomCode,
-          nickname: joinName.trim(),
-          avatar: joinAvatar,
-          color: joinColor,
-        }),
+      const auth = await ensureAuthSession();
+      const result = await joinOnlineRoomAction({
+        code: roomCode.trim().toUpperCase(),
+        nickname: joinName.trim(),
+        avatar: joinAvatar,
+        color: joinColor,
+        accessToken: auth.accessToken,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Unable to join room.");
+      if (!result.ok) throw new Error(result.error || "Unable to join room.");
       window.location.reload();
     } catch (err) {
       setJoinError(err instanceof Error ? err.message : "Failed to join room.");
@@ -223,27 +223,31 @@ function SessionShellContent({
                     required
                     maxLength={24}
                     value={joinName}
-                    onChange={(e) => setJoinName(e.target.value)}
+                    onChange={(e) => setJoinNameInput(e.target.value)}
                     placeholder={t("nicknamePlaceholder")}
                     className="w-full min-h-[48px] px-4 rounded-xl bg-table-base border border-white/14 text-sm text-ink-primary focus:outline-none focus:border-brass"
                   />
 
                   <div className="flex flex-wrap gap-1.5 justify-center">
-                    {PLAYER_AVATARS.slice(0, 12).map((av) => (
-                      <button
-                        key={av.id}
-                        type="button"
-                        onClick={() => setJoinAvatar(av.id)}
-                        className={cn(
-                          "w-10 h-10 rounded-xl flex items-center justify-center text-lg border cursor-pointer",
-                          joinAvatar === av.id
-                            ? "bg-brass/20 border-brass"
-                            : "bg-table-elevated border-white/8"
-                        )}
-                      >
-                        {av.glyph}
-                      </button>
-                    ))}
+                    {PLAYER_AVATARS.filter((a) => a.id !== "bot")
+                      .slice(0, 12)
+                      .map((av) => (
+                        <button
+                          key={av.id}
+                          type="button"
+                          aria-label={av.label}
+                          title={av.label}
+                          onClick={() => setJoinAvatarChoice(av.id)}
+                          className={cn(
+                            "w-10 h-10 p-1.5 rounded-xl flex items-center justify-center border cursor-pointer",
+                            joinAvatar === av.id
+                              ? "bg-brass/20 border-brass"
+                              : "bg-table-elevated border-white/10"
+                          )}
+                        >
+                          <AvatarSvg avatarId={av.id} color={joinColor} />
+                        </button>
+                      ))}
                   </div>
 
                   <div className="flex flex-wrap gap-2 justify-center">
@@ -251,7 +255,8 @@ function SessionShellContent({
                       <button
                         key={hex}
                         type="button"
-                        onClick={() => setJoinColor(hex)}
+                        aria-label={`Color ${hex}`}
+                        onClick={() => setJoinColorChoice(hex)}
                         style={{ backgroundColor: hex }}
                         className={cn(
                           "w-7 h-7 rounded-full border-2 cursor-pointer",

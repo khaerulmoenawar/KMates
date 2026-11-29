@@ -62,8 +62,7 @@ export const TRANSLATIONS: Record<Locale, Record<string, string>> = {
     catalogTitle: "Curated Tabletop Library",
     catalogDesc:
       "{count} complete dual-mode games playable right now, backed by an expandable plugin architecture for 24+ social deduction, word, drawing, bluffing, and board favorites.",
-    footerText:
-      "KMates — Dual-Mode Tabletop Party Platform • Built with Next.js App Router, Tailwind CSS, Motion & Supabase Realtime",
+    footerText: "KMates - est. 2026",
     // Categories & Browser
     cat_all: "All Games",
     "cat_social-deduction": "Social Deduction",
@@ -197,8 +196,7 @@ export const TRANSLATIONS: Record<Locale, Record<string, string>> = {
     catalogTitle: "Katalog Game Pilihan",
     catalogDesc:
       "{count} game dual-mode siap dimainkan sekarang, didukung arsitektur plugin untuk 24+ game deduksi sosial, kata, gambar, gertakan, dan papan klasik.",
-    footerText:
-      "KMates — Platform Game Pesta & Papan Dual-Mode • Dibangun dengan Next.js App Router, Tailwind CSS, Motion & Supabase Realtime",
+    footerText: "KMates - est. 2026",
     // Categories & Browser
     cat_all: "Semua Game",
     "cat_social-deduction": "Deduksi Sosial",

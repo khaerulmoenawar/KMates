@@ -572,8 +572,9 @@ export default function FakeArtistGame({ session }: GameComponentProps) {
                 </span>
               )}
               {hasVoted && (
-                <span className="font-mono text-[10px] font-bold text-emerald">
-                  {isId ? "Pilih ✓" : "Voted ✓"}
+                <span className="font-mono text-[10px] font-bold text-emerald inline-flex items-center gap-0.5">
+                  <span>{isId ? "Pilih" : "Voted"}</span>
+                  <Check className="w-3 h-3" />
                 </span>
               )}
             </div>

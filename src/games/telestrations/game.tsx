@@ -314,7 +314,10 @@ export default function TelestrationsGame({ session }: GameComponentProps) {
               >
                 <span>{p?.nickname ?? `Book ${idx + 1}`}</span>
                 {likes > 0 && (
-                  <span className="font-mono text-[10px]">❤️{likes}</span>
+                  <span className="inline-flex items-center gap-0.5 font-mono text-[10px]">
+                    <Heart className="w-3 h-3 text-crimson fill-crimson" />
+                    {likes}
+                  </span>
                 )}
               </button>
             );

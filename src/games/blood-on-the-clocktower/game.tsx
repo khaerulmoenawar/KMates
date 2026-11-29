@@ -23,6 +23,7 @@ import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
 import { CountdownPill } from "@/components/ui/countdown-pill";
+import { ClocktowerRoleIcon } from "@/components/ui/game-vector-glyph";
 import { ShakeBox } from "@/components/ui/phase-stage";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
@@ -85,13 +86,14 @@ export default function ClocktowerGame({ session }: GameComponentProps) {
                         </div>
                         <span
                           className={cn(
-                            "text-[11px] font-mono font-bold px-2 py-0.5 rounded-md",
+                            "inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-md",
                             r.team === "evil"
                               ? "bg-crimson/20 text-crimson"
                               : "bg-cobalt/20 text-cobalt"
                           )}
                         >
-                          {r.glyph} {isId ? r.nameId : r.nameEn}
+                          <ClocktowerRoleIcon roleId={state.finalRoles![pid]} className="w-3.5 h-3.5" />
+                          {isId ? r.nameId : r.nameEn}
                         </span>
                       </div>
                     );
@@ -139,9 +141,18 @@ export default function ClocktowerGame({ session }: GameComponentProps) {
                 });
               }}
               renderSecret={() =>
-                meta ? (
+                meta && priv ? (
                   <div className="space-y-3 py-2">
-                    <span className="text-4xl block">{meta.glyph}</span>
+                    <div
+                      className={cn(
+                        "w-12 h-12 rounded-2xl mx-auto flex items-center justify-center border",
+                        meta.team === "evil"
+                          ? "bg-crimson/15 border-crimson/35 text-crimson"
+                          : "bg-brass/15 border-brass/35 text-brass"
+                      )}
+                    >
+                      <ClocktowerRoleIcon roleId={priv.role} className="w-6 h-6" />
+                    </div>
                     <p
                       className={cn(
                         "font-display text-2xl font-bold",
@@ -227,9 +238,18 @@ export default function ClocktowerGame({ session }: GameComponentProps) {
                 </p>
               </div>
               <div className="backface-hidden rotate-y-180 absolute inset-0 rounded-3xl p-6 flex flex-col items-center justify-center text-center border-2 border-brass bg-[#161E28] space-y-2">
-                {onlineHolding && meta && (
+                {onlineHolding && meta && myOnlineSecret && (
                   <>
-                    <span className="text-3xl">{meta.glyph}</span>
+                    <div
+                      className={cn(
+                        "w-11 h-11 rounded-2xl flex items-center justify-center border",
+                        meta.team === "evil"
+                          ? "bg-crimson/15 border-crimson/35 text-crimson"
+                          : "bg-brass/15 border-brass/35 text-brass"
+                      )}
+                    >
+                      <ClocktowerRoleIcon roleId={myOnlineSecret.role} className="w-5 h-5" />
+                    </div>
                     <p
                       className={cn(
                         "font-display text-2xl font-bold",
@@ -364,10 +384,19 @@ export default function ClocktowerGame({ session }: GameComponentProps) {
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto flex items-center justify-center">
-          {needsPick && meta && actingId ? (
+          {needsPick && meta && priv && actingId ? (
             <div className="surface-card rounded-3xl p-5 w-full space-y-4">
               <div className="text-center space-y-1">
-                <span className="text-3xl">{meta.glyph}</span>
+                <div
+                  className={cn(
+                    "w-11 h-11 rounded-2xl mx-auto flex items-center justify-center border",
+                    meta.team === "evil"
+                      ? "bg-crimson/15 border-crimson/35 text-crimson"
+                      : "bg-brass/15 border-brass/35 text-brass"
+                  )}
+                >
+                  <ClocktowerRoleIcon roleId={priv.role} className="w-5 h-5" />
+                </div>
                 <h2 className="font-display text-xl font-bold">
                   {isId ? meta.nameId : meta.nameEn}
                 </h2>
@@ -398,8 +427,9 @@ export default function ClocktowerGame({ session }: GameComponentProps) {
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <AvatarBadge avatar={p.avatar} color={p.color} size="xs" />
-                        <span className="text-xs font-semibold truncate">
-                          {p.nickname} {dead ? "👻" : ""}
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold truncate">
+                          <span className="truncate">{p.nickname}</span>
+                          {dead && <Ghost className="w-3.5 h-3.5 text-ink-muted shrink-0" />}
                         </span>
                       </div>
                       {picked && <Check className="w-4 h-4 text-brass shrink-0" />}
@@ -536,8 +566,8 @@ export default function ClocktowerGame({ session }: GameComponentProps) {
 
           {activeMemoSecret && (
             <div className="space-y-1.5 text-xs">
-              <p className="font-bold text-brass">
-                {CLOCKTOWER_ROLES[activeMemoSecret.role].glyph}{" "}
+              <p className="inline-flex items-center gap-1.5 font-bold text-brass">
+                <ClocktowerRoleIcon roleId={activeMemoSecret.role} className="w-4 h-4" />
                 {isId
                   ? CLOCKTOWER_ROLES[activeMemoSecret.role].nameId
                   : CLOCKTOWER_ROLES[activeMemoSecret.role].nameEn}
@@ -567,9 +597,12 @@ export default function ClocktowerGame({ session }: GameComponentProps) {
         <div className="space-y-0.5">
           <p className="text-ink-primary font-medium">{state.notice}</p>
           {state.onTheBlockId && (
-            <p className="text-crimson font-mono font-bold">
-              ⚖️ {isId ? "Di Tiang Eksekusi:" : "On the Block:"}{" "}
-              {playerMap.get(state.onTheBlockId)?.nickname} ({state.onTheBlockVotes} votes)
+            <p className="inline-flex items-center gap-1.5 text-crimson font-mono font-bold">
+              <Gavel className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {isId ? "Di Tiang Eksekusi:" : "On the Block:"}{" "}
+                {playerMap.get(state.onTheBlockId)?.nickname} ({state.onTheBlockVotes} votes)
+              </span>
             </p>
           )}
         </div>
@@ -610,8 +643,17 @@ export default function ClocktowerGame({ session }: GameComponentProps) {
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <AvatarBadge avatar={p.avatar} color={p.color} size="xs" />
-                        <span className="text-xs font-semibold truncate">
-                          {p.nickname} {!alive && (hasGhost ? "👻 (1 Ghost Vote)" : "💀")}
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold truncate">
+                          <span className="truncate">{p.nickname}</span>
+                          {!alive &&
+                            (hasGhost ? (
+                              <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-brass shrink-0">
+                                <Ghost className="w-3 h-3" />
+                                (1 Ghost Vote)
+                              </span>
+                            ) : (
+                              <Skull className="w-3.5 h-3.5 text-crimson shrink-0" />
+                            ))}
                         </span>
                       </div>
                       {!eligible ? (
@@ -619,8 +661,18 @@ export default function ClocktowerGame({ session }: GameComponentProps) {
                           {isId ? "Habis" : "Spent"}
                         </span>
                       ) : voted ? (
-                        <span className="text-xs font-mono font-bold text-brass">
-                          {activeNom.votes[pid] ? "👍 YES" : "👎 NO"}
+                        <span className="inline-flex items-center gap-1 text-xs font-mono font-bold text-brass">
+                          {activeNom.votes[pid] ? (
+                            <>
+                              <ThumbsUp className="w-3.5 h-3.5 text-crimson" />
+                              YES
+                            </>
+                          ) : (
+                            <>
+                              <ThumbsDown className="w-3.5 h-3.5 text-ink-secondary" />
+                              NO
+                            </>
+                          )}
                         </span>
                       ) : (
                         <div className="flex items-center gap-1.5">
@@ -664,8 +716,13 @@ export default function ClocktowerGame({ session }: GameComponentProps) {
               const hasGhost = state.ghostVoteAvailable[meId];
               const alreadyVoted = activeNom.votedIds.includes(meId);
               return alreadyVoted ? (
-                <p className="text-center text-sm text-emerald font-semibold py-2">
-                  ✓ {isId ? "Suaramu terkunci! Menunggu warga lain..." : "Vote locked! Waiting for remaining villagers..."}
+                <p className="inline-flex w-full items-center justify-center gap-1.5 text-sm text-emerald font-semibold py-2">
+                  <Check className="w-4 h-4 shrink-0" />
+                  <span>
+                    {isId
+                      ? "Suaramu terkunci! Menunggu warga lain..."
+                      : "Vote locked! Waiting for remaining villagers..."}
+                  </span>
                 </p>
               ) : !alive && !hasGhost ? (
                 <p className="text-center text-xs text-ink-muted py-2">

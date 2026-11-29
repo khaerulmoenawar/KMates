@@ -243,8 +243,9 @@ export default function LiarsDiceGame({ session }: GameComponentProps) {
                 )}
               >
                 <span>{p.nickname}</span>
-                <span className="font-mono text-brass font-bold">
-                  {state.diceCounts[pid]}🎲
+                <span className="inline-flex items-center gap-0.5 font-mono text-brass font-bold">
+                  {state.diceCounts[pid]}
+                  <Dices className="w-3 h-3" />
                 </span>
               </span>
             );

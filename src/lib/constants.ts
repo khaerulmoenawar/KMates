@@ -1,34 +1,33 @@
 export interface AvatarOption {
   id: string;
   label: string;
-  glyph: string;
 }
 
 export const PLAYER_AVATARS: AvatarOption[] = [
-  { id: "fox", label: "Fox", glyph: "🦊" },
-  { id: "owl", label: "Owl", glyph: "🦉" },
-  { id: "wolf", label: "Wolf", glyph: "🐺" },
-  { id: "bear", label: "Bear", glyph: "🐻" },
-  { id: "cat", label: "Cat", glyph: "🐱" },
-  { id: "tiger", label: "Tiger", glyph: "🐯" },
-  { id: "panda", label: "Panda", glyph: "🐼" },
-  { id: "frog", label: "Frog", glyph: "🐸" },
-  { id: "octopus", label: "Octopus", glyph: "🐙" },
-  { id: "dragon", label: "Dragon", glyph: "🐲" },
-  { id: "penguin", label: "Penguin", glyph: "🐧" },
-  { id: "raccoon", label: "Raccoon", glyph: "🦝" },
-  { id: "lion", label: "Lion", glyph: "🦁" },
-  { id: "rabbit", label: "Rabbit", glyph: "🐰" },
-  { id: "shark", label: "Shark", glyph: "🦈" },
-  { id: "bot", label: "Bot", glyph: "🤖" },
+  { id: "fox", label: "Fox" },
+  { id: "owl", label: "Owl" },
+  { id: "wolf", label: "Wolf" },
+  { id: "bear", label: "Bear" },
+  { id: "cat", label: "Cat" },
+  { id: "tiger", label: "Tiger" },
+  { id: "panda", label: "Panda" },
+  { id: "frog", label: "Frog" },
+  { id: "octopus", label: "Octopus" },
+  { id: "dragon", label: "Dragon" },
+  { id: "penguin", label: "Penguin" },
+  { id: "raccoon", label: "Raccoon" },
+  { id: "lion", label: "Lion" },
+  { id: "rabbit", label: "Rabbit" },
+  { id: "shark", label: "Shark" },
+  { id: "bot", label: "Bot" },
 ];
 
 /**
  * Distinct, color-blind-aware high-contrast tabletop player colors
- * tuned for dark slate surfaces (no muddy purples).
+ * tuned for obsidian dark surfaces.
  */
 export const PLAYER_COLORS: string[] = [
-  "#E5A93C", // Warm Brass / Amber
+  "#F59E0B", // Warm Amber-Gold
   "#E05252", // Crimson
   "#38B27A", // Emerald
   "#4A90E2", // Cobalt
@@ -65,6 +64,6 @@ export const BOT_NAMES = [
   "Echo Bot",
 ];
 
-export function getAvatarGlyph(avatarId: string): string {
-  return PLAYER_AVATARS.find((a) => a.id === avatarId)?.glyph ?? "🎲";
+export function getAvatarLabel(avatarId: string): string {
+  return PLAYER_AVATARS.find((a) => a.id === avatarId)?.label ?? "Player";
 }

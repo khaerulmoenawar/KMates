@@ -1,8 +1,9 @@
 "use client";
 
 import { motion } from "motion/react";
+import { Check } from "lucide-react";
+import { AvatarSvg } from "@/components/ui/avatar-svg";
 import { useSettings } from "@/context/settings-context";
-import { getAvatarGlyph } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export type AvatarStatusTone = "emerald" | "brass" | "cobalt" | "muted";
@@ -16,17 +17,19 @@ interface AvatarBadgeProps {
   isBot?: boolean;
   /** Highlights the active player with a smooth GPU-safe spotlight halo */
   isActiveTurn?: boolean;
-  /** Optional real-time social micro-status pill (e.g. "Ready", "Drawing...", "Thinking...", "Voted ✓") */
+  /** Optional real-time social micro-status pill (e.g. "Ready", "Drawing...", "Thinking...", "Voted") */
   statusPill?: string | null;
   statusTone?: AvatarStatusTone;
+  /** Show a crisp vector checkmark icon inside the status pill */
+  statusChecked?: boolean;
   className?: string;
 }
 
 const SIZES = {
-  xs: "w-7 h-7 text-sm",
-  sm: "w-9 h-9 text-base",
-  md: "w-11 h-11 text-xl",
-  lg: "w-14 h-14 text-2xl",
+  xs: "w-7 h-7 p-1",
+  sm: "w-9 h-9 p-1.5",
+  md: "w-11 h-11 p-1.5",
+  lg: "w-14 h-14 p-2",
 };
 
 const TONE_CLASSES: Record<AvatarStatusTone, string> = {
@@ -46,6 +49,7 @@ export function AvatarBadge({
   isActiveTurn = false,
   statusPill,
   statusTone = "emerald",
+  statusChecked = false,
   className,
 }: AvatarBadgeProps) {
   const { liteMode } = useSettings();
@@ -75,12 +79,12 @@ export function AvatarBadge({
           SIZES[size]
         )}
         style={{
-          backgroundColor: `${color}26`,
+          backgroundColor: `${color}22`,
           borderColor: color,
         }}
         aria-hidden="true"
       >
-        <span>{getAvatarGlyph(isBot ? "bot" : avatar)}</span>
+        <AvatarSvg avatarId={isBot ? "bot" : avatar} color={color} />
       </div>
       {showPresence && !statusPill && (
         <span
@@ -94,11 +98,12 @@ export function AvatarBadge({
       {statusPill && (
         <span
           className={cn(
-            "absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-[1px] rounded-full border text-[9px] font-mono font-bold leading-tight shadow-sm pointer-events-none",
+            "absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-1.5 py-[1px] rounded-full border text-[9px] font-mono font-bold leading-tight shadow-sm pointer-events-none inline-flex items-center gap-0.5",
             TONE_CLASSES[statusTone]
           )}
         >
-          {statusPill}
+          <span>{statusPill}</span>
+          {statusChecked && <Check className="w-2.5 h-2.5 stroke-[3]" />}
         </span>
       )}
     </div>

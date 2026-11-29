@@ -608,8 +608,9 @@ export default function MrWhiteGame({ session }: GameComponentProps) {
                     color={suspect.color}
                     size="md"
                     statusPill={
-                      state.votedPlayerIds.includes(suspect.id) ? "Voted ✓" : null
+                      state.votedPlayerIds.includes(suspect.id) ? "Voted" : null
                     }
+                    statusChecked={state.votedPlayerIds.includes(suspect.id)}
                     statusTone="emerald"
                   />
                   <div className="min-w-0">

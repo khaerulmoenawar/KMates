@@ -3,7 +3,7 @@
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { getCatalogGame } from "@/games/catalog";
 import { getGameEngine } from "@/games/engines";
-import { ensureAnonymousSession } from "@/lib/supabase/auth";
+import { ensureAuthSession } from "@/lib/supabase/auth";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { createId } from "@/lib/utils";
 import type {
@@ -85,31 +85,52 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
     return headers;
   }
 
-  private async fetchFullState(): Promise<void> {
+  private async fetchFullState(isInitialLookup = false): Promise<void> {
     if (this.destroyed || !this.userId) return;
     const supabase = getSupabaseBrowserClient();
+    const normalizedCode = this.roomCode.trim().toUpperCase();
 
-    const { data: roomRow, error: roomErr } = await supabase
-      .from("rooms")
-      .select("*")
-      .eq("code", this.roomCode)
-      .single();
+    const retryDelays = isInitialLookup ? [0, 200, 300] : [0];
+    let roomRow: Record<string, unknown> | null = null;
+    let roomErr: { message: string } | null = null;
+
+    for (let attempt = 0; attempt < retryDelays.length; attempt++) {
+      if (this.destroyed) return;
+      if (retryDelays[attempt] > 0) {
+        await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+      }
+      if (this.destroyed) return;
+
+      const res = await supabase
+        .from("rooms")
+        .select("*")
+        .eq("code", normalizedCode)
+        .maybeSingle();
+
+      if (!res.error && res.data) {
+        roomRow = res.data as Record<string, unknown>;
+        roomErr = null;
+        break;
+      }
+      roomErr = res.error;
+    }
 
     if (roomErr || !roomRow) {
       this.setSnapshot({
         connectionStatus: "offline",
-        error: `Room "${this.roomCode}" could not be found.`,
+        error: `Room "${normalizedCode}" could not be found.`,
       });
       return;
     }
 
-    const catalog = getCatalogGame(roomRow.active_game_id);
+    const activeGameId = String(roomRow.active_game_id ?? "mr-white");
+    const catalog = getCatalogGame(activeGameId);
     const room: RoomInfo = {
-      id: roomRow.id,
-      code: roomRow.code,
-      hostUserId: roomRow.host_user_id,
-      activeGameId: roomRow.active_game_id,
-      status: roomRow.status,
+      id: String(roomRow.id),
+      code: String(roomRow.code).trim().toUpperCase(),
+      hostUserId: String(roomRow.host_user_id),
+      activeGameId,
+      status: roomRow.status as RoomInfo["status"],
       settings: normalizeRoomSettings(
         roomRow.settings as Partial<RoomSettings> | null,
         catalog
@@ -275,11 +296,11 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
 
     try {
       this.setSnapshot({ connectionStatus: "connecting", error: null });
-      const auth = await ensureAnonymousSession();
+      const auth = await ensureAuthSession();
       this.userId = auth.userId;
       this.accessToken = auth.accessToken;
 
-      await this.fetchFullState();
+      await this.fetchFullState(true);
       const room = this.snapshot.room;
       if (!room || this.destroyed) return;
 

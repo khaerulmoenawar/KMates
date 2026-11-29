@@ -12,6 +12,7 @@ import {
   Wifi,
   WifiOff,
 } from "lucide-react";
+import { AccountPill } from "@/components/account/account-pill";
 import { KMatesLogo } from "@/components/ui/kmates-logo";
 import { useSettings } from "@/context/settings-context";
 import { cn } from "@/lib/utils";
@@ -116,7 +117,7 @@ export function TopBar({
         ) : null}
       </div>
 
-      {/* Right: Quick EN/ID Toggle, Rules, Mute, Settings */}
+      {/* Right: Account Pill, Quick EN/ID Toggle, Rules, Mute, Settings */}
       <div className="flex items-center gap-1 shrink-0">
         {liteMode && (
           <span
@@ -127,6 +128,7 @@ export function TopBar({
             LITE
           </span>
         )}
+        <AccountPill compact />
         <button
           type="button"
           onClick={toggleLocale}

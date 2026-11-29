@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import { AuthProvider } from "@/context/auth-context";
 import { SettingsProvider } from "@/context/settings-context";
 import "./globals.css";
 
@@ -71,7 +72,9 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="tabletop-bg font-sans text-ink-primary antialiased selection:bg-brass/30 selection:text-ink-primary">
-        <SettingsProvider>{children}</SettingsProvider>
+        <SettingsProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </SettingsProvider>
       </body>
     </html>
   );

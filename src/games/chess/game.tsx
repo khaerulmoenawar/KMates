@@ -7,6 +7,7 @@ import { ScoreboardOverlay } from "@/components/session/scoreboard-overlay";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
 import { CountdownPill } from "@/components/ui/countdown-pill";
+import { ChessPieceSvg } from "@/components/ui/game-vector-glyph";
 import { ShakeBox } from "@/components/ui/phase-stage";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
@@ -16,14 +17,8 @@ import {
   getLegalChessMoves,
   type ChessColor,
   type ChessCoord,
-  type ChessPieceType,
   type ChessPublicState,
 } from "./engine";
-
-const PIECE_GLYPH: Record<ChessColor, Record<ChessPieceType, string>> = {
-  w: { k: "♔", q: "♕", r: "♖", b: "♗", n: "♘", p: "♙" },
-  b: { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" },
-};
 
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
@@ -214,12 +209,9 @@ export default function ChessGame({ session }: GameComponentProps) {
                           ? { duration: 0.08 }
                           : { type: "spring", stiffness: 320, damping: 26 }
                       }
-                      className={cn(
-                        "text-2xl sm:text-4xl leading-none drop-shadow-sm pointer-events-none will-change-transform",
-                        piece.color === "w" ? "text-[#F8F5EE]" : "text-[#E5A93C]"
-                      )}
+                      className="w-full h-full flex items-center justify-center drop-shadow-sm pointer-events-none will-change-transform"
                     >
-                      {PIECE_GLYPH[piece.color][piece.type]}
+                      <ChessPieceSvg type={piece.type} color={piece.color} />
                     </motion.span>
                   )}
                 </button>
@@ -270,11 +262,16 @@ export default function ChessGame({ session }: GameComponentProps) {
                   )}
                 </div>
                 {captured.length > 0 && (
-                  <p className="text-sm leading-none tracking-tight text-ink-muted">
+                  <div className="flex flex-wrap items-center gap-0.5 text-ink-muted">
                     {captured.map((t, i) => (
-                      <span key={i}>{PIECE_GLYPH[oppColor][t]}</span>
+                      <ChessPieceSvg
+                        key={i}
+                        type={t}
+                        color={oppColor}
+                        className="w-4 h-4"
+                      />
                     ))}
-                  </p>
+                  </div>
                 )}
               </div>
             );
@@ -308,7 +305,7 @@ export default function ChessGame({ session }: GameComponentProps) {
                     setSelectedSq(null);
                   }}
                 >
-                  <span className="text-xl">{PIECE_GLYPH[state.turn][promo]}</span>
+                  <ChessPieceSvg type={promo} color={state.turn} className="w-6 h-6" />
                 </Button>
               ))}
             </div>

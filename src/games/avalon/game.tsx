@@ -457,8 +457,14 @@ export default function AvalonGame({ session }: GameComponentProps) {
                 )}
               >
                 <span className="font-mono text-[10px] font-bold">Q{q.questNumber}</span>
-                <span className="font-display text-base font-extrabold leading-none">
-                  {q.result === "good" ? "✓" : q.result === "evil" ? "✕" : q.requiredSize}
+                <span className="font-display text-base font-extrabold leading-none inline-flex items-center justify-center">
+                  {q.result === "good" ? (
+                    <Check className="w-4 h-4" />
+                  ) : q.result === "evil" ? (
+                    <X className="w-4 h-4" />
+                  ) : (
+                    q.requiredSize
+                  )}
                 </span>
                 {q.failsRequired > 1 && (
                   <span className="text-[8px] font-mono uppercase">2 Fails</span>
@@ -530,8 +536,12 @@ export default function AvalonGame({ session }: GameComponentProps) {
                       <div className="min-w-0">
                         <p className="text-xs font-semibold truncate">{p.nickname}</p>
                         {votedLast !== undefined && (
-                          <p className="text-[10px] font-mono text-ink-muted">
-                            {votedLast ? "👍" : "👎"}
+                          <p className="text-[10px] font-mono text-ink-muted inline-flex items-center gap-1 mt-0.5">
+                            {votedLast ? (
+                              <ThumbsUp className="w-3 h-3 text-emerald" />
+                            ) : (
+                              <ThumbsDown className="w-3 h-3 text-crimson" />
+                            )}
                           </p>
                         )}
                       </div>
@@ -615,8 +625,11 @@ export default function AvalonGame({ session }: GameComponentProps) {
                   {isId ? "suara masuk" : "votes cast"}
                 </p>
                 {session.me && state.teamVotedIds.includes(session.me.id) ? (
-                  <p className="text-sm text-emerald font-semibold py-2">
-                    ✓ {isId ? "Suaramu terkunci! Menunggu pemain lain..." : "Vote locked! Waiting for remaining knights..."}
+                  <p className="text-sm text-emerald font-semibold py-2 inline-flex items-center justify-center gap-1.5">
+                    <Check className="w-4 h-4" />
+                    <span>
+                      {isId ? "Suaramu terkunci! Menunggu pemain lain..." : "Vote locked! Waiting for remaining knights..."}
+                    </span>
                   </p>
                 ) : (
                   <div className="grid grid-cols-2 gap-2.5">
@@ -690,8 +703,9 @@ export default function AvalonGame({ session }: GameComponentProps) {
                     : "Waiting for the selected Quest Knights to submit their secret mission cards..."}
                 </p>
               ) : alreadyCast ? (
-                <p className="text-sm text-emerald font-semibold py-4">
-                  ✓ {isId ? "Kartu misimu terkunci!" : "Mission card locked in!"}
+                <p className="text-sm text-emerald font-semibold py-4 inline-flex items-center justify-center gap-1.5">
+                  <Check className="w-4 h-4" />
+                  <span>{isId ? "Kartu misimu terkunci!" : "Mission card locked in!"}</span>
                 </p>
               ) : (
                 <div className="space-y-3">

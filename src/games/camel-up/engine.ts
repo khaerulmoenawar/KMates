@@ -22,11 +22,11 @@ export const CAMEL_META: Record<
   CamelColor,
   { name: string; nameId: string; hex: string; glyph: string }
 > = {
-  amber: { name: "Amber", nameId: "Kuning", hex: "#E5A93C", glyph: "🐪" },
-  crimson: { name: "Crimson", nameId: "Merah", hex: "#E05252", glyph: "🐪" },
-  emerald: { name: "Emerald", nameId: "Hijau", hex: "#38B27A", glyph: "🐪" },
-  cobalt: { name: "Cobalt", nameId: "Biru", hex: "#4A90E2", glyph: "🐪" },
-  teal: { name: "Teal", nameId: "Toska", hex: "#26B5B0", glyph: "🐪" },
+  amber: { name: "Amber", nameId: "Kuning", hex: "#F59E0B", glyph: "camel" },
+  crimson: { name: "Crimson", nameId: "Merah", hex: "#E05252", glyph: "camel" },
+  emerald: { name: "Emerald", nameId: "Hijau", hex: "#38B27A", glyph: "camel" },
+  cobalt: { name: "Cobalt", nameId: "Biru", hex: "#4A90E2", glyph: "camel" },
+  teal: { name: "Teal", nameId: "Toska", hex: "#26B5B0", glyph: "camel" },
 };
 
 export interface DesertTile {

@@ -19,6 +19,7 @@ import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { Button } from "@/components/ui/button";
 import { CountdownPill } from "@/components/ui/countdown-pill";
 import { DealtCard } from "@/components/ui/dealt-card";
+import { CaseCardIcon } from "@/components/ui/game-vector-glyph";
 import { ShakeBox } from "@/components/ui/phase-stage";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
@@ -362,7 +363,7 @@ export default function DeceptionGame({ session }: GameComponentProps) {
                     : "border-white/10"
                 )}
               >
-                <span className="text-xl">{c.glyph}</span>
+                <CaseCardIcon glyphKey={c.glyph} className="w-4 h-4 text-crimson" />
                 <span className="text-xs font-semibold">{isId ? c.idText : c.en}</span>
               </DealtCard>
             ))}
@@ -391,7 +392,7 @@ export default function DeceptionGame({ session }: GameComponentProps) {
                     : "border-white/10"
                 )}
               >
-                <span className="text-xl">{c.glyph}</span>
+                <CaseCardIcon glyphKey={c.glyph} className="w-4 h-4 text-cobalt" />
                 <span className="text-xs font-semibold">{isId ? c.idText : c.en}</span>
               </DealtCard>
             ))}
@@ -651,8 +652,9 @@ export default function DeceptionGame({ session }: GameComponentProps) {
                 </div>
 
                 {markedOpt ? (
-                  <p className="font-display text-xs sm:text-sm font-bold text-brass">
-                    ● {isId ? markedOpt.idText : markedOpt.en}
+                  <p className="inline-flex items-center gap-1.5 font-display text-xs sm:text-sm font-bold text-brass">
+                    <span className="w-2 h-2 rounded-full bg-brass shrink-0" />
+                    <span>{isId ? markedOpt.idText : markedOpt.en}</span>
                   </p>
                 ) : canSwapAsForensic ? (
                   <div className="space-y-1">
@@ -744,7 +746,7 @@ export default function DeceptionGame({ session }: GameComponentProps) {
                               : "bg-crimson/10 border-crimson/25 text-ink-primary"
                           )}
                         >
-                          <span>{m.glyph}</span>
+                          <CaseCardIcon glyphKey={m.glyph} className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{isId ? m.idText : m.en}</span>
                         </button>
                       );
@@ -780,7 +782,7 @@ export default function DeceptionGame({ session }: GameComponentProps) {
                               : "bg-cobalt/10 border-cobalt/25 text-ink-primary"
                           )}
                         >
-                          <span>{e.glyph}</span>
+                          <CaseCardIcon glyphKey={e.glyph} className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{isId ? e.idText : e.en}</span>
                         </button>
                       );

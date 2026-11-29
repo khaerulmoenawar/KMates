@@ -24,12 +24,12 @@ export interface CritterMeta {
 }
 
 export const CRITTERS: Record<CritterType, CritterMeta> = {
-  beetle: { id: "beetle", name: "Beetle", nameId: "Kumbang", glyph: "🪲", color: "#38B27A" },
-  spider: { id: "spider", name: "Spider", nameId: "Laba-laba", glyph: "🕷️", color: "#E05252" },
-  moth: { id: "moth", name: "Moth", nameId: "Ngengat", glyph: "🦋", color: "#4A90E2" },
-  scorpion: { id: "scorpion", name: "Scorpion", nameId: "Kalajengking", glyph: "🦂", color: "#E5A93C" },
-  toad: { id: "toad", name: "Toad", nameId: "Katak", glyph: "🐸", color: "#84C341" },
-  bat: { id: "bat", name: "Bat", nameId: "Kelelawar", glyph: "🦇", color: "#D96B90" },
+  beetle: { id: "beetle", name: "Beetle", nameId: "Kumbang", glyph: "beetle", color: "#38B27A" },
+  spider: { id: "spider", name: "Spider", nameId: "Laba-laba", glyph: "spider", color: "#E05252" },
+  moth: { id: "moth", name: "Moth", nameId: "Ngengat", glyph: "moth", color: "#4A90E2" },
+  scorpion: { id: "scorpion", name: "Scorpion", nameId: "Kalajengking", glyph: "scorpion", color: "#F59E0B" },
+  toad: { id: "toad", name: "Toad", nameId: "Katak", glyph: "toad", color: "#84C341" },
+  bat: { id: "bat", name: "Bat", nameId: "Kelelawar", glyph: "bat", color: "#D96B90" },
 };
 
 export const CRITTER_LIST: CritterType[] = [
