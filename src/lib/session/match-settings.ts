@@ -239,3 +239,47 @@ export function formatSeriesHudLabel(
     ? `Ronde ${series.currentRound} / ${series.roundCount}`
     : `Round ${series.currentRound} / ${series.roundCount}`;
 }
+
+/**
+ * Ultra-compact round badge for narrow mobile HUDs (360px+), e.g. `R1/5`,
+ * `Bo3 G2`, `R2 50pt`, or `T50pt`. Language-neutral so it never wraps.
+ */
+export function formatSeriesHudCompactLabel(
+  series: MatchSeriesState | null,
+  publicState: Record<string, unknown> | null
+): string | null {
+  if (!series) return null;
+
+  if (series.managedInternally && publicState) {
+    const round =
+      typeof publicState.round === "number"
+        ? publicState.round
+        : typeof publicState.handNumber === "number"
+          ? publicState.handNumber
+          : null;
+    const maxRounds =
+      typeof publicState.maxRounds === "number"
+        ? publicState.maxRounds
+        : typeof publicState.maxHands === "number"
+          ? publicState.maxHands
+          : typeof publicState.totalRounds === "number"
+            ? publicState.totalRounds
+            : null;
+    if (series.winCondition === "target_score") {
+      return `T${series.targetScore}pt`;
+    }
+    if (round !== null && maxRounds !== null) return `R${round}/${maxRounds}`;
+    if (round !== null) return `R${round}`;
+    return null;
+  }
+
+  if (series.winCondition === "best_of") {
+    return series.bestOf <= 1 ? "Bo1" : `Bo${series.bestOf} G${series.currentRound}`;
+  }
+
+  if (series.winCondition === "target_score") {
+    return `R${series.currentRound} ${series.targetScore}pt`;
+  }
+
+  return `R${series.currentRound}/${series.roundCount}`;
+}

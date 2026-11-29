@@ -110,6 +110,25 @@ html[data-lite-mode="true"] .surface-inset {
   min-height: 100dvh;
 }
 
+/* In-game HUD: clears notches / status bars and keeps controls off screen edges */
+.hud-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.hud-safe,
+.hud-safe-x {
+  padding-left: max(0.75rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.75rem, env(safe-area-inset-right, 0px));
+}
+
+@media (min-width: 640px) {
+  .hud-safe,
+  .hud-safe-x {
+    padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+  }
+}
+
 /* Crisp custom scrollbars for obsidian tabletop trays */
 ::-webkit-scrollbar {
   width: 8px;
