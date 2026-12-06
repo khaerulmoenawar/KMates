@@ -47,6 +47,7 @@ export const PLAYER_COLORS: string[] = [
 
 export const TIMER_PRESETS: Array<{ label: string; seconds: number }> = [
   { label: "Off", seconds: 0 },
+  { label: "15s", seconds: 15 },
   { label: "30s", seconds: 30 },
   { label: "60s", seconds: 60 },
   { label: "90s", seconds: 90 },

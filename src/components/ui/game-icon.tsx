@@ -1,12 +1,18 @@
 import {
+  ArrowUpDown,
+  BadgeCheck,
+  Brain,
   Bug,
   CircleDot,
   Clock,
   Crown,
   Dices,
   Eye,
+  Flag,
+  Globe,
   Grid3X3,
   Heart,
+  Landmark,
   Layers,
   MessageSquareText,
   Moon,
@@ -77,5 +83,17 @@ export function GameIcon({ name, className = "w-5 h-5" }: GameIconProps) {
       return <Layers className={className} />;
     case "circle-dot":
       return <CircleDot className={className} />;
+    case "flag":
+      return <Flag className={className} />;
+    case "globe":
+      return <Globe className={className} />;
+    case "badge":
+      return <BadgeCheck className={className} />;
+    case "landmark":
+      return <Landmark className={className} />;
+    case "brain":
+      return <Brain className={className} />;
+    case "arrow-up-down":
+      return <ArrowUpDown className={className} />;
   }
 }

@@ -10,6 +10,9 @@ export type SoundEffect =
   | "snakeSlide"
   | "capture"
   | "winFanfare"
+  | "correctChime"
+  | "streakUp"
+  | "roundReveal"
   | "error";
 
 class TabletopAudioEngine {
@@ -149,6 +152,20 @@ class TabletopAudioEngine {
         [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
           this.tone(ctx, freq, i * 0.09, 0.28, "triangle", 0.08);
         });
+        break;
+      case "correctChime":
+        this.tone(ctx, 523.25, 0, 0.09, "triangle", 0.065);
+        this.tone(ctx, 659.25, 0.055, 0.11, "triangle", 0.07);
+        this.tone(ctx, 783.99, 0.11, 0.18, "sine", 0.075);
+        break;
+      case "streakUp":
+        [587.33, 739.99, 880, 1174.66].forEach((freq, i) => {
+          this.tone(ctx, freq, i * 0.055, 0.16, "triangle", 0.075);
+        });
+        break;
+      case "roundReveal":
+        this.noiseBurst(ctx, 0, 0.09, 1400, 0.045);
+        this.tone(ctx, 330, 0, 0.14, "sine", 0.055, 523.25);
         break;
       case "error":
         this.tone(ctx, 240, 0, 0.12, "sawtooth", 0.045, 180);

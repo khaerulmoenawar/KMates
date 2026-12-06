@@ -196,16 +196,27 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
       }
     }
 
+    const incomingVersion =
+      typeof pubRow?.version === "number" ? pubRow.version : this.snapshot.version;
+    const isStalePlayingFetch =
+      room.status === "playing" &&
+      this.snapshot.room?.status === "playing" &&
+      this.snapshot.room.activeGameId === room.activeGameId &&
+      typeof pubRow?.version === "number" &&
+      pubRow.version < this.snapshot.version;
+
     this.setSnapshot({
       room,
       players,
       me,
-      publicState,
-      myPrivateState: (privRow?.secret_state as Record<string, unknown> | undefined) ?? null,
-      phase: pubRow?.phase ?? "lobby",
-      version: pubRow?.version ?? this.snapshot.version,
-      outcome,
-      matchSeries,
+      publicState: isStalePlayingFetch ? this.snapshot.publicState : publicState,
+      myPrivateState: isStalePlayingFetch
+        ? this.snapshot.myPrivateState
+        : ((privRow?.secret_state as Record<string, unknown> | undefined) ?? null),
+      phase: isStalePlayingFetch ? this.snapshot.phase : (pubRow?.phase ?? "lobby"),
+      version: isStalePlayingFetch ? this.snapshot.version : incomingVersion,
+      outcome: isStalePlayingFetch ? this.snapshot.outcome : outcome,
+      matchSeries: isStalePlayingFetch ? this.snapshot.matchSeries : matchSeries,
       hostHandoffNotice,
     });
 
@@ -460,7 +471,9 @@ export class OnlineSupabaseAdapter implements GameSessionAdapter {
       } else if (
         action.type === "REVEAL_CARD" ||
         action.type === "PLAY_CARD" ||
-        action.type === "FLIP_MAT"
+        action.type === "FLIP_MAT" ||
+        action.type === "FORCE_REVEAL" ||
+        action.type === "NEXT_ROUND"
       ) {
         this.broadcastAnimationCue({ type: "card_flip", actorId: this.snapshot.me?.id });
       }

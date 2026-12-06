@@ -2,16 +2,21 @@ import type { GameEngine } from "@/types/game";
 import { avalonEngine } from "./avalon/engine";
 import { blackjackEngine } from "./blackjack/engine";
 import { clocktowerEngine } from "./blood-on-the-clocktower/engine";
+import { brandBlitzEngine } from "./brand-blitz/engine";
 import { camelUpEngine } from "./camel-up/engine";
 import { chessEngine } from "./chess/engine";
+import { clubCrestEngine } from "./club-crest/engine";
 import { cockroachPokerEngine } from "./cockroach-poker/engine";
 import { codenamesEngine } from "./codenames/engine";
 import { connect4Engine } from "./connect-4/engine";
 import { deceptionEngine } from "./deception-hong-kong/engine";
 import { fakeArtistEngine } from "./fake-artist/engine";
+import { flagDashEngine } from "./flag-dash/engine";
 import { herdMentalityEngine } from "./herd-mentality/engine";
+import { higherLowerEngine } from "./higher-lower/engine";
 import { jinxoEngine } from "./jinxo/engine";
 import { justOneEngine } from "./just-one/engine";
+import { landmarkRushEngine } from "./landmark-rush/engine";
 import { liarsDiceEngine } from "./liars-dice/engine";
 import { loveLetterEngine } from "./love-letter/engine";
 import { ludoEngine } from "./ludo/engine";
@@ -21,6 +26,7 @@ import { oneNightWerewolfEngine } from "./one-night-werewolf/engine";
 import { skullEngine } from "./skull/engine";
 import { spyfallEngine } from "./spyfall/engine";
 import { telestrationsEngine } from "./telestrations/engine";
+import { triviaArenaEngine } from "./trivia-arena/engine";
 import { ularTanggaEngine } from "./ular-tangga/engine";
 import { wavelengthEngine } from "./wavelength/engine";
 
@@ -57,10 +63,17 @@ export const GAME_ENGINES: Record<string, GameEngine<any, any, any>> = {
   telestrations: telestrationsEngine,
   monikers: monikersEngine,
   avalon: avalonEngine,
-  // Phase 6 (24/24 Complete Catalog)
+  // Phase 6
   jinxo: jinxoEngine,
   "deception-hong-kong": deceptionEngine,
   "blood-on-the-clocktower": clocktowerEngine,
+  // Phase 7 — Quiz & Visual Guessing Arena (30/30 Catalog)
+  "flag-dash": flagDashEngine,
+  "club-crest": clubCrestEngine,
+  "brand-blitz": brandBlitzEngine,
+  "landmark-rush": landmarkRushEngine,
+  "higher-lower": higherLowerEngine,
+  "trivia-arena": triviaArenaEngine,
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

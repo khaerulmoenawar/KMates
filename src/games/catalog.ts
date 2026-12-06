@@ -20,6 +20,15 @@ const BOARD_BEST_OF_SCHEMA: MatchSettingsSchema = {
   defaultBestOf: 1,
 };
 
+const QUIZ_ROUNDS_SCHEMA: MatchSettingsSchema = {
+  kind: "rounds_or_score",
+  defaultWinCondition: "fixed_rounds",
+  roundPresets: [5, 10, 15, 20],
+  defaultRounds: 10,
+  scorePresets: [10, 15, 25, 40],
+  defaultTargetScore: 25,
+};
+
 /**
  * Curated, mobile-friendly, public-safe tabletop & party game catalog.
  * Every playable game plugs into `src/games/engines.ts` and `src/games/registry.ts`
@@ -858,6 +867,220 @@ export const GAME_CATALOG: GameCatalogEntry[] = [
       },
     ],
   },
+
+  // ======================== QUIZ & VISUAL GUESSING ARENA ========================
+  {
+    id: "flag-dash",
+    name: "World Flag Clash",
+    tagline: "Race friends to identify 64 authentic country flags across 4-Choice, Tile Reveal, or Type-It modes.",
+    category: "trivia-quiz",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 16,
+    durationLabel: "5–10 min",
+    accentHex: "#38B27A",
+    iconName: "flag",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    internalMultiRound: true,
+    matchSettings: QUIZ_ROUNDS_SCHEMA,
+    status: "playable",
+    rules: [
+      {
+        title: "64 Crisp Vector World Flags",
+        points: [
+          "Every round reveals a geometrically authentic national flag rendered offline with anti-cheat token isolation so online players cannot peek via DevTools.",
+          "On Round 1, the Host can open Mode & Deck to filter by Popular, Asia & SE Asia, Europe, Americas, Africa & Middle East, or Hard Mode.",
+        ],
+      },
+      {
+        title: "Three Play Modes & Lifelines",
+        points: [
+          "Choose classic 4-Choice (keys 1–4 / A–D), Tile Reveal (a 2×2 shutter peels open — guess early for +1 Eagle Eye!), or Type It (+3 base pts with bilingual EN/ID typo tolerance!).",
+          "Each player receives private 50/50 and Hint lifelines stored in RLS-isolated player state so rivals never see your clues.",
+        ],
+      },
+      {
+        title: "Speed & Streak Scoring",
+        points: [
+          "Score +2 base pts (+3 in Type-It), +1 Speed Bonus for rapid online lock-ins (no lifeline), and +1 Streak Bonus at 3+ consecutive right answers.",
+          "Includes automatic Pass & Play privacy shields for local groups, or instant zero-shield rapid play when playing solo against AI bots!",
+        ],
+      },
+    ],
+  },
+  {
+    id: "club-crest",
+    name: "Club Crest Clash",
+    tagline: "Guess 40 iconic global & Liga 1 football club logos stripped of all text spoilers.",
+    category: "trivia-quiz",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 16,
+    durationLabel: "5–10 min",
+    accentHex: "#4A90E2",
+    iconName: "shield",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    internalMultiRound: true,
+    matchSettings: QUIZ_ROUNDS_SCHEMA,
+    status: "playable",
+    rules: [
+      {
+        title: "Wordless Heraldic Club Crests",
+        points: [
+          "Features 40 famous football clubs across the Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Americas, Saudi Pro League, and Indonesia's Liga 1.",
+          "Every club name and letter hint is stripped from the badge so true fans win on colors, stripes, crowns, and silhouettes!",
+        ],
+      },
+      {
+        title: "Decks, Modes & Smart Aliases",
+        points: [
+          "Hosts can filter Global Giants, Premier League, European Classics, or World & Liga 1 ID on Round 1.",
+          "Type-It mode recognizes fan nicknames automatically (e.g., Barca, Man Utd, PSG, Spurs, BVB, Juve, Persib, Persija).",
+        ],
+      },
+      {
+        title: "Lifelines & Simultaneous Race",
+        points: [
+          "Online rooms race the exact same countdown clock with server-verified timestamps for fastest-finger speed bonuses.",
+          "Use private 50/50 or League Hint lifelines when a rival badge catches you off guard.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "brand-blitz",
+    name: "Brand Logo Blitz",
+    tagline: "Spot 40 wordless world-famous tech, car, gaming, and lifestyle brand marks before the buzzer.",
+    category: "trivia-quiz",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 16,
+    durationLabel: "5–10 min",
+    accentHex: "#F59E0B",
+    iconName: "badge",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    internalMultiRound: true,
+    matchSettings: QUIZ_ROUNDS_SCHEMA,
+    status: "playable",
+    rules: [
+      {
+        title: "Pure Iconic Marks",
+        points: [
+          "Test your visual memory on 40 global and regional brands spanning Tech & Apps, Automotive, Gaming, Sports, Food & Retail (including Gojek & Pertamina).",
+          "Every mark renders as an ultra-crisp offline SVG inside a tailored contrast frame with zero leaked wordmarks.",
+        ],
+      },
+      {
+        title: "Tile Reveal & Hardcore Typing",
+        points: [
+          "Dial up the tension with 2×2 Tile Reveal (lock in while 2+ shutters remain closed for +1 Eagle Eye!) or Type-It mode (+3 base pts).",
+          "After each round, unlock the brand's founding year, industry, and a fun origin story!",
+        ],
+      },
+    ],
+  },
+  {
+    id: "landmark-rush",
+    name: "Landmark Quest",
+    tagline: "Identify 30 illuminated architectural silhouettes of world wonders & Nusantara monuments.",
+    category: "trivia-quiz",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 16,
+    durationLabel: "5–10 min",
+    accentHex: "#26B5B0",
+    iconName: "landmark",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    internalMultiRound: true,
+    matchSettings: QUIZ_ROUNDS_SCHEMA,
+    status: "playable",
+    rules: [
+      {
+        title: "Twilight Silhouette Spotting",
+        points: [
+          "Recognize 30 legendary monuments including the Eiffel Tower, Borobudur, Monas, Taj Mahal, Burj Khalifa, Marina Bay Sands, Petronas Towers, Colosseum, and Machu Picchu.",
+          "Switch decks on Round 1 between All 30, World Wonders, Asia & Nusantara, Europe, and Americas & Oceania.",
+        ],
+      },
+      {
+        title: "Lifelines, Streaks & Facts",
+        points: [
+          "Spend private Hint or 50/50 lifelines to reveal the landmark's home region or eliminate two false choices.",
+          "Build 3× hot streaks and grab online speed bonuses to climb the live animated podium!",
+        ],
+      },
+    ],
+  },
+  {
+    id: "higher-lower",
+    name: "Higher or Lower",
+    tagline: "Fast-paced VS stat duel: flip 3D cards across 92 real-world populations, heights, speeds & years!",
+    category: "trivia-quiz",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 16,
+    durationLabel: "5–8 min",
+    accentHex: "#EA7A47",
+    iconName: "arrow-up-down",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    internalMultiRound: true,
+    matchSettings: QUIZ_ROUNDS_SCHEMA,
+    status: "playable",
+    rules: [
+      {
+        title: "Face-Off Stat Duels",
+        points: [
+          "Compare two side-by-side cards across 6 verified categories: Country Populations, Skyscraper & Monument Heights, Mountain Peaks, Animal Top Speeds, Stadium Capacities, and Launch Years.",
+          "Card A shows its real stat; Card B's number stays locked inside server secrets until everyone picks Higher or Lower!",
+        ],
+      },
+      {
+        title: "3D Flip Reveal & Carryover Chains",
+        points: [
+          "Once everyone locks in (or the timer expires), Card B flips in 3D and rolls up to the real value!",
+          "Playing a single category chains the winning Challenger into the next Anchor card automatically. Use ↑/↓ or H/L keys on desktop.",
+        ],
+      },
+    ],
+  },
+  {
+    id: "trivia-arena",
+    name: "Trivia Blitz",
+    tagline: "60 rapid-fire bilingual trivia questions across Capitals, Sports, Science, Gaming, History & Culture.",
+    category: "trivia-quiz",
+    tags: ["Online", "Pass & Play", "Bots"],
+    minPlayers: 2,
+    maxPlayers: 16,
+    durationLabel: "5–12 min",
+    accentHex: "#A78BFA",
+    iconName: "brain",
+    supportsHiddenRoles: false,
+    supportsBots: true,
+    internalMultiRound: true,
+    matchSettings: QUIZ_ROUNDS_SCHEMA,
+    status: "playable",
+    rules: [
+      {
+        title: "Six Bilingual Knowledge Decks",
+        points: [
+          "Play All 60 Questions mixed together or let the Host focus on Capitals & Geo, Sports & Football, Science & Space, Gaming & Tech, World History, or Food & Culture.",
+          "Every question, option, hint, and fun fact is fully localized in English and Bahasa Indonesia!",
+        ],
+      },
+      {
+        title: "Lifelines, Speed & Hot Streaks",
+        points: [
+          "Answer faster than your friends online for +1 Speed Bonus, chain 3+ right answers for +1 Streak Bonus, and tap private 50/50 or Hint lifelines on tough questions.",
+          "Desktop players can buzz in with keys 1–4 or A–D, and press Enter on reveal to launch the next round.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getCatalogGame(gameId: string): GameCatalogEntry | undefined {
@@ -866,6 +1089,7 @@ export function getCatalogGame(gameId: string): GameCatalogEntry | undefined {
 
 export const CATEGORY_LABELS: Record<string, string> = {
   all: "All Games",
+  "trivia-quiz": "Quiz & Trivia",
   "social-deduction": "Social Deduction",
   "word-clue": "Word & Clue",
   drawing: "Drawing",

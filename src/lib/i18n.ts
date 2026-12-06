@@ -61,10 +61,11 @@ export const TRANSLATIONS: Record<Locale, Record<string, string>> = {
     errEnterRoomCode: "Enter a 4-letter room code.",
     catalogTitle: "Curated Tabletop Library",
     catalogDesc:
-      "{count} complete dual-mode games playable right now, backed by an expandable plugin architecture for 24+ social deduction, word, drawing, bluffing, and board favorites.",
+      "{count} complete dual-mode games playable right now, spanning visual guessing, trivia, social deduction, word, drawing, bluffing, and classic board favorites.",
     footerText: "KMates - est. 2026",
     // Categories & Browser
     cat_all: "All Games",
+    "cat_trivia-quiz": "Quiz & Trivia",
     "cat_social-deduction": "Social Deduction",
     "cat_word-clue": "Word & Clue",
     cat_drawing: "Drawing",
@@ -195,10 +196,11 @@ export const TRANSLATIONS: Record<Locale, Record<string, string>> = {
     errEnterRoomCode: "Masukkan kode room 4 huruf.",
     catalogTitle: "Katalog Game Pilihan",
     catalogDesc:
-      "{count} game dual-mode siap dimainkan sekarang, didukung arsitektur plugin untuk 24+ game deduksi sosial, kata, gambar, gertakan, dan papan klasik.",
+      "{count} game dual-mode siap dimainkan sekarang — mulai dari tebak bendera, logo klub & brand, kuis trivia, deduksi sosial, kata, gambar, gertakan, hingga papan klasik.",
     footerText: "KMates - est. 2026",
     // Categories & Browser
     cat_all: "Semua Game",
+    "cat_trivia-quiz": "Kuis & Tebak",
     "cat_social-deduction": "Deduksi Sosial",
     "cat_word-clue": "Kata & Petunjuk",
     cat_drawing: "Menggambar",
@@ -749,6 +751,126 @@ const ID_CATALOG_OVERRIDES: Record<
         title: "Sidang Alun-Alun & 1 Suara Hantu",
         points: [
           "Siang hari: nominasikan tersangka untuk dieksekusi. Warga yang sudah tewas tetap ikut berdiskusi dan menyimpan 1 Suara Hantu terakhir untuk momen paling menentukan!",
+        ],
+      },
+    ],
+  },
+  "flag-dash": {
+    tagline:
+      "Adu cepat menebak 64 bendera negara akurat dalam mode 4 Pilihan, Buka Ubin, atau Ketik Langsung!",
+    rules: [
+      {
+        title: "64 Bendera Vektor Akurat & Anti-Curang",
+        points: [
+          "Setiap ronde menampilkan bendera vektor tajam yang berjalan 100% offline dengan token rahasia terisolasi di server sehingga pemain online tidak bisa mengintip via DevTools.",
+          "Di Ronde 1, Host dapat membuka Mode & Deck untuk memilih Populer, Asia & ASEAN, Eropa, Amerika, Afrika & Timteng, atau Mode Sulit.",
+        ],
+      },
+      {
+        title: "3 Mode Main & Bantuan Privat",
+        points: [
+          "Pilih 4 Pilihan (tombol 1–4 / A–D), Buka Ubin (4 penutup terbuka bertahap — tebak cepat untuk bonus +1!), atau Ketik (+3 poin dasar dengan toleransi typo EN/ID!).",
+          "Setiap pemain mendapat bantuan 50/50 dan Petunjuk yang terisolasi RLS sehingga lawan tidak bisa melihat petunjukmu.",
+        ],
+      },
+    ],
+  },
+  "club-crest": {
+    tagline:
+      "Tebak 40 logo klub sepak bola dunia & Liga 1 Indonesia tanpa teks bocoran!",
+    rules: [
+      {
+        title: "Logo Klub Tanpa Teks",
+        points: [
+          "Mencakup 40 klub ternama dari Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Amerika, Liga Arab, hingga Liga 1 Indonesia (Persib, Persija, Persebaya, Arema).",
+          "Seluruh nama klub dan huruf petunjuk dihilangkan — hanya warna, garis, mahkota, dan siluet ikonik!",
+        ],
+      },
+      {
+        title: "Deck, Julukan & Balapan Online",
+        points: [
+          "Mode Ketik otomatis mengenali julukan populer seperti Barca, Man Utd, PSG, Spurs, BVB, Juve, Persib, atau Persija.",
+          "Online memakai stempel waktu server untuk bonus kecepatan, plus bantuan 50/50 & Petunjuk liga secara privat.",
+        ],
+      },
+    ],
+  },
+  "brand-blitz": {
+    tagline:
+      "Kenali 40 logo brand terkenal dunia & Nusantara (teknologi, otomotif, gim, kuliner) sebelum waktu habis!",
+    rules: [
+      {
+        title: "Simbol Brand Murni Tanpa Teks",
+        points: [
+          "Uji ingatan visualmu pada 40 merek global & regional lintas Teknologi, Otomotif, Gim, Olahraga, hingga Gojek & Pertamina.",
+          "Setiap logo dirender sebagai SVG vektor tajam dengan bingkai kontras khusus dan tanpa teks nama merek.",
+        ],
+      },
+      {
+        title: "Mode Buka Ubin & Fakta Unik",
+        points: [
+          "Coba mode Buka Ubin 2×2 (kunci sebelum 2 ubin terbuka untuk bonus +1!) atau mode Ketik (+3 poin dasar).",
+          "Di akhir tiap ronde, lihat tahun berdiri dan cerita asal-usul menarik dari brand tersebut!",
+        ],
+      },
+    ],
+  },
+  "landmark-rush": {
+    tagline:
+      "Tebak 30 siluet arsitektur monumen ikonik dunia & Nusantara berlatar langit senja!",
+    rules: [
+      {
+        title: "Siluet Keajaiban Dunia & Nusantara",
+        points: [
+          "Kenali 30 monumen legendaris termasuk Menara Eiffel, Candi Borobudur, Monas, Taj Mahal, Burj Khalifa, Marina Bay Sands, Petronas, dan Koloseum.",
+          "Filter deck di Ronde 1: Semua 30, Keajaiban Dunia, Asia & Nusantara, Eropa, atau Amerika & Oseania.",
+        ],
+      },
+      {
+        title: "Bantuan Privat & Streak",
+        points: [
+          "Gunakan bantuan Petunjuk atau 50/50 secara privat di layarmu sendiri.",
+          "Bangun streak 3× berturut-turut dan raih bonus kecepatan online untuk memuncaki papan skor!",
+        ],
+      },
+    ],
+  },
+  "higher-lower": {
+    tagline:
+      "Duel statistik VS seru: balik kartu 3D lintas 92 data populasi, tinggi menara, gunung, kecepatan & tahun rilis!",
+    rules: [
+      {
+        title: "Duel Perbandingan Kartu",
+        points: [
+          "Bandingkan dua kartu berdampingan di 6 kategori terverifikasi: Populasi Negara, Tinggi Bangunan, Puncak Gunung, Kecepatan Hewan, Kapasitas Stadion, dan Tahun Berdiri.",
+          "Kartu kiri menunjukkan angka asli; angka kartu kanan terkunci aman di server hingga semua pemain memilih Lebih Tinggi atau Lebih Rendah!",
+        ],
+      },
+      {
+        title: "Animasi Balik 3D & Rantai Kartu",
+        points: [
+          "Setelah semua mengunci jawaban (atau waktu habis), kartu kanan berbalik 3D dengan penghitung angka berjalan!",
+          "Di kategori tunggal, kartu penantang otomatis bergeser menjadi kartu patokan berikutnya. Tombol ↑/↓ atau H/L aktif di desktop.",
+        ],
+      },
+    ],
+  },
+  "trivia-arena": {
+    tagline:
+      "60 soal kuis pengetahuan umum dwibahasa lintas Ibu Kota, Olahraga, Sains, Gim, Sejarah & Kuliner!",
+    rules: [
+      {
+        title: "Enam Topik Pengetahuan Dwibahasa",
+        points: [
+          "Mainkan semua 60 soal acak atau fokus pada Ibu Kota & Geo, Olahraga & Bola, Sains & Antariksa, Gim & Teknologi, Sejarah Dunia, atau Kuliner & Budaya.",
+          "Seluruh soal, pilihan, petunjuk, dan fakta unik tersedia dalam Bahasa Indonesia & Inggris!",
+        ],
+      },
+      {
+        title: "Bantuan 50/50, Kecepatan & Streak",
+        points: [
+          "Jawab lebih cepat di mode Online untuk bonus +1, rangkai 3+ jawaban benar untuk bonus streak +1, dan gunakan 50/50 atau Petunjuk privat.",
+          "Di desktop gunakan tombol 1–4 atau A–D untuk menjawab dan Enter untuk lanjut ke soal berikutnya.",
         ],
       },
     ],

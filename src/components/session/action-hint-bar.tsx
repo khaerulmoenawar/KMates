@@ -79,6 +79,30 @@ function getContextualHint(
       en: "Place your wager, then Hit for another card or Stand as close to 21 as possible without busting.",
       id: "Pasang taruhan, lalu Hit untuk tambah kartu atau Stand sedekat mungkin dengan 21.",
     },
+    "flag-dash": {
+      en: "Guess the country flag fast for speed & streak bonuses—hosts can switch decks or Type/Tile modes on Round 1!",
+      id: "Tebak bendera negara dengan cepat untuk bonus kecepatan & streak—host bisa ganti deck/mode di Ronde 1!",
+    },
+    "club-crest": {
+      en: "Spot the wordless football club crest—use 50/50 or Hint lifelines privately when stumped.",
+      id: "Kenali logo klub sepak bola tanpa teks—gunakan bantuan 50/50 atau Petunjuk secara privat.",
+    },
+    "brand-blitz": {
+      en: "Identify the world-famous brand mark before rivals lock in; keys 1–4 / A–D work on desktop.",
+      id: "Tebak logo brand terkenal sebelum lawan mengunci jawaban; tombol 1–4 / A–D aktif di desktop.",
+    },
+    "landmark-rush": {
+      en: "Recognize each illuminated monument silhouette—try Tile Reveal mode for an extra Eagle-Eye bonus!",
+      id: "Kenali siluet monumen terkenal—coba mode Buka Ubin untuk bonus poin ekstra!",
+    },
+    "higher-lower": {
+      en: "Decide if the challenger's secret stat is Higher or Lower than the anchor card—keys ↑/↓ work on desktop!",
+      id: "Tebak apakah angka kartu penantang Lebih Tinggi atau Lebih Rendah dari kartu patokan!",
+    },
+    "trivia-arena": {
+      en: "Race friends across 6 bilingual trivia topics—build 3× streaks and use private 50/50 lifelines!",
+      id: "Adu cepat pengetahuan umum lintas 6 topik—bangun streak 3× dan pakai bantuan 50/50 privat!",
+    },
   };
 
   if (byGame[gameId]) {

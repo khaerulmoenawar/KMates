@@ -113,6 +113,31 @@ const DYNAMIC_GAME_COMPONENTS: Record<string, ComponentType<GameComponentProps>>
     ssr: false,
     loading: GameModuleLoading,
   }),
+  // Phase 7 — Quiz & Visual Guessing Arena (30/30 Catalog)
+  "flag-dash": dynamic(() => import("./flag-dash/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "club-crest": dynamic(() => import("./club-crest/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "brand-blitz": dynamic(() => import("./brand-blitz/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "landmark-rush": dynamic(() => import("./landmark-rush/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "higher-lower": dynamic(() => import("./higher-lower/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
+  "trivia-arena": dynamic(() => import("./trivia-arena/game"), {
+    ssr: false,
+    loading: GameModuleLoading,
+  }),
 };
 
 export function getGamePlugin(gameId: string): GamePlugin | null {

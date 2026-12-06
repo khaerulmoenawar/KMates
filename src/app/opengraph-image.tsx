@@ -8,7 +8,7 @@ export const size = {
 export const contentType = "image/png";
 
 export default function OpenGraphImage() {
-  const pills = ["24 Tabletop & Party Games", "Online Room Codes", "Pass & Play", "AI Bots"];
+  const pills = ["30 Tabletop & Trivia Games", "Online Room Codes", "Pass & Play", "AI Bots"];
 
   return new ImageResponse(
     (

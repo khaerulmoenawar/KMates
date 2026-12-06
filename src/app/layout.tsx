@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
   applicationName: "KMates",
   description:
-    "Play 24 tabletop board & party games online with 4-letter room codes or locally on one shared screen.",
+    "Play 30 tabletop board, party & visual trivia games online with 4-letter room codes or locally on one shared screen.",
   openGraph: {
     title: "KMates",
     description:

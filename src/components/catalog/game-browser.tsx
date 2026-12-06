@@ -21,6 +21,7 @@ interface GameBrowserProps {
 
 const CATEGORIES = [
   "all",
+  "trivia-quiz",
   "social-deduction",
   "word-clue",
   "drawing",

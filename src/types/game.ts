@@ -9,7 +9,8 @@ export type GameCategory =
   | "word-clue"
   | "drawing"
   | "bluffing"
-  | "board-card";
+  | "board-card"
+  | "trivia-quiz";
 
 export type PlayModeTag = "Online" | "Pass & Play" | "Bots";
 
@@ -118,7 +119,13 @@ export interface GameCatalogEntry {
     | "heart"
     | "trophy"
     | "cards"
-    | "circle-dot";
+    | "circle-dot"
+    | "flag"
+    | "globe"
+    | "badge"
+    | "landmark"
+    | "brain"
+    | "arrow-up-down";
   supportsHiddenRoles: boolean;
   supportsBots: boolean;
   /** If true, the game engine internally runs multi-round scoring using settings.roundCount/targetScore */
