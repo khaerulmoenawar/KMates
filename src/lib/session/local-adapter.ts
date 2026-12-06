@@ -40,7 +40,7 @@ function createStarterPlayers(): Player[] {
     { name: "Player 4", avatar: "bear", color: PLAYER_COLORS[3] },
   ];
   return defaults.map((d, idx) => {
-    const id = createId("local");
+    const id = `local_seat_${idx + 1}`;
     return {
       id,
       userId: id,
@@ -56,11 +56,11 @@ function createStarterPlayers(): Player[] {
   });
 }
 
-function loadSavedPlayers(): Player[] {
-  if (typeof window === "undefined") return createStarterPlayers();
+function loadSavedPlayers(): Player[] | null {
+  if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(LOCAL_ROSTER_KEY);
-    if (!raw) return createStarterPlayers();
+    if (!raw) return null;
     const parsed = JSON.parse(raw) as Player[];
     if (Array.isArray(parsed) && parsed.length >= 2) {
       return parsed.slice(0, 16).map((p, idx) => ({
@@ -73,7 +73,7 @@ function loadSavedPlayers(): Player[] {
   } catch {
     // Ignore storage read errors
   }
-  return createStarterPlayers();
+  return null;
 }
 
 export class LocalDeviceAdapter implements GameSessionAdapter {
@@ -86,7 +86,7 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
   private botTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(initialGameId = "mr-white") {
-    const players = loadSavedPlayers();
+    const players = createStarterPlayers();
     const initialCatalog = getCatalogGame(initialGameId);
     this.snapshot = {
       mode: "local",
@@ -164,6 +164,19 @@ export class LocalDeviceAdapter implements GameSessionAdapter {
   }
 
   public async connect(): Promise<void> {
+    const saved = loadSavedPlayers();
+    if (saved && this.snapshot.phase === "lobby" && this.snapshot.room) {
+      this.snapshot = {
+        ...this.snapshot,
+        players: saved,
+        me: saved[0] ?? null,
+        presentUserIds: saved.map((p) => p.userId),
+        room: {
+          ...this.snapshot.room,
+          hostUserId: saved[0]?.userId ?? "local-host",
+        },
+      };
+    }
     this.emit();
   }
 

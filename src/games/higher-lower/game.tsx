@@ -808,7 +808,12 @@ export default function HigherLowerGame({ session }: GameComponentProps) {
                     <span>{btn.label}</span>
                   </div>
                   {isQuestion ? (
-                    <span className="text-[11px] font-mono opacity-75">
+                    <span
+                      className={cn(
+                        "text-[11px] font-mono opacity-75",
+                        !isSelected && "hidden sm:inline"
+                      )}
+                    >
                       {isSelected
                         ? isId
                           ? "Terkunci!"

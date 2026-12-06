@@ -447,12 +447,18 @@ export function QuizStage({
 
   const visualContainerClass =
     visualLayout === "flag"
-      ? "w-full max-w-[300px] sm:max-w-[360px] aspect-[3/2]"
+      ? isReveal
+        ? "w-full max-w-[200px] sm:max-w-[250px] aspect-[3/2]"
+        : "w-full max-w-[228px] sm:max-w-[350px] aspect-[3/2]"
       : visualLayout === "landmark"
-        ? "w-full max-w-[340px] sm:max-w-[410px] aspect-[16/10]"
+        ? isReveal
+          ? "w-full max-w-[215px] sm:max-w-[270px] aspect-[16/10]"
+          : "w-full max-w-[255px] sm:max-w-[400px] aspect-[16/10]"
         : visualLayout === "text-card"
           ? "w-full"
-          : "w-[172px] h-[172px] sm:w-[208px] sm:h-[208px]";
+          : isReveal
+            ? "w-[116px] h-[116px] sm:w-[138px] sm:h-[138px]"
+            : "w-[152px] h-[152px] sm:w-[200px] sm:h-[200px]";
 
   // Group reveal picks by optionId for distribution bars & avatar stacks
   const picksByOption = new Map<string, string[]>();
@@ -1186,7 +1192,7 @@ export function QuizStage({
               ) : null
             ) : (
               /* 2x2 Tactile Multiple Choice Grid (morphs smoothly in place on Reveal!) */
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                 {state.question.options.map((opt, idx) => {
                   const isEliminated = isQuestion && eliminatedSet.has(opt.id);
                   const isSelected = selectedOptionId === opt.id;
@@ -1231,7 +1237,7 @@ export function QuizStage({
                       }
                       onClick={() => handlePickOption(opt.id)}
                       className={cn(
-                        "relative overflow-hidden min-h-[58px] sm:min-h-[64px] px-3.5 py-3 rounded-2xl border text-left flex items-center gap-3 transition-colors will-change-transform",
+                        "relative overflow-hidden min-h-[48px] sm:min-h-[62px] px-3 sm:px-3.5 py-2 sm:py-3 rounded-2xl border text-left flex items-center gap-2.5 sm:gap-3 transition-colors will-change-transform",
                         isQuestion &&
                           !hasSubmittedCurrent &&
                           !isEliminated &&
