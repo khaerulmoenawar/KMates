@@ -15,15 +15,15 @@ export default function LeaderboardPage() {
 
   return (
     <div className="min-h-dvh-safe flex flex-col">
-      <header className="w-full border-b border-white/10 bg-[#0D0F14]/95 sticky top-0 z-30">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+      <header className="hud-safe w-full border-b border-white/10 bg-[#0D0F14]/95 sticky top-0 z-30">
+        <div className="max-w-4xl mx-auto h-14 sm:h-16 flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0">
             <Link
               href="/"
-              className="min-h-[44px] px-2 -ml-2 inline-flex items-center gap-1.5 rounded-xl text-sm font-medium text-ink-secondary hover:text-ink-primary hover:bg-white/6 transition-colors"
+              className="h-10 sm:h-11 px-1.5 -ml-1.5 shrink-0 inline-flex items-center gap-1.5 rounded-xl text-sm font-medium text-ink-secondary hover:text-ink-primary hover:bg-white/6 transition-colors"
             >
-              <ChevronLeft className="w-4 h-4" />
-              <KMatesLogo size={30} />
+              <ChevronLeft className="w-4 h-4 shrink-0" />
+              <KMatesLogo size={28} />
             </Link>
           </div>
           <AccountPill />

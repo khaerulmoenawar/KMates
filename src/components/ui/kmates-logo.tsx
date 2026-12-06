@@ -87,16 +87,16 @@ export function KMatesLogo({
   className,
 }: KMatesLogoProps) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
+    <span className={cn("inline-flex items-center gap-2 sm:gap-2.5 select-none shrink-0", className)}>
       <KMatesLogoMark size={size} />
       {showWordmark && (
-        <span className="flex flex-col leading-none">
-          <span className="font-display font-bold tracking-tight text-ink-primary text-base sm:text-lg">
+        <span className="flex flex-col leading-none whitespace-nowrap">
+          <span className="font-display font-bold tracking-tight text-ink-primary text-base sm:text-lg leading-none">
             <span>K</span>
             <span className="text-brass">Mates</span>
           </span>
           {subtitle && (
-            <span className="mt-0.5 text-[10px] font-mono uppercase tracking-[0.16em] text-ink-muted">
+            <span className="hidden sm:block mt-0.5 text-[10px] font-mono uppercase tracking-[0.16em] text-ink-muted">
               {subtitle}
             </span>
           )}

@@ -46,7 +46,7 @@ export function AccountPill({ compact = false }: AccountPillProps) {
 
   if (!isRegistered || !account.profile) {
     return (
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 shrink-0">
         <button
           type="button"
           onClick={() => {
@@ -55,11 +55,11 @@ export function AccountPill({ compact = false }: AccountPillProps) {
           }}
           aria-label={isId ? "Papan Peringkat" : "Leaderboard"}
           title={isId ? "Papan Peringkat" : "Leaderboard"}
-          className="min-h-[44px] min-w-[44px] px-2.5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-brass text-xs font-semibold transition-colors cursor-pointer"
+          className="h-10 w-10 sm:h-11 sm:w-auto sm:min-w-[44px] sm:px-2.5 inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-brass text-xs font-semibold transition-colors cursor-pointer shrink-0"
         >
           <Trophy className="w-4 h-4 shrink-0" />
           {!compact && (
-            <span className="hidden md:inline">
+            <span className="hidden md:inline whitespace-nowrap">
               {isId ? "Peringkat" : "Ranks"}
             </span>
           )}
@@ -71,10 +71,12 @@ export function AccountPill({ compact = false }: AccountPillProps) {
             soundFx.play("tap");
             openAuthModal("signin");
           }}
-          className="min-h-[44px] px-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brass/15 hover:bg-brass/25 border border-brass/35 text-brass text-xs font-semibold transition-colors cursor-pointer"
+          aria-label={isId ? "Masuk" : "Sign In"}
+          title={isId ? "Masuk" : "Sign In"}
+          className="h-10 w-10 sm:h-11 sm:w-auto sm:px-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-brass/15 hover:bg-brass/25 border border-brass/35 text-brass text-xs font-semibold transition-colors cursor-pointer shrink-0"
         >
           <LogIn className="w-4 h-4 shrink-0" />
-          <span className={compact ? "hidden sm:inline" : undefined}>
+          <span className="hidden sm:inline whitespace-nowrap">
             {isId ? "Masuk" : "Sign In"}
           </span>
         </button>

@@ -127,13 +127,13 @@ export default function LandingPage() {
   return (
     <div className="min-h-dvh-safe flex flex-col">
       {/* Compact Brand Header with Vector Account Pill */}
-      <header className="w-full border-b border-white/10 bg-[#0D0F14]/95 sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-          <KMatesLogo size={36} subtitle={t("brandSubtitle")} />
+      <header className="hud-safe w-full border-b border-white/10 bg-[#0D0F14]/95 sticky top-0 z-30">
+        <div className="max-w-6xl mx-auto h-14 sm:h-16 flex items-center justify-between gap-2 min-w-0">
+          <KMatesLogo size={32} subtitle={t("brandSubtitle")} />
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             {liteMode && (
-              <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brass/15 text-brass text-[11px] font-mono">
+              <span className="hidden md:inline-flex shrink-0 items-center gap-1 px-2.5 py-1 rounded-lg bg-brass/15 text-brass text-[11px] font-mono">
                 <Gauge className="w-3.5 h-3.5" />
                 LITE
               </span>
@@ -144,7 +144,7 @@ export default function LandingPage() {
               onClick={toggleLocale}
               aria-label="Switch language between English and Bahasa Indonesia"
               title="English / Bahasa Indonesia"
-              className="min-h-[44px] px-2.5 inline-flex items-center justify-center rounded-xl text-xs font-mono font-bold text-brass bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
+              className="h-10 min-w-10 sm:h-11 sm:min-w-11 px-2 sm:px-2.5 shrink-0 inline-flex items-center justify-center rounded-xl text-xs font-mono font-bold text-brass bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-pointer"
             >
               {locale === "id" ? "ID" : "EN"}
             </button>
@@ -152,7 +152,7 @@ export default function LandingPage() {
               type="button"
               onClick={toggleMute}
               aria-label={soundMuted ? "Unmute sound effects" : "Mute sound effects"}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-white/6 transition-colors cursor-pointer"
+              className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 inline-flex items-center justify-center rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-white/6 transition-colors cursor-pointer"
             >
               {soundMuted ? (
                 <VolumeX className="w-5 h-5 text-crimson" />
@@ -164,7 +164,7 @@ export default function LandingPage() {
               type="button"
               onClick={() => setSettingsOpen(true)}
               aria-label={t("settingsTitle")}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-white/6 transition-colors cursor-pointer"
+              className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 inline-flex items-center justify-center rounded-xl text-ink-secondary hover:text-ink-primary hover:bg-white/6 transition-colors cursor-pointer"
             >
               <Settings className="w-5 h-5" />
             </button>

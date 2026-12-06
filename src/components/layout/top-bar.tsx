@@ -28,7 +28,7 @@ import {
 import { AccountPill } from "@/components/account/account-pill";
 import { AvatarBadge } from "@/components/ui/avatar-badge";
 import { CountdownPill } from "@/components/ui/countdown-pill";
-import { KMatesLogo } from "@/components/ui/kmates-logo";
+import { KMatesLogoMark } from "@/components/ui/kmates-logo";
 import { useAuth } from "@/context/auth-context";
 import { useSettings } from "@/context/settings-context";
 import { soundFx } from "@/lib/engines/audio";
@@ -196,14 +196,17 @@ export function TopBar({
               href="/"
               aria-label={leaveLabel}
               title={leaveLabel}
-              className="shrink-0 h-10 w-10 sm:h-11 sm:w-11 -ml-1 inline-flex items-center justify-center rounded-xl hover:bg-white/5 transition-colors"
+              className="shrink-0 h-10 w-10 sm:h-11 sm:w-auto sm:px-2 -ml-1 inline-flex items-center justify-center gap-2 rounded-xl hover:bg-white/5 transition-colors"
             >
-              <KMatesLogo size={30} />
+              <KMatesLogoMark size={30} />
+              <span className="hidden sm:inline font-display font-bold tracking-tight text-ink-primary text-base leading-none whitespace-nowrap">
+                K<span className="text-brass">Mates</span>
+              </span>
             </Link>
           )}
 
           {gameName && (
-            <div className="min-w-0 flex-1 sm:flex-initial flex items-center sm:pl-2.5 sm:border-l sm:border-white/10">
+            <div className="min-w-0 flex-1 sm:flex-initial flex items-center sm:pl-3 sm:border-l sm:border-white/10">
               <h1
                 className="min-w-0 truncate font-display text-sm sm:text-base font-semibold text-ink-primary leading-tight"
                 title={gameName}
